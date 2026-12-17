@@ -1,0 +1,94 @@
+/* The design tokens. Raw values live here and nowhere else, so a rule names a role, never a value. */
+
+@layer tokens {
+  :root {
+    /* Scouterna's colors, from its graphic guide (Grafisk guide, December 2026). Scoutblå is used
+       instead of black, Dis is the light background and Snö the cleaner white surface. */
+    --color-scoutbla: #003946;
+    --color-dis: #f2eee6;
+    --color-sno: #fff;
+    --color-hav: #1b7386;
+    --color-himmel: #a9ccd5;
+
+    /* The secondary colors, each with a light step for backgrounds. The guide keeps them to about a
+       tenth of the whole, so here they only mark what a fact says about itself. */
+    --color-orange: #ff641a;
+    --color-orange-light: #f1c3a6;
+    --color-gul: #f9c04e;
+    --color-gul-light: #efdb9f;
+    --color-gron: #519f70;
+    --color-gron-light: #c4cdb5;
+
+    /* The paper every page is printed on, and the ink it is printed in. */
+    --color-paper: var(--color-dis);
+    --color-ink: var(--color-scoutbla);
+
+    /* Mixed from the ink over the paper rather than picked, so they stay in the same family. */
+    --color-ink-secondary: color-mix(in srgb, var(--color-ink) 78%, var(--color-paper));
+    --color-ink-tertiary: color-mix(in srgb, var(--color-ink) 55%, var(--color-paper));
+
+    /* The white sheet a card or a piece of chrome raises off the paper. */
+    --color-sheet: var(--color-sno);
+    --color-divider: color-mix(in srgb, var(--color-ink) 12%, transparent);
+
+    /* What floating chrome stands on, always over a backdrop blur. */
+    --color-glass: rgb(255 255 255 / 62%);
+
+    /* The theme: the bright is the flag, behind the sign-in hero; the ink is what controls and titles
+       wear. Kept as roles, so a group could choose another without touching a rule. */
+    --color-theme-bright: var(--color-scoutbla);
+    --color-theme-ink: var(--color-scoutbla);
+    --color-theme-on-ink: var(--color-sno);
+    --color-theme-on-bright: var(--color-dis);
+    --color-theme-wash: color-mix(in srgb, var(--color-himmel) 45%, var(--color-sno));
+
+    /* The tones a fact wears when it says something about itself. They stand apart from the theme, because
+       what a fact means must not change with it. Scoutblå reads well on every light step. */
+    --color-tone-caution-ink: var(--color-scoutbla);
+    --color-tone-caution-wash: color-mix(in srgb, var(--color-gul-light) 70%, var(--color-sno));
+    --color-tone-danger-ink: var(--color-scoutbla);
+    --color-tone-danger-wash: color-mix(in srgb, var(--color-orange-light) 70%, var(--color-sno));
+    --color-tone-positive-ink: var(--color-scoutbla);
+    --color-tone-positive-wash: color-mix(in srgb, var(--color-gron-light) 70%, var(--color-sno));
+
+    --border-radius-control: 12px;
+    --border-radius-default: 16px;
+    --border-radius-round: 999px;
+    --border-radius-surface: 18px;
+    --border-radius-tag: 6px;
+
+    /* Named for what they separate rather than for a size. */
+    --spacing-card: 24px;
+    --spacing-container: 16px;
+    --spacing-group: 12px;
+    --spacing-inline: 4px;
+    --spacing-section: 24px;
+    --spacing-stack: 8px;
+
+    /* The type scale, in rem against the 17-point base so the reader's text size scales every role
+       together. Display is the page title: full on a desktop, small on a phone, mini in the top bar. */
+    --font-size-body: calc(17rem / 17);
+    --font-size-detail: calc(11.5rem / 17);
+    --font-size-display: calc(38rem / 17);
+    --font-size-display-mini: calc(17rem / 17);
+    --font-size-display-small: calc(28rem / 17);
+    --font-size-entry: calc(14rem / 17);
+    --font-size-footnote: calc(13rem / 17);
+    --font-size-heading: calc(19rem / 17);
+    --font-size-name: calc(13.5rem / 17);
+    --font-size-tab: calc(10.5rem / 17);
+    --font-size-value: calc(15rem / 17);
+
+    --font-weight-strong: 700;
+    --font-weight-display: 700;
+
+    /* Scouterna's faces, from its CDN (linked in index.html): Inter for text, and Season Mix, drawn only in
+       semibold, for page titles. The system's own face stands in until they have loaded, or if the CDN
+       cannot be reached. */
+    --font-family: Inter, system-ui, sans-serif;
+    --font-family-display: "Season Mix", var(--font-family);
+    --font-weight-display-face: 600;
+
+    --shadow-raised: 0 12px 28px rgb(0 0 0 / 25%);
+  }
+}

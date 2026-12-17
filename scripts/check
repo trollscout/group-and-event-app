@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Everything a change must pass. Runs all of it and fails at the end if anything failed.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+source scripts/common.sh
+
+prepare || exit 1
+start_database
+
+failed=()
+step() {
+  local name=$1
+  shift
+  echo "── $name"
+  "$@" || failed+=("$name")
+}
+
+api_description_is_current() {
+  local fresh
+  fresh=$(mktemp -d)
+  uv run python -m core.server.app >"$fresh/openapi.json" &&
+    node_modules/.bin/openapi-typescript "$fresh/openapi.json" -o "$fresh/schema.d.ts" >/dev/null &&
+    diff -q "$fresh/openapi.json" core/web/backend/openapi.json &&
+    diff -q "$fresh/schema.d.ts" core/web/backend/schema.d.ts
+  local result=$?
+  rm -r "$fresh"
+  [ $result -eq 0 ] || echo "The API changed. Run ./scripts/generate-api"
+  return $result
+}
+
+step "Python style" uv run ruff check .
+step "Python format" uv run ruff format --check .
+step "Tests" uv run pytest -q
+step "API description" api_description_is_current
+step "Web style" node_modules/.bin/biome check --config-path config/biome .
+step "Web types" node_modules/.bin/tsc --noEmit
+step "Web tests" node_modules/.bin/vitest run --config config/vite/vite.config.ts --reporter=dot
+step "Web build" node_modules/.bin/vite build --config config/vite/vite.config.ts --logLevel warn
+
+if [ ${#failed[@]} -gt 0 ]; then
+  printf '\nFailed: %s\n' "$(IFS=,; echo "${failed[*]}")"
+  exit 1
+fi
+printf '\nAll good.\n'

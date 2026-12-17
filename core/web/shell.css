@@ -1,0 +1,496 @@
+/* The page around every other: where the menus and bars sit, and what they look like. Below 768px a
+   phone's layout, with a top bar and a tab bar; from 768px a side menu instead. */
+
+@layer component {
+  .demo {
+    background: var(--color-tone-caution-wash);
+    color: var(--color-tone-caution-ink);
+    font-size: var(--font-size-footnote);
+    font-weight: var(--font-weight-strong);
+    padding: 6px var(--spacing-container);
+    text-align: center;
+  }
+
+  main {
+    background: var(--color-paper);
+  }
+
+  /* The page's blocks as one column under its heading. The bottom padding clears the tab bar. */
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-section);
+    padding: 0 var(--spacing-container) 120px;
+  }
+
+  /* Notices above the page's heading leave room for the way back that floats over the title. */
+  .banners {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-group);
+    margin-bottom: 28px;
+    padding: 0 var(--spacing-container);
+  }
+
+  /* --- Side menu --- */
+
+  .sidemenu {
+    background: var(--color-paper);
+    border-right: 1px solid var(--color-divider);
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: var(--spacing-section) var(--spacing-card) var(--spacing-card);
+  }
+
+  /* The group's name stands in the place Scouterna's guide gives a group's own name: Scoutblå on the light
+     background. */
+  .wordmark {
+    align-items: center;
+    color: var(--color-theme-ink);
+    display: flex;
+    gap: var(--spacing-group);
+    font-size: var(--font-size-heading);
+    font-weight: var(--font-weight-display);
+    line-height: 1.15;
+    margin: var(--spacing-card) var(--spacing-container) calc(var(--spacing-card) * 1.5);
+  }
+
+  .wordmark-logo {
+    flex: none;
+    height: 44px;
+    width: 44px;
+  }
+
+  .sidemenu-items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-inline);
+  }
+
+  .sidemenu-items a {
+    align-items: center;
+    border-radius: var(--border-radius-round);
+    color: var(--color-ink-secondary);
+    display: flex;
+    font-size: var(--font-size-entry);
+    font-weight: var(--font-weight-strong);
+    gap: var(--spacing-group);
+    min-height: 44px;
+    padding: 0 var(--spacing-container);
+    transition: background 120ms ease;
+  }
+
+  .sidemenu-items svg {
+    height: 18px;
+    stroke-width: 2.1;
+    width: 18px;
+  }
+
+  .sidemenu-items a[aria-current="page"] {
+    background: var(--color-sheet);
+    color: var(--color-theme-ink);
+  }
+
+  @media (hover: hover) {
+    .sidemenu-items a:not([aria-current]):hover {
+      background: color-mix(in srgb, var(--color-theme-ink) 7%, transparent);
+    }
+  }
+
+  .sidemenu-footer {
+    margin-top: auto;
+    padding-top: var(--spacing-card);
+  }
+
+  /* --- Tab bar --- */
+
+  .tabstrip {
+    align-items: center;
+    background: var(--color-sheet);
+    border-top: 1px solid var(--color-divider);
+    display: flex;
+    inset: auto 0 0;
+    padding: 6px var(--spacing-inline) calc(6px + env(safe-area-inset-bottom));
+    position: fixed;
+    z-index: 2;
+  }
+
+  .tabstrip a {
+    align-items: center;
+    border-radius: var(--border-radius-control);
+    color: var(--color-ink-secondary);
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    font-size: var(--font-size-tab);
+    gap: var(--spacing-inline);
+    justify-content: center;
+    min-height: 52px;
+    min-width: 0;
+    padding: 0 var(--spacing-inline);
+  }
+
+  /* A troop's name can be long, and the bar must stay one row. */
+  .tabstrip span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tabstrip svg {
+    height: 22px;
+    width: 22px;
+  }
+
+  .tabstrip a[aria-current="page"] {
+    background: var(--color-theme-wash);
+    color: var(--color-theme-ink);
+    font-weight: var(--font-weight-strong);
+  }
+
+  .tabstrip a:active {
+    opacity: 0.55;
+  }
+
+  /* --- Top bar --- */
+
+  .topbar {
+    align-items: center;
+    border-bottom: 1px solid transparent;
+    display: flex;
+    gap: var(--spacing-group);
+    min-height: calc(44px + 2 * var(--spacing-stack) + 1px);
+    padding: var(--spacing-stack) var(--spacing-container);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  /* At rest the bar is invisible over the page, so its empty strip must not take the taps meant for the way
+     back showing through it. */
+  .topbar:not(.is-condensed) {
+    pointer-events: none;
+  }
+
+  .topbar-logo {
+    flex: none;
+    height: 32px;
+    pointer-events: auto;
+    width: 32px;
+  }
+
+  .topbar-trailing {
+    align-items: center;
+    display: flex;
+    flex: none;
+    pointer-events: auto;
+  }
+
+  .topbar.is-condensed {
+    backdrop-filter: blur(22px) saturate(1.7);
+    background: var(--color-glass);
+    border-bottom-color: var(--color-divider);
+  }
+
+  .topbar-title {
+    color: var(--color-theme-ink);
+    flex: 1;
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-display-mini);
+    font-weight: var(--font-weight-display-face);
+    min-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity 180ms ease;
+    white-space: nowrap;
+  }
+
+  .topbar.is-condensed .topbar-title {
+    opacity: 1;
+  }
+
+  /* --- Profile pill --- */
+
+  .profile,
+  .profile-compact {
+    align-items: center;
+    display: flex;
+    transition:
+      background 120ms ease,
+      opacity 100ms ease;
+  }
+
+  .profile {
+    background: var(--color-sheet);
+    border-radius: var(--border-radius-round);
+    gap: var(--spacing-stack);
+    height: 56px;
+    padding: 0 var(--spacing-stack);
+    width: 100%;
+  }
+
+  .profile[aria-current="page"] {
+    box-shadow: inset 0 0 0 2px var(--color-theme-ink);
+  }
+
+  .profile-avatar {
+    align-items: center;
+    background: var(--color-theme-ink);
+    border-radius: var(--border-radius-round);
+    color: var(--color-theme-on-ink);
+    display: flex;
+    flex: none;
+    font-size: var(--font-size-entry);
+    font-weight: var(--font-weight-strong);
+    height: 40px;
+    justify-content: center;
+    width: 40px;
+  }
+
+  .profile-compact .profile-avatar {
+    height: 36px;
+    width: 36px;
+  }
+
+  .profile-person {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .profile strong,
+  .profile small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .profile strong {
+    font-size: var(--font-size-name);
+  }
+
+  .profile small {
+    color: var(--color-ink-secondary);
+    font-size: var(--font-size-detail);
+  }
+
+  @media (hover: hover) {
+    .profile:hover {
+      background: color-mix(in srgb, var(--color-theme-ink) 7%, var(--color-sheet));
+    }
+
+    .profile-compact:hover {
+      opacity: 0.8;
+    }
+  }
+
+  /* --- From tablet width: the side menu replaces the bars --- */
+
+  @media (min-width: 768px) {
+    /* The window does not scroll; the page column does, so the side menu holds still. */
+    .app:has(.shell) {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+    }
+
+    .shell {
+      display: grid;
+      flex: 1;
+      grid-template-columns: 250px minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    .sidemenu {
+      display: flex;
+    }
+
+    .shell .tabstrip,
+    .shell .topbar {
+      display: none;
+    }
+
+    .page {
+      min-width: 0;
+      overflow-y: auto;
+      padding: 40px var(--spacing-card) 48px;
+    }
+
+    .page .content {
+      padding: 0 0 48px;
+    }
+
+    .banners {
+      margin-bottom: 0;
+      padding: 0;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .page {
+      padding-left: calc(var(--spacing-card) * 2);
+      padding-right: calc(var(--spacing-card) * 2);
+    }
+
+    /* A reading measure, so a form never stretches across a wide screen. */
+    .page main {
+      max-width: 760px;
+    }
+  }
+}
+
+@layer screen {
+  /* --- Sign-in --- */
+
+  .sign-in {
+    background: var(--color-sheet);
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  .sign-in-hero {
+    align-items: center;
+    background: var(--color-theme-bright);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    justify-content: center;
+    min-height: 34dvh;
+    padding: calc(40px + env(safe-area-inset-top)) 34px 28px;
+  }
+
+  /* The guide lets the name stand in Dis on Scoutblå. */
+  .sign-in-wordmark {
+    color: var(--color-theme-on-bright);
+    font-size: calc(34rem / 17);
+    font-weight: var(--font-weight-display);
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    max-width: 12em;
+    text-align: center;
+  }
+
+  /* A white disc under the logo, since a group's logo is often drawn in black and would sink into the
+     blue. */
+  .sign-in-logo {
+    background: var(--color-sheet);
+    border-radius: 50%;
+    height: 104px;
+    padding: 8px;
+    width: 104px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sign-in-logo,
+    .sign-in-wordmark {
+      animation: wordmark-entry 450ms cubic-bezier(0.22, 0.9, 0.36, 1) backwards;
+    }
+  }
+
+  @keyframes wordmark-entry {
+    from {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+  }
+
+  .sign-in-body {
+    align-items: center;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-section);
+    padding: 36px 26px calc(36px + env(safe-area-inset-bottom));
+  }
+
+  .sign-in-body > * {
+    max-width: 400px;
+    width: 100%;
+  }
+
+  .sign-in-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-container);
+    text-align: center;
+  }
+
+  .sign-in-title {
+    color: var(--color-theme-ink);
+    font-family: var(--font-family-display);
+    font-size: calc(36rem / 17);
+    font-weight: var(--font-weight-display-face);
+    line-height: 1.05;
+  }
+
+  .sign-in-pitch {
+    color: var(--color-ink-secondary);
+    font-size: calc(16.5rem / 17);
+    line-height: 1.55;
+    text-wrap: balance;
+  }
+
+  .sign-in-action {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .sign-in-action .button {
+    width: 100%;
+  }
+
+  /* On the white page the card is set off by the paper instead. */
+  .sign-in-email.card {
+    background: var(--color-paper);
+  }
+
+  @media (min-width: 768px) {
+    .sign-in {
+      flex-direction: row;
+    }
+
+    .sign-in-hero {
+      min-height: auto;
+      width: 42%;
+    }
+
+    .sign-in-wordmark {
+      font-size: calc(46rem / 17);
+    }
+
+    .sign-in-logo {
+      height: 136px;
+      width: 136px;
+    }
+
+    .sign-in-body {
+      justify-content: center;
+      overflow-y: auto;
+      padding: 48px;
+    }
+
+    .sign-in-title {
+      font-size: calc(48rem / 17);
+    }
+  }
+
+  /* --- Profile --- */
+
+  .profile-card {
+    align-items: center;
+    display: flex;
+    gap: var(--spacing-container);
+  }
+
+  .profile-card strong {
+    display: block;
+    font-size: var(--font-size-heading);
+    overflow-wrap: anywhere;
+  }
+}

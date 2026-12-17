@@ -1,0 +1,413 @@
+/* The components in components.tsx. */
+
+@layer component {
+  /* --- Button --- */
+
+  .button {
+    align-items: center;
+    background: var(--color-theme-ink);
+    border: none;
+    border-radius: var(--border-radius-round);
+    color: var(--color-theme-on-ink);
+    cursor: pointer;
+    display: inline-flex;
+    font-family: inherit;
+    font-size: var(--font-size-entry);
+    font-weight: var(--font-weight-strong);
+    gap: 7px;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 var(--spacing-card);
+    text-align: center;
+    transition: background 120ms ease;
+  }
+
+  a.button {
+    color: var(--color-theme-on-ink);
+  }
+
+  .button:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+
+  /* Darkening steps mixed over the ink rather than picked, so any theme responds the same way. */
+  .button:active:not(:disabled) {
+    background: color-mix(in srgb, var(--color-theme-ink) 72%, black);
+  }
+
+  @media (hover: hover) {
+    .button:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--color-theme-ink) 85%, black);
+    }
+  }
+
+  .button.button-secondary {
+    background: var(--color-theme-wash);
+    color: var(--color-theme-ink);
+  }
+
+  @media (hover: hover) {
+    .button.button-secondary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--color-theme-ink) 16%, var(--color-sheet));
+    }
+  }
+
+  .button.button-secondary:active:not(:disabled) {
+    background: color-mix(in srgb, var(--color-theme-ink) 24%, var(--color-sheet));
+  }
+
+  .button.button-plain {
+    background: none;
+    color: var(--color-theme-ink);
+    padding: 0 var(--spacing-container);
+  }
+
+  @media (hover: hover) {
+    .button.button-plain:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--color-theme-ink) 6%, transparent);
+    }
+  }
+
+  .button.button-plain:active:not(:disabled) {
+    background: color-mix(in srgb, var(--color-theme-ink) 12%, transparent);
+  }
+
+  /* Buttons side by side, wrapping on a narrow screen. */
+  .actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-group);
+  }
+
+  /* --- Page heading --- */
+
+  .pageheading {
+    padding: 6px var(--spacing-container) 22px;
+
+    /* The eyebrow is placed from outside the flow, so the title sits in one place whether or not the
+       page has a way back. */
+    position: relative;
+  }
+
+  .pageheading-row {
+    align-items: center;
+    display: flex;
+    gap: var(--spacing-section);
+  }
+
+  .pageheading h1 {
+    color: var(--color-theme-ink);
+    flex: 1;
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-display-small);
+    font-weight: var(--font-weight-display-face);
+    line-height: 1.1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .eyebrow {
+    align-items: center;
+    bottom: calc(100% + var(--spacing-inline));
+    color: var(--color-theme-ink);
+    display: inline-flex;
+    font-size: var(--font-size-footnote);
+    font-weight: var(--font-weight-strong);
+    gap: var(--spacing-inline);
+    left: var(--spacing-container);
+    position: absolute;
+    transition: opacity 100ms ease;
+  }
+
+  @media (hover: hover) {
+    .eyebrow:hover {
+      opacity: 0.7;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .pageheading {
+      margin: 36px 0 32px;
+      padding: 0;
+    }
+
+    .eyebrow {
+      bottom: calc(100% + var(--spacing-stack));
+      left: 0;
+    }
+
+    .pageheading h1 {
+      font-size: var(--font-size-display);
+    }
+  }
+
+  /* --- Card --- */
+
+  .card {
+    /* Held in one property, so a row that reaches the card's edge can follow it. */
+    --card-padding: var(--spacing-container);
+
+    background: var(--color-sheet);
+    border-radius: var(--border-radius-surface);
+    padding: var(--card-padding);
+  }
+
+  @media (min-width: 768px) {
+    .card {
+      --card-padding: var(--spacing-section);
+    }
+  }
+
+  /* Things stacked in a card or a page, a group's step apart. */
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-container);
+  }
+
+  .card-heading {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-inline) var(--spacing-group);
+    justify-content: space-between;
+    margin: 0 var(--spacing-inline) var(--spacing-group);
+  }
+
+  .card-title {
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-strong);
+  }
+
+  .card-aside {
+    color: var(--color-ink-secondary);
+    font-size: var(--font-size-value);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* --- Row --- */
+
+  .row {
+    align-items: center;
+    background: none;
+    border: none;
+    border-top: 1px solid var(--color-divider);
+    color: inherit;
+    display: grid;
+    font: inherit;
+    gap: var(--spacing-container);
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    padding: var(--spacing-group) 0;
+    text-align: left;
+    width: 100%;
+  }
+
+  /* Inside a card the row reaches the card's edges, so a press fills the row and the divider runs the
+     full width. The first and last rows carry the card's corners themselves. */
+  .card .row {
+    margin: 0 calc(-1 * var(--card-padding));
+    padding: var(--spacing-group) var(--spacing-container);
+    width: calc(100% + 2 * var(--card-padding));
+  }
+
+  .card > .row:first-child {
+    border-start-end-radius: var(--border-radius-surface);
+    border-start-start-radius: var(--border-radius-surface);
+    border-top: none;
+    margin-top: calc(-1 * var(--card-padding));
+  }
+
+  .card > .row:last-child {
+    border-end-end-radius: var(--border-radius-surface);
+    border-end-start-radius: var(--border-radius-surface);
+    margin-bottom: calc(-1 * var(--card-padding));
+  }
+
+  .row strong {
+    display: block;
+    font-weight: var(--font-weight-strong);
+  }
+
+  .row small {
+    color: var(--color-ink-secondary);
+    display: block;
+    font-size: var(--font-size-entry);
+    margin-top: 2px;
+  }
+
+  .row-end {
+    align-items: center;
+    display: flex;
+    gap: var(--spacing-stack);
+  }
+
+  /* The back glyph turned around, pointing onward. */
+  .row-chevron {
+    color: var(--color-ink-tertiary);
+    display: flex;
+    transform: scaleX(-1);
+  }
+
+  a.row,
+  button.row {
+    cursor: pointer;
+    transition: background 120ms ease;
+  }
+
+  button.row:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  @media (hover: hover) {
+    a.row:hover,
+    button.row:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--color-theme-ink) 5%, transparent);
+    }
+  }
+
+  a.row:active,
+  button.row:active:not(:disabled) {
+    background: color-mix(in srgb, var(--color-theme-ink) 11%, transparent);
+  }
+
+  /* --- Initials --- */
+
+  .initials {
+    align-items: center;
+    background: var(--color-theme-wash);
+    border-radius: var(--border-radius-round);
+    color: var(--color-theme-ink);
+    display: flex;
+    font-size: var(--font-size-entry);
+    font-weight: var(--font-weight-strong);
+    height: 44px;
+    justify-content: center;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    width: 44px;
+  }
+
+  /* --- Callout --- */
+
+  .callout {
+    align-items: center;
+    background: var(--color-theme-wash);
+    border-radius: var(--border-radius-default);
+    display: flex;
+    gap: var(--spacing-group);
+    padding: var(--spacing-group) var(--spacing-container);
+  }
+
+  .callout-tile {
+    align-items: center;
+    background: var(--color-sheet);
+    border-radius: var(--border-radius-control);
+    color: var(--color-theme-ink);
+    display: flex;
+    flex: none;
+    height: 38px;
+    justify-content: center;
+    width: 38px;
+  }
+
+  .callout-tile svg {
+    height: 19px;
+    width: 19px;
+  }
+
+  .callout-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .callout-text small {
+    color: var(--color-theme-ink);
+    font-size: var(--font-size-footnote);
+    font-weight: var(--font-weight-strong);
+  }
+
+  .callout-text strong {
+    font-size: var(--font-size-value);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  /* --- Notice and tag --- */
+
+  .notice {
+    border-radius: var(--border-radius-default);
+    display: flex;
+    flex-direction: column;
+    font-size: var(--font-size-value);
+    gap: var(--spacing-stack);
+    padding: var(--spacing-group) var(--spacing-container);
+  }
+
+  .notice-info {
+    background: var(--color-theme-wash);
+    color: var(--color-theme-ink);
+  }
+
+  .notice-caution {
+    background: var(--color-tone-caution-wash);
+    color: var(--color-tone-caution-ink);
+  }
+
+  .notice-danger {
+    background: var(--color-tone-danger-wash);
+    color: var(--color-tone-danger-ink);
+  }
+
+  .notice .actions {
+    margin-top: var(--spacing-inline);
+  }
+
+  .tag {
+    border-radius: var(--border-radius-tag);
+    display: inline-block;
+    font-size: var(--font-size-footnote);
+    font-weight: var(--font-weight-strong);
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+
+  .tag-caution {
+    background: var(--color-tone-caution-wash);
+    color: var(--color-tone-caution-ink);
+  }
+
+  .tag-positive {
+    background: var(--color-tone-positive-wash);
+    color: var(--color-tone-positive-ink);
+  }
+
+  /* --- Text --- */
+
+  .hint {
+    display: block;
+    color: var(--color-ink-secondary);
+    font-size: var(--font-size-footnote);
+    font-weight: normal;
+    margin-top: 2px;
+  }
+
+  .text-link {
+    color: var(--color-theme-ink);
+    font-weight: var(--font-weight-strong);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* A label beside its checkbox, rather than over a field. */
+  label.check {
+    align-items: center;
+    display: flex;
+    font-weight: normal;
+    gap: var(--spacing-stack);
+  }
+}

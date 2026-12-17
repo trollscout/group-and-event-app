@@ -1,0 +1,34 @@
+# Working in this repository
+
+For people and AI agents. [`README.md`](README.md) says how to run it, [`docs/architecture.md`](docs/architecture.md) how it is built, and [`docs/project-brief.md`](docs/project-brief.md) what it is for and who may see what.
+
+## Never
+
+- **Never put real personal data** in the repository, a test, a log, an issue or a prompt. Tests use the made-up people in `tests/fakes/people.py`; add to them when you need a new case. A running app uses the real member list, so never read the member list cache (`SCOUTNET_CACHE_FILE`), the development database or what the app shows into a prompt.
+- **Never log what someone answered**, or an error message that may quote it.
+- **Never hand out what a module keeps about a person without `access_log.record`**, on the same database connection as the read. Call it even though a group can turn the log off with `ACCESS_LOG`.
+- **Never decide access in the front-end.** It may hide a menu entry, but the back-end decides.
+- **Never change who may see what** without a person agreeing to it and the table in the project brief changing with it.
+
+## Always
+
+- Run `pnpm check` before you hand something over, and say so if any of it failed.
+- Run `./scripts/generate-api` after changing a route, and include the files it changes.
+- Cover an access rule with a test through the API, both for someone who is let in and someone who is not.
+- Keep a migration file as it is once it has reached `main`. Add a new one instead. Each owner has one file so far, and `migrate` in `core/server/storage.py` allows only one: extend it when the second is needed.
+- Ask before adding a dependency.
+
+## Style
+
+- Code, comments and documents are in English. Everything a user reads is in Swedish.
+- `pnpm check` settles formatting. `uv run ruff format .` and `pnpm run format` fix it.
+- A comment says why, when the code cannot. It does not repeat what the code does.
+- Prefer the simple solution that the next volunteer understands. Build for what is needed now.
+
+## Agents
+
+An agent proposes and a person decides. An agent does not commit, push or open a pull request unless a person asks for it.
+
+Agents live in `.agents/agents/`. Claude Code finds them through the link `.claude/agents`.
+
+- **`reviewer`** reviews a change. Use a fresh session, so that it does not approve its own work.

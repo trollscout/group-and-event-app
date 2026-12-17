@@ -1,0 +1,37 @@
+{
+  "name": "food-and-health-app",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "scripts/dev",
+    "check": "scripts/check",
+    "build": "vite build --config config/vite/vite.config.ts",
+    "format": "biome check --config-path config/biome --write .",
+    "build:image": "podman build --file config/container/Containerfile --ignorefile config/container/.containerignore --tag food-and-health-app ."
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "5.108.7",
+    "@tanstack/react-router": "1.171.0",
+    "openapi-fetch": "0.17.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "jsdom": "31.2.0",
+    "openapi-typescript": "7.13.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  },
+  "packageManager": "pnpm@11.2.2"
+}

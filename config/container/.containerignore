@@ -1,0 +1,12 @@
+*
+!config/vite
+!core
+!modules
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!pyproject.toml
+!tsconfig.json
+!uv.lock
+**/__pycache__
+**/tests

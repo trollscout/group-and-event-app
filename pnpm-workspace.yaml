@@ -1,0 +1,6 @@
+# openapi-typescript asks for TypeScript 5 but works with 6.
+peerDependencyRules:
+  allowedVersions:
+    openapi-typescript>typescript: "6"
+# pnpm dev and pnpm check install what is missing themselves, see scripts/common.sh.
+verifyDepsBeforeRun: false

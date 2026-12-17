@@ -1,0 +1,4 @@
+/* The cascade order, named before any other rule, so the order the files load in never decides which rule
+   wins. A file and not a <style> in index.html, because the back-end's Content-Security-Policy refuses
+   inline styles. main.tsx imports it first. */
+@layer tokens, reset, base, component, screen;

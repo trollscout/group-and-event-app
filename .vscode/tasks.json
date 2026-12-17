@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      // Keeps running when the debugger stops, so the next start is quick.
+      "label": "Everything but the back-end",
+      "type": "shell",
+      "command": "pnpm dev --no-backend",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "dev",
+        // VSCode demands a pattern. This one never matches, as only the start matters here.
+        "pattern": { "regexp": "^(?!)(.)(.)$", "file": 1, "message": 2 },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^(?!)",
+          "endsPattern": "ready in"
+        }
+      }
+    },
+    {
+      "label": "Check",
+      "type": "shell",
+      "command": "pnpm check",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}

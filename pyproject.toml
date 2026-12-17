@@ -1,0 +1,46 @@
+[project]
+name = "food-and-health-app"
+version = "0.0.0"
+requires-python = ">=3.13"
+dependencies = [
+    "authlib>=1.9.11",
+    "cryptography>=51.0.1",
+    "fastapi>=0.168.0",
+    "httpx2>=2.18.1",
+    "itsdangerous>=2.2.0",
+    "psycopg[binary,pool]>=3.3.10",
+    "pydantic-settings>=2.16.4",
+    "uvicorn>=0.56.0",
+]
+
+# The app is run from the repository root, not installed as a package.
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "modules"]
+pythonpath = ["."]
+addopts = ["--import-mode=importlib", "-p", "tests.plugin"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 115
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "ASYNC"]
+
+[tool.ruff.lint.per-file-ignores]
+# assert is how pytest checks things, and the tests hold made-up secrets
+"**/tests/*" = ["S101", "S105", "S106"]
+"tests/plugin.py" = ["S101", "S105", "S106"]
+"tests/fakes/*" = ["S105", "S106"]
+
+[dependency-groups]
+dev = [
+    "joserfc>=1.8.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "python-multipart>=0.0.34",
+    "ruff>=0.17.7",
+]

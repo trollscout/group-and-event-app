@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Describe the back-end's API and turn it into types for the front-end. Run after changing a route.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+description=$(uv run python -m core.server.app)
+echo "$description" >core/web/backend/openapi.json
+node_modules/.bin/openapi-typescript core/web/backend/openapi.json -o core/web/backend/schema.d.ts

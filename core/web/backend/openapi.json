@@ -1,0 +1,509 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "food-and-health-app",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/installation": {
+      "get": {
+        "tags": [
+          "core"
+        ],
+        "summary": "Installation",
+        "description": "What this installation is. Open to everyone, because the sign-in page needs it.",
+        "operationId": "installation_api_installation_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Installation"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me": {
+      "get": {
+        "tags": [
+          "core"
+        ],
+        "summary": "Me",
+        "operationId": "me_api_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/menu": {
+      "get": {
+        "tags": [
+          "core"
+        ],
+        "summary": "Menu",
+        "description": "The modules this person sees, each with its one menu entry. Each module decides for itself.",
+        "operationId": "menu_api_menu_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ShownModule"
+                  },
+                  "type": "array",
+                  "title": "Response Menu Api Menu Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/impersonation": {
+      "get": {
+        "tags": [
+          "impersonation"
+        ],
+        "summary": "Impersonation Targets",
+        "description": "Everyone in the group.",
+        "operationId": "impersonation_targets_api_impersonation_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Target"
+                  },
+                  "type": "array",
+                  "title": "Response Impersonation Targets Api Impersonation Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "impersonation"
+        ],
+        "summary": "Impersonate",
+        "operationId": "impersonate_api_impersonation_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewImpersonation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "impersonation"
+        ],
+        "summary": "Stop Impersonating",
+        "description": "Does not ask for `viewer`, so that the way back works even if the other member has left the group.",
+        "operationId": "stop_impersonating_api_impersonation_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        }
+      }
+    },
+    "/api/email-login": {
+      "post": {
+        "tags": [
+          "email-login"
+        ],
+        "summary": "Request Link",
+        "description": "Answers the same whatever happens. Any mail is sent after answering, so that the time it takes to\nanswer does not tell either.",
+        "operationId": "request_link_api_email_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/email-login/redeem": {
+      "post": {
+        "tags": [
+          "email-login"
+        ],
+        "summary": "Redeem",
+        "description": "Use a link, once. Everything that let it be sent is checked again.",
+        "operationId": "redeem_api_email_login_redeem_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Link"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Installation": {
+        "properties": {
+          "group_name": {
+            "type": "string",
+            "title": "Group Name"
+          },
+          "logo": {
+            "type": "boolean",
+            "title": "Logo"
+          },
+          "modules": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Modules"
+          },
+          "demo": {
+            "type": "boolean",
+            "title": "Demo"
+          },
+          "email_login": {
+            "type": "boolean",
+            "title": "Email Login"
+          },
+          "contact_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_name",
+          "logo",
+          "modules",
+          "demo",
+          "email_login",
+          "contact_email"
+        ],
+        "title": "Installation"
+      },
+      "Link": {
+        "properties": {
+          "secret": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 20,
+            "title": "Secret"
+          }
+        },
+        "type": "object",
+        "required": [
+          "secret"
+        ],
+        "title": "Link"
+      },
+      "LinkRequest": {
+        "properties": {
+          "number": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Number"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "pattern": "^[^@\\s,;<>()\\\"]+@[^@\\s,;<>()\\\"]+$",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "email"
+        ],
+        "title": "LinkRequest"
+      },
+      "Me": {
+        "properties": {
+          "member_no": {
+            "type": "integer",
+            "title": "Member No"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "impersonated": {
+            "type": "boolean",
+            "title": "Impersonated"
+          },
+          "may_impersonate": {
+            "type": "boolean",
+            "title": "May Impersonate"
+          },
+          "signed_in_with": {
+            "type": "string",
+            "enum": [
+              "scoutid",
+              "email"
+            ],
+            "title": "Signed In With"
+          },
+          "address_field": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "guardian_1",
+                  "guardian_2",
+                  "own"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address Field"
+          },
+          "more_with_scoutid": {
+            "type": "boolean",
+            "title": "More With Scoutid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "member_no",
+          "name",
+          "impersonated",
+          "may_impersonate",
+          "signed_in_with",
+          "address_field",
+          "more_with_scoutid"
+        ],
+        "title": "Me"
+      },
+      "NewImpersonation": {
+        "properties": {
+          "member_no": {
+            "type": "integer",
+            "title": "Member No"
+          },
+          "signed_in_with": {
+            "type": "string",
+            "enum": [
+              "scoutid",
+              "email"
+            ],
+            "title": "Signed In With",
+            "default": "scoutid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "member_no"
+        ],
+        "title": "NewImpersonation"
+      },
+      "ShownModule": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "label",
+          "name"
+        ],
+        "title": "ShownModule"
+      },
+      "Target": {
+        "properties": {
+          "member_no": {
+            "type": "integer",
+            "title": "Member No"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "troop": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Troop"
+          },
+          "roles_in": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Roles In"
+          }
+        },
+        "type": "object",
+        "required": [
+          "member_no",
+          "name",
+          "troop",
+          "roles_in"
+        ],
+        "title": "Target"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

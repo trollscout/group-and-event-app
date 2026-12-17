@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Start everything for development on http://localhost:5173. Ctrl-C stops it, apart from the database.
+# With --no-backend it leaves out the back-end, for when VSCode runs that in its debugger.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+source scripts/common.sh
+
+prepare
+start_database
+if [ ! -f .env ]; then
+  cp .env.example .env
+  uv run python - >>.env <<'PY'
+import secrets
+from cryptography.fernet import Fernet
+print(f"SESSION_SECRET={secrets.token_urlsafe(48)}")
+print(f"ENCRYPTION_KEYS={Fernet.generate_key().decode()}")
+PY
+  echo "Created .env with fresh secrets."
+fi
+# The app always uses the real ScoutID and Scoutnet, so it needs the group's own keys.
+missing=$(grep -oE '^(GROUP_NAME|SCOUTID_CLIENT_ID|SCOUTID_CLIENT_SECRET|SCOUTNET_GROUP_ID|SCOUTNET_MEMBERLIST_KEY)=$' .env | tr -d = || true)
+if [ -n "$missing" ]; then
+  echo "Fill in these in .env, then run pnpm dev again:" $missing >&2
+  exit 1
+fi
+
+trap 'kill $(jobs -p) 2>/dev/null || true; wait' EXIT
+# Answers on 8125 for SMTP, for those who point SMTP_PORT at it instead of a real mail relay.
+uv run uvicorn scripts.mail_catcher:app --port 8101 --log-level warning &
+if [ "${1:-}" != --no-backend ]; then
+  uv run uvicorn --factory core.server.app:create_app --port 8100 --reload --reload-dir core --reload-dir modules &
+fi
+node_modules/.bin/vite --config config/vite/vite.config.ts &
+wait -n

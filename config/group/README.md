@@ -1,0 +1,1 @@
+Trollbäckens scoutkår's logo, which `.env` names in `LOGO_FILE` during development. It belongs to the group and is not covered by the repository's MIT licence. It is not copied into the container image.

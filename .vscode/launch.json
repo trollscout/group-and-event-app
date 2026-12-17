@@ -1,0 +1,55 @@
+{
+  "version": "0.2.0",
+  "compounds": [
+    {
+      "name": "App in Firefox",
+      "configurations": ["Back-end", "Firefox"],
+      "preLaunchTask": "Everything but the back-end",
+      "stopAll": true
+    },
+    {
+      "name": "App in Chrome",
+      "configurations": ["Back-end", "Chrome"],
+      "preLaunchTask": "Everything but the back-end",
+      "stopAll": true
+    }
+  ],
+  "configurations": [
+    {
+      "name": "Back-end",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      // The same as in scripts/dev
+      "args": [
+        "--factory",
+        "core.server.app:create_app",
+        "--port",
+        "8100",
+        "--reload",
+        "--reload-dir",
+        "core",
+        "--reload-dir",
+        "modules"
+      ],
+      "cwd": "${workspaceFolder}",
+      "presentation": { "hidden": true }
+    },
+    {
+      "name": "Firefox",
+      "type": "firefox",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}",
+      "presentation": { "hidden": true }
+    },
+    {
+      "name": "Chrome",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}",
+      "presentation": { "hidden": true }
+    }
+  ]
+}
