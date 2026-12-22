@@ -4,6 +4,7 @@
     "ms-python.debugpy",
     "charliermarsh.ruff",
     "biomejs.biome",
+    "redhat.vscode-yaml",
     "firefox-devtools.vscode-firefox-debug"
   ]
 }

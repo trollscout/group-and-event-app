@@ -2,7 +2,7 @@
 
 A web app where a scout group collects health information about its members, and where the leaders who need it can read it.
 
-**Status:** the core, with no module yet. You can sign in with ScoutID or a link sent by email, and see your profile. The health module, the first one, is being designed. It is not ready for real health information. [The project brief](docs/project-brief.md) says what it will become and who may see what.
+**Status:** the core, with no module yet. You can sign in with ScoutID or a link sent by email, and see your profile. The food and health module, the first one, is being designed. It is not ready for real health information. [The project brief](docs/project-brief.md) says what it will become and who may see what.
 
 ## Run it
 

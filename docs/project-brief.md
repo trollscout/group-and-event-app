@@ -17,12 +17,14 @@ It starts with one scout group, Trollbäckens Scoutkår. It is built so that oth
 ## Decided
 
 - Python back-end and JavaScript front-end in one repository.
-- The app is built from modules in one codebase, not iframes. Health information is the first module.
+- The app is built from modules in one codebase, not iframes. Food and health information is the first module.
 - Each scout group runs its own instance, with its own database.
 - The app is called `food-and-health-app` and has the MIT license.
 - The code lives in the `trollscout` GitHub organization. A move to Scouterna's organization is considered when the architecture is stable.
 - Answers are deleted 3 months after the member disappears from Scoutnet's member list (2026-12-15). Only a list Scoutnet actually delivered counts, so an outage does not start the clock. Backups keep deleted answers for another 90 days.
 - No real health information is entered before the board has approved purpose, consent text, access and retention.
+- Food and health are one module with one form (2026-12-17). Every member answers the food questions, which leaders use at ordinary meetings. The health questions are answered only when the member is asked to, such as when they enrol for a camp; many members never go on one. At a camp every leader looks after every scout, so all of them read about all participants. Short hikes do not need the health questions.
+- Answers belong to the member and stay until the member or a guardian changes or clears them, or until the deletion above (2026-12-17). Health answers are not cleared after a camp. When a scout moves to another troop, the new leaders see the answers without anyone collecting them again.
 - There is no fixed timeline. What to build next is decided as the work goes along (2026-12-15).
 
 ## Who can log in
@@ -42,7 +44,7 @@ A link signs in as one member, so a guardian with several children signs in once
 | Guardians in Scoutnet             | Read and edit everything about their child, with equal rights, by signing in as the child | Until the child turns 18                      |
 | The member                        | Read and edit everything about themselves                                                 | Always                                        |
 | Troop leader                      | Read everything about the scouts in their troop                                           | While they are a leader of the troop          |
-| Camp or hike leader               | Read everything about those attending                                                     | During the event, plus a few days either side |
+| Every leader at a camp            | Read everything about those attending                                                     | During the camp, plus a few days either side  |
 | Kitchen                           | Read name, food needs and allergies of those attending                                    | During the event                              |
 | Group board, system administrator | See who has answered, never the answers                                                   | Always                                        |
 
@@ -59,7 +61,7 @@ Leaders are participants too. They fill in the same form as everyone else, but o
 ## Design rules
 
 - **One model for troops and events:** a set of participants, a set of leaders and a time period. A person can be a leader in one and a participant in another.
-- **The form has sections**, at least "food and allergies" and "health". Access is given per section, which is what lets the kitchen see one and not the other.
+- **The form has sections**, at least "food and allergies" and "health". Access is given per section, which is what lets the kitchen see one and not the other. The health section says plainly that it is filled in only when asked to.
 - **The back-end decides who sees what.** The front-end shows what it is given and holds no access rules of its own.
 - **Health answers are encrypted by the app**, so they are not readable in the database or its backups.
 - **Every read and change is logged**, with who and when, unless the group turns the log off (`ACCESS_LOG`).

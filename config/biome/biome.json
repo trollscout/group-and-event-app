@@ -14,7 +14,8 @@
       "!config/biome",
       "!**/*.md",
       "!core/web/backend/schema.d.ts",
-      "!core/web/backend/openapi.json"
+      "!core/web/backend/openapi.json",
+      "!docs/form-definition.schema.json"
     ]
   },
   "formatter": {

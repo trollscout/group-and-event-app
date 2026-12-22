@@ -66,6 +66,6 @@ The code is `core/server/email_login.py`, with the access rule in `core/server/a
 - **The link mail names the member**, so a guardian with several children knows which link is whose. The "no match" mail names nobody.
 - **A guardian's address comes before the member's own** when both fields hold the same address, which is common for children, so the log says "guardian 1".
 - **Impersonation can choose to be the member as signed in by email**, to see what is left without ScoutID.
-- **The answer form**, to be built in the health module, sends the time of the answer it was opened with. A save over a newer answer gets 409, and the page shows the newer answer above what the user wrote.
+- **The answer form**, to be built in the food and health module, sends the time of the answer it was opened with. A save over a newer answer gets 409, and the page shows the newer answer above what the user wrote.
 - **The limit per sender IP needs the real address.** The container trusts `X-Forwarded-For` from anyone (`FORWARDED_ALLOW_IPS=*`), since the ingress's address is not known in advance. Someone who reaches the pod directly can choose their IP, but the limits per address still hold.
 - **Development** uses a real mail relay, or the mail catcher in `scripts/mail_catcher.py`, which `pnpm dev` starts on port 8125 and which shows what it got at <http://localhost:5173/fake-inbox>. Either way, `DEMO_MAIL_TO` decides who gets mail. The tests use the same catcher.

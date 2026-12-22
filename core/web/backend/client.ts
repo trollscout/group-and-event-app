@@ -12,11 +12,14 @@ export const api = createClient<paths>({
 export class ApiError extends Error {
   readonly status: number;
   readonly reason: string;
+  /** All the back-end said, such as the problems with a form's answers. */
+  readonly detail: unknown;
 
-  constructor(status: number, reason: string) {
+  constructor(status: number, reason: string, detail?: unknown) {
     super(`${status} ${reason}`);
     this.status = status;
     this.reason = reason;
+    this.detail = detail;
   }
 }
 
@@ -25,7 +28,7 @@ export async function read<T>(call: Promise<{ data?: T; error?: unknown; respons
   const { data, error, response } = await call;
   if (!response.ok) {
     const detail = (error as { detail?: unknown } | undefined)?.detail;
-    throw new ApiError(response.status, typeof detail === "string" ? detail : "unknown");
+    throw new ApiError(response.status, typeof detail === "string" ? detail : "unknown", detail);
   }
   return data as T;
 }

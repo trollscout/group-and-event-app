@@ -16,7 +16,7 @@ from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import MenuEntry, Module, auth, email_login
+from . import MenuEntry, Module, auth, email_login, forms
 from .auth import AccessLogger, CurrentSession, MayImpersonate, Method, Viewer, could_impersonate
 from .config import Settings
 from .members import AddressField, Member, MemberList, Members, ScoutnetReader
@@ -155,6 +155,18 @@ def create_api(modules: list[Module], *, allow_impersonation: bool, allow_email_
         app.include_router(email_login.router)
     for module in modules:
         app.include_router(module.router, prefix=f"/api/{module.name}", tags=[module.name])
+
+    describe = app.openapi
+
+    def openapi() -> dict:
+        # Forms are the core's, so the front-end gets their types even when no module has a form.
+        if app.openapi_schema is None:
+            schemas = describe().setdefault("components", {}).setdefault("schemas", {})
+            for name, schema in forms.openapi_schemas().items():
+                schemas.setdefault(name, schema)
+        return app.openapi_schema
+
+    app.openapi = openapi
     return app
 
 

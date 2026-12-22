@@ -410,4 +410,107 @@
     font-weight: normal;
     gap: var(--spacing-stack);
   }
+
+  /* --- Form (core/web/forms.tsx) --- */
+
+  /* A form's sections and its buttons, a section's step apart as on a page. */
+  .form-sections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-section);
+  }
+
+  /* A form's sections, one shown at a time. Pills like the buttons, the chosen one filled. */
+  .form-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-stack);
+  }
+
+  .form-tab {
+    align-items: center;
+    background: var(--color-theme-wash);
+    border: none;
+    border-radius: var(--border-radius-round);
+    color: var(--color-theme-ink);
+    cursor: pointer;
+    display: inline-flex;
+    font-family: inherit;
+    font-size: var(--font-size-entry);
+    font-weight: var(--font-weight-strong);
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 var(--spacing-container);
+  }
+
+  .form-tab[aria-selected="true"] {
+    background: var(--color-theme-ink);
+    color: var(--color-theme-on-ink);
+  }
+
+  .form-tab-problem {
+    background: var(--color-tone-danger-wash);
+    border-radius: var(--border-radius-tag);
+    color: var(--color-tone-danger-ink);
+    font-size: var(--font-size-detail);
+    padding: 1px 6px;
+  }
+
+  .form-options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-stack);
+    margin-top: var(--spacing-stack);
+  }
+
+  .form-required {
+    color: var(--color-theme-ink);
+  }
+
+  /* Washed like a notice, since the danger tone's ink is the ordinary ink. */
+  .form-problem {
+    background: var(--color-tone-danger-wash);
+    border-radius: var(--border-radius-tag);
+    color: var(--color-tone-danger-ink);
+    display: table;
+    font-size: var(--font-size-footnote);
+    font-weight: var(--font-weight-strong);
+    margin-top: var(--spacing-inline);
+    padding: 2px 8px;
+  }
+
+  .form-info {
+    font-size: var(--font-size-value);
+  }
+
+  /* An answer is written by the member, so it keeps its own line breaks and never widens the page. */
+  .form-answers {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-group);
+  }
+
+  .form-answers h3 {
+    font-size: var(--font-size-footnote);
+    font-weight: var(--font-weight-strong);
+    margin-bottom: var(--spacing-inline);
+  }
+
+  .form-answers dl {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-inline);
+    margin: 0;
+  }
+
+  .form-answers dt {
+    color: var(--color-ink-secondary);
+    font-size: var(--font-size-footnote);
+  }
+
+  .form-answers dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
 }

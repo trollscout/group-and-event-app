@@ -11,6 +11,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from .auth import AccessLog, Method, SignedInMember, Viewer
+from .forms import Answers, AnswerValue, Form, FormError, FormProblem, load_form
 from .members import AddressField, Member, MemberList, Members
 from .storage import Database, Encryption
 
@@ -40,8 +41,14 @@ class Module:
 __all__ = [
     "AccessLog",
     "AddressField",
+    "Answers",
+    "AnswerValue",
     "Encryption",
     "Database",
+    "Form",
+    "FormError",
+    "FormProblem",
+    "load_form",
     "Members",
     "Member",
     "MemberList",

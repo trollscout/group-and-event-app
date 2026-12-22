@@ -10,7 +10,7 @@ export const testkåren = {
   group_name: "Testkåren",
   logo: false,
   demo: true,
-  modules: ["health"],
+  modules: ["food_health"],
   email_login: false,
   contact_email: null as string | null,
 };

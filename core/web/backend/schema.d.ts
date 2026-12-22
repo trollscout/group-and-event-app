@@ -227,6 +227,274 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /** Form */
+        Form: {
+            /**
+             * Format
+             * @constant
+             */
+            format: 1;
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Sections */
+            sections: components["schemas"]["FormSection"][];
+        };
+        /**
+         * FormCheckbox
+         * @description Answered when ticked. An empty box is kept as no answer, so `required` means it must be ticked.
+         */
+        FormCheckbox: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Help
+             * @default null
+             */
+            help: string | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            /** @default null */
+            show_if: components["schemas"]["FormShowIf"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "checkbox";
+        };
+        /** FormChoice */
+        FormChoice: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Help
+             * @default null
+             */
+            help: string | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            /** @default null */
+            show_if: components["schemas"]["FormShowIf"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "choice";
+            /**
+             * Multiple
+             * @default false
+             */
+            multiple: boolean;
+            /** Options */
+            options: components["schemas"]["FormOption"][];
+        };
+        /** FormDate */
+        FormDate: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Help
+             * @default null
+             */
+            help: string | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            /** @default null */
+            show_if: components["schemas"]["FormShowIf"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "date";
+            /**
+             * Min
+             * @default null
+             */
+            min: string | null;
+            /**
+             * Max
+             * @default null
+             */
+            max: string | null;
+        };
+        /**
+         * FormInfo
+         * @description Text to read, with nothing to answer.
+         */
+        FormInfo: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "info";
+            /** Text */
+            text: string;
+            /** @default null */
+            show_if: components["schemas"]["FormShowIf"] | null;
+        };
+        /** FormLongText */
+        FormLongText: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Help
+             * @default null
+             */
+            help: string | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            /** @default null */
+            show_if: components["schemas"]["FormShowIf"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "long_text";
+            /**
+             * Max Length
+             * @default 2000
+             */
+            max_length: number;
+        };
+        /** FormNumber */
+        FormNumber: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Help
+             * @default null
+             */
+            help: string | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            /** @default null */
+            show_if: components["schemas"]["FormShowIf"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "number";
+            /**
+             * Min
+             * @default null
+             */
+            min: number | null;
+            /**
+             * Max
+             * @default null
+             */
+            max: number | null;
+            /**
+             * Integer
+             * @default false
+             */
+            integer: boolean;
+        };
+        /** FormOption */
+        FormOption: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Help
+             * @default null
+             */
+            help: string | null;
+        };
+        /**
+         * FormProblem
+         * @description Why one answer was refused, as a code the front-end puts into words.
+         */
+        FormProblem: {
+            /** Question */
+            question: string;
+            /** Problem */
+            problem: string;
+        };
+        /** FormSection */
+        FormSection: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Help
+             * @default null
+             */
+            help: string | null;
+            /** Items */
+            items: (components["schemas"]["FormInfo"] | components["schemas"]["FormText"] | components["schemas"]["FormLongText"] | components["schemas"]["FormNumber"] | components["schemas"]["FormCheckbox"] | components["schemas"]["FormChoice"] | components["schemas"]["FormDate"])[];
+        };
+        /**
+         * FormShowIf
+         * @description Show an item only when an earlier question has this answer. For a multiple choice, when it is among them.
+         */
+        FormShowIf: {
+            /** Question */
+            question: string;
+            /** Is */
+            is: string | boolean;
+        };
+        /** FormText */
+        FormText: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Help
+             * @default null
+             */
+            help: string | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            /** @default null */
+            show_if: components["schemas"]["FormShowIf"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "text";
+            /**
+             * Max Length
+             * @default 200
+             */
+            max_length: number;
+        };
+        AnswerValue: string | boolean | number | string[];
+        Answers: {
+            [key: string]: components["schemas"]["AnswerValue"];
+        };
     };
     responses: never;
     parameters: never;

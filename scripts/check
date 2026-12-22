@@ -20,8 +20,10 @@ api_description_is_current() {
   fresh=$(mktemp -d)
   uv run python -m core.server.app >"$fresh/openapi.json" &&
     node_modules/.bin/openapi-typescript "$fresh/openapi.json" -o "$fresh/schema.d.ts" >/dev/null &&
+    uv run python -c 'from core.server import forms; forms.print_definition_schema()' >"$fresh/form-definition.schema.json" &&
     diff -q "$fresh/openapi.json" core/web/backend/openapi.json &&
-    diff -q "$fresh/schema.d.ts" core/web/backend/schema.d.ts
+    diff -q "$fresh/schema.d.ts" core/web/backend/schema.d.ts &&
+    diff -q "$fresh/form-definition.schema.json" docs/form-definition.schema.json
   local result=$?
   rm -r "$fresh"
   [ $result -eq 0 ] || echo "The API changed. Run ./scripts/generate-api"
