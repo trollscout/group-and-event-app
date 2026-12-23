@@ -93,12 +93,20 @@ const reconnect = () =>
   });
 
 /** Open one of the module's pages as Lina, with `answer` standing in for the module's back-end. The form is
- * always the one above. */
-const open = (path: string, answer: (request: Request) => Response | Promise<Response>) =>
+ * always the one above, and there are no camps unless `camps` says so. */
+const open = (
+  path: string,
+  answer: (request: Request) => Response | Promise<Response>,
+  camps: object[] = [],
+) =>
   openApp(path, {
     shown,
-    answer: (request) =>
-      new URL(request.url).pathname === "/api/food_health/form" ? Response.json(form) : answer(request),
+    answer: (request) => {
+      const { pathname } = new URL(request.url);
+      if (pathname === "/api/food_health/form") return Response.json(form);
+      if (pathname === "/api/food_health/camps" && request.method === "GET") return Response.json(camps);
+      return answer(request);
+    },
   });
 
 afterEach(() => {
@@ -376,4 +384,53 @@ test("a leader who is refused after reading a troop no longer sees it, but a los
   await refetch(404);
   expect(screen.queryByText("Inga nötter")).toBeNull();
   expect(screen.getByRole("alert").textContent).toContain("gick inte att hämta");
+});
+
+const camp = {
+  camp_id: 7,
+  name: "Kopparbo",
+  starts_on: "2027-07-04",
+  ends_on: "2027-07-11",
+  readable_until: "2027-07-18",
+};
+const nothingElse = (request: Request) =>
+  new URL(request.url).pathname === "/api/food_health/troops"
+    ? Response.json([])
+    : Response.json({ member_no: 1, name: "Lina", answer: null });
+
+test("only those the back-end gives camps find them", async () => {
+  open("/food_health", nothingElse, [camp]);
+  const link = await screen.findByRole("link", { name: /Kopparbo/ });
+  expect(link.getAttribute("href")).toBe("/food_health/camps/7");
+  cleanup();
+  open("/food_health", nothingElse);
+  await screen.findByText("Du har inte svarat än.");
+  expect(screen.queryByText("Läger")).toBeNull();
+});
+
+test("a camp shows its participants, who is unknown, and when only the food is shown", async () => {
+  open("/food_health/camps/7", () =>
+    Response.json({
+      camp,
+      participants: [
+        { member_no: 2, name: "Alva Ek", answer: savedAnswer("Inga nötter", 1) },
+        { member_no: 3, name: "Bo Gran", answer: null },
+      ],
+      unknown: [4, 9],
+      unknown_in: "sheet",
+      only_food: true,
+    }),
+  );
+  expect(await screen.findByText("1 av 2 har svarat")).toBeTruthy();
+  expect(screen.getByText("Inga nötter")).toBeTruthy();
+  expect(screen.getByText("Du ser bara svaren om mat.")).toBeTruthy();
+  expect(screen.getByText(/Rad i arket: 4, 9/)).toBeTruthy();
+});
+
+test("a camp that is refused is told from one whose source does not answer", async () => {
+  open("/food_health/camps/7", () => Response.json({ detail: "Not Found" }, { status: 404 }));
+  expect((await screen.findByRole("alert")).textContent).toContain("kräver en lägerroll");
+  cleanup();
+  open("/food_health/camps/7", () => Response.json({ detail: "refused" }, { status: 503 }));
+  expect((await screen.findByRole("alert")).textContent).toContain("gick inte att hämta just nu");
 });

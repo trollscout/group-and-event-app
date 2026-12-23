@@ -20,6 +20,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createRoute } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
+import { Camps } from "./Camps";
 import { useFoodHealthForm } from "./form";
 
 const ADDRESS_FIELDS = {
@@ -49,8 +50,8 @@ type Draft = {
 
 const changedSince = (error: unknown) => error instanceof ApiError && error.status === 409;
 
-/** The form where someone fills in their own food and health information, and for a leader the troops they
- * may read. */
+/** The form where someone fills in their own food and health information, and for a leader the troops and
+ * camps they may read. */
 function MyAnswers() {
   const { member_no } = useMe();
   const params = { path: { member_no } };
@@ -201,6 +202,7 @@ function MyAnswers() {
         </div>
       )}
       <Troops />
+      <Camps />
     </Page>
   );
 }

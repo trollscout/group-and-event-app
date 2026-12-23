@@ -1,7 +1,8 @@
-import { ApiError, api, Card, FormAnswers, Initials, Notice, Page, Row, read, rootRoute, Tag } from "@core";
+import { api, Notice, Page, read, rootRoute } from "@core";
 import { useQuery } from "@tanstack/react-query";
 import { createRoute } from "@tanstack/react-router";
-import { useFoodHealthForm } from "./form";
+import { AnswerList } from "./AnswerList";
+import { refused, useFoodHealthForm } from "./form";
 
 export const troopAnswersRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -28,10 +29,7 @@ function TroopAnswers() {
         {null}
       </Page>
     );
-  // React Query keeps what it fetched before when a new fetch fails. That helps where the connection is bad,
-  // but someone who is refused now, such as a former leader, should not go on reading.
-  const refused = troop.error instanceof ApiError && troop.error.status < 500;
-  if (refused || !troop.data || !form.data)
+  if (refused(troop.error) || !troop.data || !form.data)
     return (
       <Page title="Avdelning" back={back}>
         <Notice tone="danger" alert>
@@ -40,21 +38,9 @@ function TroopAnswers() {
       </Page>
     );
   const { name, scouts } = troop.data;
-  const answered = scouts.filter((scout) => scout.answer !== null).length;
   return (
     <Page title={name} back={back}>
-      <Card title={form.data.title} aside={`${answered} av ${scouts.length} har svarat`}>
-        {scouts.map(({ member_no, name, answer }) => (
-          <Row
-            key={member_no}
-            leading={<Initials name={name} />}
-            trailing={answer === null && <Tag tone="caution">Har inte svarat</Tag>}
-          >
-            <strong>{name}</strong>
-            {answer !== null && <FormAnswers form={form.data} answers={answer.answers} />}
-          </Row>
-        ))}
-      </Card>
+      <AnswerList form={form.data} people={scouts} />
     </Page>
   );
 }

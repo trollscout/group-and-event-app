@@ -262,6 +262,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/food_health/camps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Camps
+         * @description The camps the viewer may read. Says nothing about who takes part.
+         */
+        get: operations["list_camps_api_food_health_camps_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/food_health/camps/{camp_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Camp */
+        get: operations["read_camp_api_food_health_camps__camp_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -292,6 +329,43 @@ export interface components {
         AnswerValue: string | boolean | number | string[];
         Answers: {
             [key: string]: components["schemas"]["AnswerValue"];
+        };
+        /** CampAnswers */
+        CampAnswers: {
+            camp: components["schemas"]["CampInfo"];
+            /** Participants */
+            participants: components["schemas"]["MemberAnswer"][];
+            /** Unknown */
+            unknown: number[];
+            /**
+             * Unknown In
+             * @enum {string}
+             */
+            unknown_in: "sheet" | "project";
+            /** Only Food */
+            only_food: boolean;
+        };
+        /** CampInfo */
+        CampInfo: {
+            /** Camp Id */
+            camp_id: number;
+            /** Name */
+            name: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /**
+             * Readable Until
+             * Format: date
+             */
+            readable_until: string;
         };
         /** CampParticipants */
         CampParticipants: {
@@ -1268,6 +1342,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TroopAnswers"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_camps_api_food_health_camps_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampInfo"][];
+                };
+            };
+        };
+    };
+    read_camp_api_food_health_camps__camp_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                camp_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampAnswers"];
                 };
             };
             /** @description Validation Error */

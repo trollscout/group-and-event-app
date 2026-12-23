@@ -2,15 +2,15 @@
 
 Every member answers the food questions. The health questions are answered only by those asked to, such
 as when they enrol for a camp. Who may see and change whose answers is decided under "Access rules", and
-only there. The rules follow the table in docs/project-brief.md. Events are not built yet. Guardians sign in
-as the member, so they are the member here. Someone signed in by email comes with no roles, which keeps them
+only there. The rules follow the table in docs/project-brief.md. Guardians sign in as the member, so they
+are the member here. Someone signed in by email comes with no roles, which keeps them
 to their own.
 """
 
 import json
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
@@ -19,6 +19,8 @@ from core.server import (
     AccessLog,
     AddressField,
     Answers,
+    Camp,
+    Camps,
     Database,
     Encryption,
     Form,
@@ -32,6 +34,7 @@ from core.server import (
     SignedInMember,
     Viewer,
     module_form,
+    today,
 )
 
 router = APIRouter()
@@ -63,6 +66,29 @@ def can_change(viewer: Member, subject: Member) -> bool:
     return viewer.member_no == subject.member_no
 
 
+# Scoutnet's roles in the group for its camps: Lägeransvarig and Lägerkommitté. They let someone read about
+# those on a camp's list of participants, leaders included, and about nobody else.
+CAMP_LEADER = "group_camp_leader"
+CAMP_COMMITTEE = "group_camp_committee"
+# The only section of the form Lägerkommitté reads. A group's form must give its food questions this id.
+FOOD_SECTION = "food"
+# How long after a camp its answers can still be read, for what has to be followed up.
+DAYS_AFTER_CAMP = 7
+
+
+def can_read_camps(viewer: Member) -> bool:
+    return not viewer.group_roles.isdisjoint({CAMP_LEADER, CAMP_COMMITTEE})
+
+
+def reads_only_food(viewer: Member) -> bool:
+    """At a camp. Whoever has both roles reads everything."""
+    return CAMP_LEADER not in viewer.group_roles
+
+
+def readable_until(camp: Camp) -> date:
+    return camp.ends_on + timedelta(days=DAYS_AFTER_CAMP)
+
+
 # ---- The menu ----
 
 
@@ -72,7 +98,7 @@ async def menu(viewer: Member, members: MemberList) -> MenuEntry:
 
 
 def reaches_others(member: Member, members: MemberList) -> bool:
-    return bool(troops_led(member))
+    return bool(troops_led(member)) or can_read_camps(member)
 
 
 # ---- Answers ----
@@ -111,8 +137,12 @@ class TroopAnswers(BaseModel):
     scouts: list[MemberAnswer]
 
 
-async def _read(db, encryption, access_log, viewer: SignedInMember, subjects) -> list[MemberAnswer]:
-    """Read and record. Members without an answer are not recorded, since there was nothing to read."""
+async def _read(
+    db, encryption, access_log, viewer: SignedInMember, subjects, questions: set[str] | None = None
+) -> list[MemberAnswer]:
+    """Read and record. Members without an answer are not recorded, since there was nothing to read. With
+    `questions`, the answers to all others are left out.
+    """
     rows = await db.execute(
         """
         SELECT member_no, answers_encrypted, updated_at, updated_with, updated_address_field
@@ -122,7 +152,11 @@ async def _read(db, encryption, access_log, viewer: SignedInMember, subjects) ->
     )
     answers = {
         member_no: Answer(
-            answers=json.loads(encryption.decrypt(stored)),
+            answers={
+                question: answer
+                for question, answer in json.loads(encryption.decrypt(stored)).items()
+                if questions is None or question in questions
+            },
             updated_at=at,
             updated_with=method,
             updated_address_field=field,
@@ -264,6 +298,81 @@ async def read_troop(
     async with database.connection() as db:
         scouts = await _read(db, encryption, access_log, viewer, scouts)
         return TroopAnswers(name=members.troop_name(troop_id), scouts=scouts)
+
+
+# ---- Camps. The core knows them and who takes part ----
+
+
+class CampInfo(BaseModel):
+    camp_id: int
+    name: str
+    starts_on: date
+    ends_on: date
+    readable_until: date
+
+
+class CampAnswers(BaseModel):
+    camp: CampInfo
+    participants: list[MemberAnswer]
+    # Rows in the camp's sheet, or member numbers in its project, that are nobody in Scoutnet's lists. Shown so
+    # that nobody is missed unnoticed.
+    unknown: list[int]
+    unknown_in: Literal["sheet", "project"]
+    only_food: bool
+
+
+async def _readable_camps(db, viewer: Member, camps) -> list[Camp]:
+    if not can_read_camps(viewer):
+        return []
+    return [camp for camp in await camps.all(db) if today() <= readable_until(camp)]
+
+
+def _info(camp: Camp) -> CampInfo:
+    return CampInfo(
+        camp_id=camp.camp_id,
+        name=camp.name,
+        starts_on=camp.starts_on,
+        ends_on=camp.ends_on,
+        readable_until=readable_until(camp),
+    )
+
+
+@router.get("/camps")
+async def list_camps(viewer: Viewer, camps: Camps, database: Database) -> list[CampInfo]:
+    """The camps the viewer may read. Says nothing about who takes part."""
+    async with database.connection() as db:
+        return [_info(camp) for camp in await _readable_camps(db, viewer, camps)]
+
+
+@router.get("/camps/{camp_id}")
+async def read_camp(
+    camp_id: int,
+    form: FoodHealthForm,
+    viewer: Viewer,
+    camps: Camps,
+    members: Members,
+    database: Database,
+    encryption: Encryption,
+    access_log: AccessLog,
+) -> CampAnswers:
+    async with database.connection() as db:
+        camp = next((c for c in await _readable_camps(db, viewer, camps) if c.camp_id == camp_id), None)
+    if camp is None:
+        raise HTTPException(404)
+    questions = None
+    if reads_only_food(viewer):
+        food = [section for section in form.sections if section.id == FOOD_SECTION]
+        questions = {item.id for section in food for item in section.items if item.type != "info"}
+    # Without a database connection in hand, since the source can take its time.
+    there = await camps.participants(camp, members)
+    async with database.connection() as db:
+        return CampAnswers(
+            camp=_info(camp),
+            participants=await _read(db, encryption, access_log, viewer, there.members, questions),
+            unknown=there.unknown,
+            unknown_in=camp.source.kind,
+            only_food=questions is not None,
+        )
 
 
 module = Module(

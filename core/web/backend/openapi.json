@@ -625,6 +625,74 @@
           }
         }
       }
+    },
+    "/api/food_health/camps": {
+      "get": {
+        "tags": [
+          "food_health"
+        ],
+        "summary": "List Camps",
+        "description": "The camps the viewer may read. Says nothing about who takes part.",
+        "operationId": "list_camps_api_food_health_camps_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CampInfo"
+                  },
+                  "type": "array",
+                  "title": "Response List Camps Api Food Health Camps Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/food_health/camps/{camp_id}": {
+      "get": {
+        "tags": [
+          "food_health"
+        ],
+        "summary": "Read Camp",
+        "operationId": "read_camp_api_food_health_camps__camp_id__get",
+        "parameters": [
+          {
+            "name": "camp_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Camp Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampAnswers"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -728,6 +796,84 @@
           "$ref": "#/components/schemas/AnswerValue"
         },
         "type": "object"
+      },
+      "CampAnswers": {
+        "properties": {
+          "camp": {
+            "$ref": "#/components/schemas/CampInfo"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/MemberAnswer"
+            },
+            "type": "array",
+            "title": "Participants"
+          },
+          "unknown": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Unknown"
+          },
+          "unknown_in": {
+            "type": "string",
+            "enum": [
+              "sheet",
+              "project"
+            ],
+            "title": "Unknown In"
+          },
+          "only_food": {
+            "type": "boolean",
+            "title": "Only Food"
+          }
+        },
+        "type": "object",
+        "required": [
+          "camp",
+          "participants",
+          "unknown",
+          "unknown_in",
+          "only_food"
+        ],
+        "title": "CampAnswers"
+      },
+      "CampInfo": {
+        "properties": {
+          "camp_id": {
+            "type": "integer",
+            "title": "Camp Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "readable_until": {
+            "type": "string",
+            "format": "date",
+            "title": "Readable Until"
+          }
+        },
+        "type": "object",
+        "required": [
+          "camp_id",
+          "name",
+          "starts_on",
+          "ends_on",
+          "readable_until"
+        ],
+        "title": "CampInfo"
       },
       "CampParticipants": {
         "properties": {
