@@ -11,6 +11,7 @@ core/
 modules/
   <name>/
     server.py   the module's back-end: routes, access rules and menu
+    forms/      its forms, if it asks questions
     migrations/ its database tables
     web/        the module's pages
     tests/
@@ -36,7 +37,7 @@ A module's back-end is one file, `modules/<name>/server.py`, with its migrations
 
 A **module** is one feature, back-end and front-end together. The core knows no module, and no module knows another. A module uses only what `core/server/__init__.py` and `core/web/index.ts` offer. `tests/test_boundaries.py` fails when that is broken.
 
-No module is in the repository yet. Food and health information, the first one, is being designed, and its decisions so far are at the end of this document.
+The first module is food and health information, `modules/food_health`. Its decisions are at the end of this document.
 
 The core holds no module's rules either. It says who someone is and which roles Scoutnet gives them, as Scoutnet gives them. What a role lets someone see is for each module to decide. The tests under `tests/` run the core with no module at all, so the core cannot come to depend on one.
 
@@ -54,9 +55,9 @@ Both halves are found by their place in the folder, so nothing else needs to kno
 
 The front-end asks `/api/menu` what to show. The core asks each module's `menu` and leaves out the modules that answer with None. The front-end draws the menu from the answer, as a side menu on a wide screen and a tab bar on a phone. With a single entry a phone shows no tab bar, and the profile page leads back to the entry instead. A page of a module that is not shown answers as an address that does not exist. This only decides what is shown: each route still decides access for itself.
 
-## What will happen when a leader opens their troop
+## What happens when a leader opens their troop
 
-This is how the food and health module is meant to work, once it is built.
+This is how the food and health module works.
 
 1. The session cookie says which member number signed in, and how. ScoutID, or a link sent to an address in Scoutnet, vouched for it.
 2. The core looks the member up in Scoutnet's member list, which it keeps in memory for 15 minutes, and finds their roles. Someone signed in by email gets no roles, so they reach only their own.
@@ -98,8 +99,6 @@ This is how the food and health module is meant to work, once it is built.
 
 ### In the food and health module
 
-Decided while designing it. The module itself is not in the repository yet.
-
 | Decision | Why |
 |---|---|
 | Only the roles avdelningsledare, vice avdelningsledare and ledare give access (`READER_ROLES`) | Troops have other roles too, such as medlemsregistrerare. Assisterande ledare are often under 18 and should not read about other children |
@@ -107,11 +106,11 @@ Decided while designing it. The module itself is not in the repository yet.
 | A member's answers are kept as one encrypted JSON object, keyed by question id | The form can change without a migration. The database cannot search the answers, which it could not anyway once they are encrypted |
 | Whoever may not see a person gets "not found" | "Not allowed" would reveal who is a member |
 | A save over an answer that changed after the form was opened is refused (409) | Two guardians can change the same answer, and one must not silently undo the other |
-| Food and health are one module and one form. The health questions show only after the member answers yes to having been asked for them | Every member answers the food questions, all year. The health questions matter for camps, and many members never go to one. Leaders read both, so one form keeps them together |
+| Food and health are one module and one form. The health questions show only after the member consents to the group handling the answers | Every member answers the food questions, all year. The health questions matter for camps, and many members never go to one. Leaders read both, so one form keeps them together |
 | The member or a guardian can empty a section that may be left unanswered, which takes effect when saved, or remove all answers at once. Removing is refused like a save when the answer changed meanwhile, and the log records it as a change | The answers are the member's to control. They stay until removed, or until 3 months after the member leaves, and are not cleared after a camp |
 
 When one of these changes, change the table in the same commit.
 
 ## Not built yet
 
-The food and health module, events, the kitchen view, deleting answers automatically 3 months after the member leaves the group, offline use, and a page for reading the access log.
+Events, access for the leaders at a camp, the kitchen view, showing the board who has answered, deleting answers automatically 3 months after the member leaves the group, offline use, and a page for reading the access log.
