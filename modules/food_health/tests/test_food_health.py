@@ -307,3 +307,26 @@ class TestByEmail:
             (9011, "change", "email", "guardian_2"),
             (9011, "read", "email", "guardian_2"),
         ]
+
+
+class TestWithTheWaitingList:
+    @pytest.fixture
+    def settings(self, settings):
+        return settings.model_copy(update={"SCOUTNET_WAITING_LIST": True})
+
+    async def test_they_fill_in_their_own(self, browser):
+        await fill_in(browser, 9051)
+        assert (await answer_of(await browser(9051), 9051))["answers"] == ANSWERS
+
+    # A leader of one troop, a leader of two, and two without a troop, of whom the first has a group role.
+    @pytest.mark.parametrize("viewer", [9001, 9002, 9005, 9041])
+    async def test_nobody_else_can_read_them(self, browser, viewer):
+        await fill_in(browser, 9051)
+        client = await browser(viewer)
+        assert (await client.get("/api/food_health/members/9051")).status_code == 404
+
+    async def test_they_cannot_read_others(self, browser):
+        await fill_in(browser, 9011)
+        client = await browser(9051)
+        assert (await client.get("/api/food_health/members/9011")).status_code == 404
+        assert (await client.get("/api/food_health/troops")).json() == []
