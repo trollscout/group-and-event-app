@@ -10,6 +10,8 @@ RUN pnpm build
 FROM docker.io/library/python:3.14-slim
 COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
 WORKDIR /app
+# Ties the published image to its repository on GitHub.
+LABEL org.opencontainers.image.source=https://github.com/trollscout/food-and-health-app
 ENV PYTHONUNBUFFERED=1
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
