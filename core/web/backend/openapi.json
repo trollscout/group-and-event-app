@@ -220,6 +220,187 @@
         }
       }
     },
+    "/api/camps": {
+      "get": {
+        "tags": [
+          "camps"
+        ],
+        "summary": "List Camps",
+        "operationId": "list_camps_api_camps_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllCamps"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "camps"
+        ],
+        "summary": "Add Camp",
+        "operationId": "add_camp_api_camps_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewCamp"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saved"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/camps/{camp_id}": {
+      "put": {
+        "tags": [
+          "camps"
+        ],
+        "summary": "Change Camp",
+        "operationId": "change_camp_api_camps__camp_id__put",
+        "parameters": [
+          {
+            "name": "camp_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Camp Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewCamp"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "camps"
+        ],
+        "summary": "Remove Camp",
+        "description": "Removes the camp here. The source is left as it is, and so is what the participants have answered.",
+        "operationId": "remove_camp_api_camps__camp_id__delete",
+        "parameters": [
+          {
+            "name": "camp_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Camp Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/camps/{camp_id}/participants": {
+      "get": {
+        "tags": [
+          "camps"
+        ],
+        "summary": "Read Participants",
+        "operationId": "read_participants_api_camps__camp_id__participants_get",
+        "parameters": [
+          {
+            "name": "camp_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Camp Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampParticipants"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/food_health/form": {
       "get": {
         "tags": [
@@ -448,6 +629,34 @@
   },
   "components": {
     "schemas": {
+      "AllCamps": {
+        "properties": {
+          "camps": {
+            "items": {
+              "$ref": "#/components/schemas/CampShown"
+            },
+            "type": "array",
+            "title": "Camps"
+          },
+          "google_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Google Address"
+          }
+        },
+        "type": "object",
+        "required": [
+          "camps",
+          "google_address"
+        ],
+        "title": "AllCamps"
+      },
       "Answer": {
         "properties": {
           "answers": {
@@ -519,6 +728,77 @@
           "$ref": "#/components/schemas/AnswerValue"
         },
         "type": "object"
+      },
+      "CampParticipants": {
+        "properties": {
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/Participant"
+            },
+            "type": "array",
+            "title": "Participants"
+          },
+          "unknown": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Unknown"
+          }
+        },
+        "type": "object",
+        "required": [
+          "participants",
+          "unknown"
+        ],
+        "title": "CampParticipants"
+      },
+      "CampShown": {
+        "properties": {
+          "camp_id": {
+            "type": "integer",
+            "title": "Camp Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SheetShown"
+              },
+              {
+                "$ref": "#/components/schemas/ProjectShown"
+              }
+            ],
+            "title": "Source"
+          },
+          "may_change": {
+            "type": "boolean",
+            "title": "May Change"
+          }
+        },
+        "type": "object",
+        "required": [
+          "camp_id",
+          "name",
+          "starts_on",
+          "ends_on",
+          "source",
+          "may_change"
+        ],
+        "title": "CampShown"
       },
       "Form": {
         "properties": {
@@ -1373,6 +1653,65 @@
         "title": "NewAnswer",
         "description": "What someone fills in, checked against the form. No answers at all is an answer too, if the form allows."
       },
+      "NewCamp": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "source": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SheetSource"
+              },
+              {
+                "$ref": "#/components/schemas/ProjectSource"
+              }
+            ],
+            "title": "Source",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "project": "#/components/schemas/ProjectSource",
+                "sheet": "#/components/schemas/SheetSource"
+              }
+            }
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "starts_on",
+          "ends_on",
+          "source"
+        ],
+        "title": "NewCamp"
+      },
       "NewImpersonation": {
         "properties": {
           "member_no": {
@@ -1394,6 +1733,140 @@
           "member_no"
         ],
         "title": "NewImpersonation"
+      },
+      "Participant": {
+        "properties": {
+          "member_no": {
+            "type": "integer",
+            "title": "Member No"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "member_no",
+          "name"
+        ],
+        "title": "Participant"
+      },
+      "ProjectShown": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "project",
+            "title": "Kind",
+            "default": "project"
+          },
+          "project_id": {
+            "type": "integer",
+            "title": "Project Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "project_id"
+        ],
+        "title": "ProjectShown",
+        "description": "Without the key, which is never shown again once saved."
+      },
+      "ProjectSource": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "project",
+            "title": "Kind"
+          },
+          "project_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Project Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "project_id"
+        ],
+        "title": "ProjectSource"
+      },
+      "Saved": {
+        "properties": {
+          "camp_id": {
+            "type": "integer",
+            "title": "Camp Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "camp_id"
+        ],
+        "title": "Saved"
+      },
+      "SheetShown": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "sheet",
+            "title": "Kind",
+            "default": "sheet"
+          },
+          "sheet_id": {
+            "type": "string",
+            "title": "Sheet Id"
+          },
+          "tab": {
+            "type": "string",
+            "title": "Tab"
+          },
+          "column": {
+            "type": "string",
+            "title": "Column"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sheet_id",
+          "tab",
+          "column"
+        ],
+        "title": "SheetShown"
+      },
+      "SheetSource": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "sheet",
+            "title": "Kind"
+          },
+          "sheet_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{20,}$",
+            "title": "Sheet Id"
+          },
+          "tab": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Tab"
+          },
+          "column": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "sheet_id",
+          "tab",
+          "column"
+        ],
+        "title": "SheetSource"
       },
       "ShownModule": {
         "properties": {

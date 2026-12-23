@@ -127,6 +127,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/camps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Camps */
+        get: operations["list_camps_api_camps_get"];
+        put?: never;
+        /** Add Camp */
+        post: operations["add_camp_api_camps_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/camps/{camp_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Camp */
+        put: operations["change_camp_api_camps__camp_id__put"];
+        post?: never;
+        /**
+         * Remove Camp
+         * @description Removes the camp here. The source is left as it is, and so is what the participants have answered.
+         */
+        delete: operations["remove_camp_api_camps__camp_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/camps/{camp_id}/participants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Participants */
+        get: operations["read_participants_api_camps__camp_id__participants_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/food_health/form": {
         parameters: {
             query?: never;
@@ -210,6 +266,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AllCamps */
+        AllCamps: {
+            /** Camps */
+            camps: components["schemas"]["CampShown"][];
+            /** Google Address */
+            google_address: string | null;
+        };
         /** Answer */
         Answer: {
             answers: components["schemas"]["Answers"];
@@ -229,6 +292,34 @@ export interface components {
         AnswerValue: string | boolean | number | string[];
         Answers: {
             [key: string]: components["schemas"]["AnswerValue"];
+        };
+        /** CampParticipants */
+        CampParticipants: {
+            /** Participants */
+            participants: components["schemas"]["Participant"][];
+            /** Unknown */
+            unknown: number[];
+        };
+        /** CampShown */
+        CampShown: {
+            /** Camp Id */
+            camp_id: number;
+            /** Name */
+            name: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Source */
+            source: components["schemas"]["SheetShown"] | components["schemas"]["ProjectShown"];
+            /** May Change */
+            may_change: boolean;
         };
         /** Form */
         Form: {
@@ -510,6 +601,25 @@ export interface components {
             /** Based On */
             based_on: string | null;
         };
+        /** NewCamp */
+        NewCamp: {
+            /** Name */
+            name: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Source */
+            source: components["schemas"]["SheetSource"] | components["schemas"]["ProjectSource"];
+            /** Key */
+            key?: string | null;
+        };
         /** NewImpersonation */
         NewImpersonation: {
             /** Member No */
@@ -520,6 +630,71 @@ export interface components {
              * @enum {string}
              */
             signed_in_with: "scoutid" | "email";
+        };
+        /** Participant */
+        Participant: {
+            /** Member No */
+            member_no: number;
+            /** Name */
+            name: string;
+        };
+        /**
+         * ProjectShown
+         * @description Without the key, which is never shown again once saved.
+         */
+        ProjectShown: {
+            /**
+             * Kind
+             * @default project
+             * @constant
+             */
+            kind: "project";
+            /** Project Id */
+            project_id: number;
+        };
+        /** ProjectSource */
+        ProjectSource: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "project";
+            /** Project Id */
+            project_id: number;
+        };
+        /** Saved */
+        Saved: {
+            /** Camp Id */
+            camp_id: number;
+        };
+        /** SheetShown */
+        SheetShown: {
+            /**
+             * Kind
+             * @default sheet
+             * @constant
+             */
+            kind: "sheet";
+            /** Sheet Id */
+            sheet_id: string;
+            /** Tab */
+            tab: string;
+            /** Column */
+            column: string;
+        };
+        /** SheetSource */
+        SheetSource: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "sheet";
+            /** Sheet Id */
+            sheet_id: string;
+            /** Tab */
+            tab: string;
+            /** Column */
+            column: string;
         };
         /** ShownModule */
         ShownModule: {
@@ -768,6 +943,152 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_camps_api_camps_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllCamps"];
+                };
+            };
+        };
+    };
+    add_camp_api_camps_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewCamp"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Saved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_camp_api_camps__camp_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                camp_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewCamp"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_camp_api_camps__camp_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                camp_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_participants_api_camps__camp_id__participants_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                camp_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampParticipants"];
+                };
             };
             /** @description Validation Error */
             422: {
