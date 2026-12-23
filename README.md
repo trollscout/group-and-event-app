@@ -43,7 +43,7 @@ pnpm check              # everything a change must pass
 
 ## Install it for a scout group
 
-`pnpm build:image` builds one image that fits every group. [`.env.example`](.env.example) lists the settings. The database tables are created and updated when the app starts.
+`pnpm build:image` builds one image that fits every group. [`.env.example`](.env.example) lists the settings. The modules come with example forms, and a group writes its own as [Forms](docs/forms.md#a-groups-own-form) describes. The database tables are created and updated when the app starts.
 
 ## License
 

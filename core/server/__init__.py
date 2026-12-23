@@ -11,7 +11,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from .auth import AccessLog, Method, SignedInMember, Viewer
-from .forms import Answers, AnswerValue, Form, FormError, FormProblem, load_form
+from .forms import Answers, AnswerValue, Form, FormError, FormProblem, module_form
 from .members import AddressField, Member, MemberList, Members
 from .storage import Database, Encryption
 
@@ -33,6 +33,9 @@ class Module:
     menu: Callable[[Member, MemberList], Awaitable[MenuEntry | None]]
     # None for a module that keeps nothing in the database.
     migrations: Path | None = None
+    # The module's example form, for a module that asks questions. A group replaces it with its own, so a
+    # route asks for the form in use with `module_form`.
+    form: Path | None = None
     # Whether a member's roles let them reach others' information here. Signed in by email, a member has no
     # roles, and the core uses this to tell them that ScoutID would show them more.
     reaches_others: Callable[[Member, MemberList], bool] | None = None
@@ -48,7 +51,7 @@ __all__ = [
     "Form",
     "FormError",
     "FormProblem",
-    "load_form",
+    "module_form",
     "Members",
     "Member",
     "MemberList",

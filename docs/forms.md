@@ -1,6 +1,6 @@
 # Forms
 
-A module describes the questions it asks in a YAML file, written in the form definition language below. The app reads the file at start, checks it, and builds a form to fill in and a view to read the answers. The back-end checks every answer against the same file.
+A module describes the questions it asks in a YAML file, written in the form definition language below. The module's file is an example: a scout group puts its own beside the app, as [A group's own form](#a-groups-own-form) says. The app reads the file at start, checks it, and builds a form to fill in and a view to read the answers. The back-end checks every answer against the same file.
 
 The language is meant to outgrow this first version, and to be written one day by a form builder as well as by hand. [`form-definition.schema.json`](form-definition.schema.json) is its JSON Schema, generated from the models in [`core/server/forms.py`](../core/server/forms.py).
 
@@ -32,6 +32,16 @@ sections:
 ```
 
 The first line lets VS Code check the file and suggest fields as you write, with the extension `redhat.vscode-yaml`. Write the path from the form file to `docs/`.
+
+## A group's own form
+
+1. Copy the module's example, such as `modules/food_health/forms/food_health.yaml`, to a folder of the group's own. Keep the file's name, which is the module's name.
+2. Change the questions. Remove the first line, or change its path so that it leads to `docs/form-definition.schema.json`.
+3. Name the folder in `CONTENT_DIR`, and restart the app. It also has to be restarted after each later change.
+
+The app refuses to start if a form is wrong, and says where, or if no module in use has the file's name. The folder may hold other files too, such as the group's logo.
+
+Keep the file under version control. Its ids are the group's to look after: see **An id is for ever** below.
 
 ## The form
 

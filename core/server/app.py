@@ -49,6 +49,23 @@ def load_module(name: str) -> Module:
     return import_module(f"modules.{name}.server").module
 
 
+def read_forms(modules: list[Module], content_dir: Path | None) -> dict[str, forms.Form]:
+    """Each module's form: the group's own `<module>.yaml` in `content_dir`, or else the module's example."""
+    own = {file.name: file for file in content_dir.iterdir()} if content_dir else {}
+    own = {name: file for name, file in own.items() if file.suffix in (".yaml", ".yml")}
+    in_use = {}
+    for module in modules:
+        if module.form:
+            file = own.pop(f"{module.name}.yaml", None)
+            if content_dir and not file:
+                log.warning("CONTENT_DIR has no %s.yaml, so the module's example form is used", module.name)
+            in_use[module.name] = forms.load_form(file or module.form)
+    # A misspelt name would otherwise give the example form, and saving drops the answers it does not ask for.
+    if own:
+        raise ValueError(f"No module in MODULES reads these files in CONTENT_DIR: {', '.join(sorted(own))}")
+    return in_use
+
+
 class Installation(BaseModel):
     group_name: str
     logo: bool
@@ -186,6 +203,7 @@ def create_app(settings: Settings | None = None, transport: httpx2.AsyncBaseTran
     if settings.SCOUTNET_CACHE_FILE:
         log.warning("SCOUTNET_CACHE_FILE is set: the member list is read from %s", settings.SCOUTNET_CACHE_FILE)
     modules = [load_module(name) for name in settings.MODULES]
+    forms_in_use = read_forms(modules, settings.CONTENT_DIR)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -214,6 +232,7 @@ def create_app(settings: Settings | None = None, transport: httpx2.AsyncBaseTran
         lifespan=lifespan,
     )
     app.state.settings = settings
+    app.state.forms = forms_in_use
     app.state.mailer = email_login.Mailer(settings)
     app.state.mail_limits = email_login.MailLimits()
     app.state.encryption = Encrypter(settings.ENCRYPTION_KEYS)

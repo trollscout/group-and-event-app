@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 import yaml
+from fastapi import Depends, Request
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -302,8 +303,8 @@ class FormDefinitionError(ValueError):
 
 
 def load_form(path: Path) -> Form:
-    """Read and check a form file. A module calls it when it is imported, so a broken form stops the app at
-    start rather than when someone saves."""
+    """Read and check a form file. The app does it at start, so a broken form stops it there rather than when
+    someone saves."""
     try:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
         return Form.model_validate(data)
@@ -312,6 +313,15 @@ def load_form(path: Path) -> Form:
     except ValidationError as error:
         lines = [f"{path}:"] + [_explain(problem, data) for problem in error.errors()]
         raise FormDefinitionError("\n  ".join(lines)) from None
+
+
+def module_form(module: str) -> Any:
+    """The form in use for `module`, for its routes to ask for: `Annotated[Form, module_form("food_health")]`."""
+
+    def form(request: Request) -> Form:
+        return request.app.state.forms[module]
+
+    return Depends(form)
 
 
 def _explain(problem, data: Any) -> str:

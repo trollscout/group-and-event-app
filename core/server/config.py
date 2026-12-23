@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     GROUP_NAME: str
     # The group's logo, shown beside its name. Not in the image, so that one image serves every group.
     LOGO_FILE: Path | None = None
+    # A folder with the group's own forms, named as the modules: food_health.yaml. Outside the image too.
+    CONTENT_DIR: Path | None = None
     # NoDecode lets these be written as "a,b" instead of JSON. No default, so each installation names its own.
     MODULES: Annotated[list[str], NoDecode]
     # On until someone turns it off, so an installation has to opt in to real data.
@@ -69,10 +71,10 @@ class Settings(BaseSettings):
     def _no_trailing_slash(cls, value: str) -> str:
         return value.rstrip("/")
 
-    @field_validator("LOGO_FILE", mode="before")
+    @field_validator("LOGO_FILE", "CONTENT_DIR", mode="before")
     @classmethod
     def _empty_is_none(cls, value: object) -> object:
-        # `.env.example` leaves it empty, which would otherwise mean the current folder.
+        # `.env.example` leaves them empty, which would otherwise mean the current folder.
         return value or None
 
     @field_validator("LOGO_FILE")
@@ -83,6 +85,13 @@ class Settings(BaseSettings):
             raise ValueError(f"there is no file {value}")
         if value is not None and value.suffix.lower() not in LOGO_TYPES:
             raise ValueError(f"must be one of {', '.join(LOGO_TYPES)}")
+        return value
+
+    @field_validator("CONTENT_DIR")
+    @classmethod
+    def _folder(cls, value: Path | None) -> Path | None:
+        if value is not None and not value.is_dir():
+            raise ValueError(f"there is no folder {value}")
         return value
 
     @field_validator("SESSION_SECRET")
