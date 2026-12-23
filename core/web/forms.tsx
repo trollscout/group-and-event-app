@@ -337,14 +337,18 @@ export function FormFields({
   };
   const card = (section: FormSection) => {
     const ids = section.items.flatMap((item) => (item.type === "info" ? [] : [item.id]));
-    const empty = () =>
-      onChange(Object.fromEntries(Object.entries(value).filter(([id]) => !ids.includes(id))));
+    const emptied = Object.fromEntries(Object.entries(value).filter(([id]) => !ids.includes(id)));
+    // Not offered when a required question would remain, since the emptied section could not be saved.
+    const left = shownItems(form, emptied);
+    const canEmpty =
+      ids.some((id) => id in value) &&
+      !section.items.some((item) => "required" in item && item.required && left.includes(item));
     return (
       <Card
         key={section.id}
         title={section.title}
         aside={
-          ids.some((id) => id in value) ? <Button variant="plain" label="Töm" onPress={empty} /> : undefined
+          canEmpty ? <Button variant="plain" label="Töm" onPress={() => onChange(emptied)} /> : undefined
         }
       >
         <div className="stack">

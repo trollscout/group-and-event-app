@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { type Answers, type Form, FormAnswers, FormFields, type FormProblem, shownAnswers } from "./forms";
 
 afterEach(cleanup);
@@ -161,8 +161,38 @@ test("a section with answers can be emptied, and the other sections keep theirs"
   await userEvent.click(screen.getByRole("button", { name: "Töm" }));
   expect(sent()).toEqual({ diet: "ja" });
   expect(screen.queryByRole("button", { name: "Töm" })).toBeNull();
+  // Its first question is required, so an emptied section could not be saved.
   await tab("Mat");
-  expect(screen.getByRole("button", { name: "Töm" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Töm" })).toBeNull();
+});
+
+test("a section can be emptied when its required question then is hidden", async () => {
+  const consent: Form = {
+    ...form,
+    sections: [
+      {
+        id: "health",
+        title: "Hälsa",
+        help: null,
+        items: [
+          { ...question, type: "checkbox", id: "consent", label: "Samtycker" },
+          {
+            ...question,
+            type: "text",
+            id: "illness",
+            label: "Sjukdom",
+            required: true,
+            max_length: 200,
+            show_if: { question: "consent", is: true },
+          },
+        ],
+      },
+    ],
+  };
+  const onChange = vi.fn();
+  render(<FormFields form={consent} value={{ consent: true, illness: "x" }} onChange={onChange} />);
+  await userEvent.click(screen.getByRole("button", { name: "Töm" }));
+  expect(onChange).toHaveBeenCalledWith({});
 });
 
 test("a tab per section shows one at a time, and answers on another tab are kept", async () => {

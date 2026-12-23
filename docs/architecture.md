@@ -108,7 +108,7 @@ Decided while designing it. The module itself is not in the repository yet.
 | Whoever may not see a person gets "not found" | "Not allowed" would reveal who is a member |
 | A save over an answer that changed after the form was opened is refused (409) | Two guardians can change the same answer, and one must not silently undo the other |
 | Food and health are one module and one form. The health questions show only after the member answers yes to having been asked for them | Every member answers the food questions, all year. The health questions matter for camps, and many members never go to one. Leaders read both, so one form keeps them together |
-| The member or a guardian can empty a section, which takes effect when saved, or remove all answers at once. Removing is refused like a save when the answer changed meanwhile, and the log records it as a change | The answers are the member's to control. They stay until removed, or until 3 months after the member leaves, and are not cleared after a camp |
+| The member or a guardian can empty a section that may be left unanswered, which takes effect when saved, or remove all answers at once. Removing is refused like a save when the answer changed meanwhile, and the log records it as a change | The answers are the member's to control. They stay until removed, or until 3 months after the member leaves, and are not cleared after a camp |
 
 When one of these changes, change the table in the same commit.
 
