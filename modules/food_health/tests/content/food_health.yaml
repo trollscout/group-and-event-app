@@ -1,0 +1,56 @@
+# Only for the tests, which know its questions. Not an example for a group: that is ../../forms/food_health.yaml.
+format: 1
+id: food_health
+title: Mat och hälsa
+sections:
+  - id: food
+    title: Mat
+    items:
+      - type: info
+        text: Alla fyller i den här delen.
+      - type: choice
+        id: special_diet
+        label: Specialkost?
+        required: true
+        options:
+          - { id: "nej", label: Nej }
+          - { id: "ja", label: Ja }
+      - type: choice
+        id: allergies
+        label: Allergier
+        multiple: true
+        show_if: { question: special_diet, is: "ja" }
+        options: [{ id: nuts, label: Nötter }, { id: gluten, label: Gluten }]
+      - type: long_text
+        id: diet_details
+        label: Berätta mer
+        show_if: { question: special_diet, is: "ja" }
+  - id: health
+    title: Hälsa
+    items:
+      - type: choice
+        id: health_consent
+        label: Samtycke
+        options:
+          - { id: "ja", label: Ja }
+          - { id: "nej", label: Nej }
+      - type: choice
+        id: medication
+        label: Medicin?
+        required: true
+        show_if: { question: health_consent, is: "ja" }
+        options:
+          - { id: "ja", label: Ja }
+          - { id: "nej", label: Nej }
+      - type: text
+        id: medication_details
+        label: Vilken medicin?
+        required: true
+        show_if: { question: medication, is: "ja" }
+  - id: swimming
+    title: Simkunnighet
+    items:
+      - type: checkbox
+        id: swims
+        label: Kan simma 200 meter
+        required: true

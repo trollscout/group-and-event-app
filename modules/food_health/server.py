@@ -10,6 +10,7 @@ to their own.
 import json
 from datetime import datetime
 from pathlib import Path
+from typing import Annotated
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
@@ -30,11 +31,12 @@ from core.server import (
     Module,
     SignedInMember,
     Viewer,
-    load_form,
+    module_form,
 )
 
 router = APIRouter()
-FORM = load_form(Path(__file__).parent / "forms" / "food_health.yaml")
+# The questions are the group's own, so nothing here may depend on which they are.
+FoodHealthForm = Annotated[Form, module_form("food_health")]
 
 
 # ---- Access rules ----
@@ -77,13 +79,13 @@ def reaches_others(member: Member, members: MemberList) -> bool:
 
 
 @router.get("/form")
-async def read_form(viewer: Viewer) -> Form:
+async def read_form(viewer: Viewer, form: FoodHealthForm) -> Form:
     """The questions. They say nothing about anyone, so reading them is not recorded."""
-    return FORM
+    return form
 
 
 class NewAnswer(BaseModel):
-    """What someone fills in, checked against `FORM`. No answers at all is an answer too, if the form allows."""
+    """What someone fills in, checked against the form. No answers at all is an answer too, if the form allows."""
 
     answers: Answers
     # `updated_at` of the answer the form was opened with, or None if there was none. A save is refused if
@@ -156,6 +158,7 @@ async def read_member(
 async def change_member(
     member_no: int,
     new: NewAnswer,
+    form: FoodHealthForm,
     viewer: Viewer,
     members: Members,
     database: Database,
@@ -168,7 +171,7 @@ async def change_member(
     if not can_change(viewer, subject):
         raise HTTPException(403, "read_only")
     try:
-        answers = FORM.check(new.answers)
+        answers = form.check(new.answers)
     except FormError as error:
         raise HTTPException(422, [problem.model_dump() for problem in error.problems]) from None
     values = (
@@ -268,5 +271,6 @@ module = Module(
     router=router,
     menu=menu,
     migrations=Path(__file__).parent / "migrations",
+    form=Path(__file__).parent / "forms" / "food_health.yaml",
     reaches_others=reaches_others,
 )

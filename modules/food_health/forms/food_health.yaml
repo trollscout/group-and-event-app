@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=../../../docs/form-definition.schema.json
 #
-# The food and health questions of the group's summer camp sign-up form (Kopparbo 2027), moved here so that
-# the sign-up form itself asks for no food or health information. The language is in docs/forms.md.
+# An example that suits most groups, used until a group has its own. To make one, copy this file to the folder
+# CONTENT_DIR names, keep its name, and change the copy. The language is in docs/forms.md.
 # Answers are kept under the ids: never give an id to another question, even after removing the first.
 format: 1
 id: food_health
@@ -12,7 +12,7 @@ sections:
     items:
       - type: info
         text: Alla fyller i den här delen. Ledarna läser den för att kunna planera maten.
-      # Not in the camp form. A required answer tells "no special food" apart from "not filled in".
+      # A required answer tells "no special food" apart from "not filled in".
       - type: choice
         id: special_diet
         label: Har deltagaren allergier, medicinsk specialkost eller andra kostpreferenser?
@@ -40,6 +40,7 @@ sections:
       - type: text
         id: allergies_other
         label: Vilken annan allergi?
+        required: true
         show_if: { question: allergies, is: other }
       - type: choice
         id: diet_preference
@@ -59,6 +60,7 @@ sections:
       - type: text
         id: diet_preference_other
         label: Vilken annan kostpreferens?
+        required: true
         show_if: { question: diet_preference, is: other }
       - type: long_text
         id: diet_details
@@ -71,10 +73,11 @@ sections:
     help: Svara på de här frågorna när du blir ombedd, till exempel när du anmäler dig till ett läger.
     items:
       # Everything below shows only after "Ja", so a member who does not consent is asked nothing about health.
+      # Give each health question you add a show_if that leads back here: the app does not check it.
       - type: choice
         id: health_consent
         label: >-
-          Jag samtycker till att Trollbäckens scoutkår behandlar den information om mitt/mitt barns hälsotillstånd
+          Jag samtycker till att kåren behandlar den information om mitt/mitt barns hälsotillstånd
           som jag anger nedan för att i förväg planera och dimensionera sjukvård och för att ge mig/mitt barn rätt
           vård under läger och andra aktiviteter.
         # Who reads it follows the table in docs/project-brief.md: change the two together.
@@ -100,10 +103,10 @@ sections:
         show_if: { question: health_consent, is: "ja" }
         options:
           - { id: "ja", label: Ja }
-          - { id: "nej", label: Nej, help: Vi rekommenderar att göra detta före lägret. }
+          - { id: "nej", label: Nej }
       - type: choice
         id: medical_needs
-        label: Har deltagaren några medicinska behov vi/lägret behöver känna till?
+        label: Har deltagaren några medicinska behov som ledarna behöver känna till?
         help: Till exempel allergi, sjukdom eller att deltagaren tar medicin.
         required: true
         show_if: { question: health_consent, is: "ja" }
@@ -177,7 +180,6 @@ sections:
       - type: choice
         id: swims
         label: Simkunnig
-        help: Kan man inte simma 200 meter behöver man ha flytväst vid bad, för det är djupt vatten.
         required: true
         options:
           - { id: swims_200m, label: Kan simma 200 meter }

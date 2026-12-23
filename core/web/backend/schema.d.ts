@@ -503,7 +503,7 @@ export interface components {
         };
         /**
          * NewAnswer
-         * @description What someone fills in, checked against `FORM`. No answers at all is an answer too, if the form allows.
+         * @description What someone fills in, checked against the form. No answers at all is an answer too, if the form allows.
          */
         NewAnswer: {
             answers: components["schemas"]["Answers"];

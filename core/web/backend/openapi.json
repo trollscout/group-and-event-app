@@ -1371,7 +1371,7 @@
           "based_on"
         ],
         "title": "NewAnswer",
-        "description": "What someone fills in, checked against `FORM`. No answers at all is an answer too, if the form allows."
+        "description": "What someone fills in, checked against the form. No answers at all is an answer too, if the form allows."
       },
       "NewImpersonation": {
         "properties": {

@@ -1,19 +1,22 @@
 """The access rules in docs/project-brief.md, checked through the API."""
 
+from pathlib import Path
+
 import pytest
 
 from core.server.auth import AccessLogger
 from tests.plugin import with_email_login
 
-# Answers to the form in modules/food_health/forms/food_health.yaml.
-SWIMS = {"swims": "swims_200m"}
+# A form of the tests' own, so that nobody breaks them by changing a question. Answers to it follow.
+CONTENT = Path(__file__).parent / "content"
+SWIMS = {"swims": True}
 ANSWERS = {"special_diet": "ja", "allergies": ["nuts"], "diet_details": "Allergisk mot jordnötter"} | SWIMS
 NOTHING = {"special_diet": "nej"} | SWIMS
 
 
 @pytest.fixture
 def settings(settings):
-    return settings.model_copy(update={"MODULES": ["food_health"]})
+    return settings.model_copy(update={"MODULES": ["food_health"], "CONTENT_DIR": CONTENT})
 
 
 async def fill_in(browser, member_no: int, answers: dict = ANSWERS) -> None:
@@ -63,8 +66,19 @@ async def test_answers_to_questions_not_shown_are_not_kept(browser):
 async def test_the_form_is_for_everyone_signed_in_and_reading_it_is_not_recorded(browser, db):
     form = (await (await browser(9012)).get("/api/food_health/form")).json()
     assert form["id"] == "food_health"
-    assert form["sections"][0]["items"][1]["id"] == "special_diet"
+    # A checkbox here and a choice in the module's example, so this is the form that answers are checked against.
+    assert form["sections"][2]["items"][0]["type"] == "checkbox"
     assert await (await db.execute("SELECT * FROM access_log")).fetchall() == []
+
+
+class TestWithoutAFormOfTheGroup:
+    @pytest.fixture
+    def settings(self, settings):
+        return settings.model_copy(update={"CONTENT_DIR": None})
+
+    async def test_the_modules_example_is_used(self, browser):
+        form = (await (await browser(9012)).get("/api/food_health/form")).json()
+        assert form["sections"][2]["items"][0]["type"] == "choice"
 
 
 async def test_leader_reads_their_own_troop(browser):
@@ -213,9 +227,7 @@ async def test_a_first_answer_over_one_saved_meanwhile_is_refused(browser):
 
 
 async def test_health_answers_are_kept_only_by_those_asked_for_them(browser):
-    health = {"vaccinated": "ja", "tbe_vaccinated": "nej", "medical_needs": "ja", "drug_allergy": "nej"}
-    health |= {"illness": "nej", "medication": "ja", "medication_details": "Astmamedicin", "self_medicates": "ja"}
-    health |= {"needs_electricity": "nej"}
+    health = {"medication": "ja", "medication_details": "Astmamedicin"}
     await fill_in(browser, 9011, NOTHING | health)
     client = await browser(9011)
     assert (await answer_of(client))["answers"] == NOTHING
