@@ -46,8 +46,9 @@ A link signs in as one member, so a guardian with several children signs in once
 | Guardians in Scoutnet             | Read and edit everything about their child, with equal rights, by signing in as the child | Until the child turns 18                      |
 | The member                        | Read and edit everything about themselves                                                 | Always                                        |
 | Troop leader                      | Read everything about the scouts in their troop                                           | While they are a leader of the troop          |
-| Every leader at a camp            | Read everything about those attending                                                     | During the camp, plus a few days either side  |
-| Kitchen                           | Read name, food needs and allergies of those attending                                    | During the event                              |
+| Lägeransvarig                     | Read everything about the camp's participants                                             | From when the camp is created until 7 days after it ends |
+| Lägerkommitté                     | Read the food section, allergies included, about the camp's participants                  | The same                                      |
+| Every leader at a camp            | Read everything about those attending. Not built yet                                      | During the camp, plus a few days either side  |
 | Group board, system administrator | See who has answered, never the answers                                                   | Always                                        |
 
 Reading or changing anyone's information but one's own requires a ScoutID sign-in. A leader who signed in by email reaches only their own.
@@ -56,9 +57,11 @@ A test version can have `ALLOW_IMPERSONATION` on. Those who have one of the `IMP
 
 "Troop leader" means avdelningsledare, vice avdelningsledare or ledare. An assisterande ledare, of any age, reads only their own answers.
 
-Leaders and assisterande ledare do not belong to the troop they lead, but to another one. Everyone over 25 who leads belongs to a troop called "Ledare", which has no leaders of its own. So nobody but themselves can read their answers, until there are special roles for it. Those are needed only during summer camps.
+Leaders and assisterande ledare do not belong to the troop they lead, but to another one. Everyone over 25 who leads belongs to a troop called "Ledare", which has no leaders of its own. So nobody but themselves can read their answers, except the camp roles, when they are on a camp's list of participants.
 
-Those on the waiting list, and their guardians, read and edit their own information as members do. They belong to no troop yet, so nobody else can read it. Who should be able to is not decided.
+Those on the waiting list, and their guardians, read and edit their own information as members do. They belong to no troop yet, so nobody else can read it until they are on a camp's list of participants.
+
+Lägeransvarig and Lägerkommitté are roles in the group in Scoutnet, and whoever may hand out roles there decides who has them (2026-12-23). Lägeransvarig creates the camps, and says for each where its sign-up is: a Google sheet or a project in Scoutnet. The list of participants is read from there and cannot be edited in the app, so whoever can edit the sign-up decides whose answers the camp roles can read. Both see who on the list has not answered. Someone who is not on the list cannot be read through a camp.
 
 Leaders are participants too. They fill in the same form as everyone else, but only food and allergies are expected of them.
 
@@ -75,7 +78,7 @@ Leaders are participants too. They fill in the same form as everyone else, but o
 
 ## Open questions
 
-1. Which special roles may read the leaders' own health and food information during a summer camp, what does each of them see, and who hands them out? Decided 2026-12-14: such roles are needed, and only during summer camps. Scoutnet has two group roles for it (2026-12-15): Lägeransvarig (`group_camp_leader`) and Lägerkommitté (`group_camp_committee`). Likely split: Lägeransvarig reads everything, Lägerkommitté only food. Settle the split when all the information in the form is designed.
+1. Can someone on the waiting list be registered on a project in Scoutnet? If not, a camp they can join needs a sheet.
 2. Which troop goes first, and who is the second maintainer?
 3. Do the troop numbers in Scoutnet's real member list match what the app expects? Signing in against the real list worked on 2026-12-14, and the leader roles were checked in it on 2026-12-15; the troop numbers have not been.
 4. Should someone be able to belong to a troop without being a paying member? It might be useful later, for a troop's weekly meetings (2026-12-23). It would be a change in the core, which says who belongs to which troop, and has nothing to do with camps. Today the core ignores any troop or role Scoutnet gives someone on the waiting list (`parse_members` in `core/server/members.py`), so that no leader reads their answers. Allowing it changes who may see what.

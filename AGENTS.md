@@ -15,7 +15,7 @@ For people and AI agents. [`README.md`](README.md) says how to run it, [`docs/ar
 - Run `pnpm check` before you hand something over, and say so if any of it failed.
 - Run `./scripts/generate-api` after changing a route, and include the files it changes.
 - Cover an access rule with a test through the API, both for someone who is let in and someone who is not.
-- Keep a migration file as it is once it has reached `main`. Add a new one instead. Each owner has one file so far, and `migrate` in `core/server/storage.py` allows only one: extend it when the second is needed.
+- Keep a migration file as it is once it has reached `main`. Add a new one instead, numbered after the last.
 - Ask before adding a dependency.
 
 ## Style

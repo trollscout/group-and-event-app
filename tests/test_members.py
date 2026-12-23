@@ -6,7 +6,7 @@ from core.server.config import Settings
 from core.server.members import (
     FRESH_SECONDS,
     MAX_AGE_SECONDS,
-    MembersUnavailable,
+    NothingToRead,
     ScoutnetReader,
     parse_members,
 )
@@ -70,14 +70,14 @@ async def test_old_list_is_used_while_scoutnet_is_down_but_not_forever(monkeypat
     scoutnet.now += FRESH_SECONDS
     assert (await scoutnet.reader.current()).get(9001)
     scoutnet.now += MAX_AGE_SECONDS
-    with pytest.raises(MembersUnavailable):
+    with pytest.raises(NothingToRead):
         await scoutnet.reader.current()
 
 
 async def test_scoutnet_down_from_the_start(monkeypatch):
     scoutnet = Scoutnet(monkeypatch)
     scoutnet.up = False
-    with pytest.raises(MembersUnavailable):
+    with pytest.raises(NothingToRead):
         await scoutnet.reader.current()
 
 

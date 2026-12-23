@@ -5,7 +5,7 @@ Role ids are Scoutnet's: 2 avdelningsledare, 3 ledare, 4 vice, 5 assisterande, 9
 """
 
 GROUP = 1
-TROOPS = {101: "Bävrarna", 102: "Uggleflocken", 103: "Vargflocken"}
+TROOPS = {101: "Bävrarna", 102: "Uggleflocken", 103: "Vargflocken", 104: "Ledare"}
 
 PEOPLE = [
     (9001, "Lina", "Ledarsson", 101, {101: ["2"]}),
@@ -14,6 +14,8 @@ PEOPLE = [
     (9004, "Ravi", "Rover", 103, {101: ["3"]}),
     (9005, "Ines", "Teknik", None, {}),
     (9006, "Asta", "Hjälpsam", 103, {103: ["5"]}),
+    (9007, "Kaj", "Lägerstedt", 104, {}),
+    (9008, "Mila", "Grytnäs", 104, {}),
     (9011, "Alva", "Ek", 101, {}),
     (9012, "Bo", "Gran", 101, {}),
     (9013, "Cleo", "Asp", 101, {}),
@@ -26,8 +28,13 @@ PEOPLE = [
 # On the waiting list, so they have no troop and no roles.
 WAITING = [(9051, "Hugo", "Väntar", None, {})]
 
-# {member number: {group id: {role id: role key}}}. Petra's role is in another group and must not count here.
-GROUP_ROLES = {9005: {GROUP: {136: "it_manager"}}, 9003: {2: {136: "it_manager"}}}
+# {member number: {group id: {role id: role key}}}. Petra's roles are in another group and must not count here.
+GROUP_ROLES = {
+    9005: {GROUP: {136: "it_manager"}},
+    9003: {2: {136: "it_manager", 267: "group_camp_leader"}},
+    9007: {GROUP: {267: "group_camp_leader"}},
+    9008: {GROUP: {281: "group_camp_committee"}},
+}
 
 # Has a ScoutID but belongs to another group, so they can sign in there and must be refused here.
 OUTSIDER = (9999, "Ture", "Främling", None, {})
@@ -58,6 +65,8 @@ PERSONAL = {
     9004: ("2006-08-19", "456", "ravi.rover@example.org", "rani.rover@example.org", None, None),
     9005: ("1988-01-25", "567", "ines.teknik@example.org", None, None, None),
     9006: ("2010-04-04", "678", "asta.hjalpsam@example.org", "hedda.hjalpsam@example.org", None, None),
+    9007: ("1983-02-14", "681", "kaj.lagerstedt@example.org", None, None, None),
+    9008: ("1992-08-08", "792", "mila.grytnas@example.org", None, None, None),
     9011: (
         "2015-05-17",
         "789",

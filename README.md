@@ -2,7 +2,7 @@
 
 A web app where a scout group collects health information about its members, and where the leaders who need it can read it.
 
-**Status:** under development, and not ready for real health information. You can sign in with ScoutID or a link sent by email. The first module, food and health, has a form that members fill in, and leaders can read the answers from the troops they lead. Events, with access for a camp's leaders and its kitchen, are not built yet. [The project brief](docs/project-brief.md) says what the app will become and who may see what.
+**Status:** under development, and not ready for real health information. You can sign in with ScoutID or a link sent by email. The first module, food and health, has a form that members fill in, and leaders can read the answers from the troops they lead. Lägeransvarig and Lägerkommitté can read about a camp's participants. Access for every leader at a camp is not built yet. [The project brief](docs/project-brief.md) says what the app will become and who may see what.
 
 ## Run it
 
@@ -19,7 +19,7 @@ pnpm dev
 
 The first time, it creates `.env` and asks you to fill in the keys. Then open <http://localhost:5173> and sign in with your own ScoutID.
 
-The app shows only the modules named in `MODULES` in `.env`. Set it to `food_health` for the food and health module.
+The app shows only the modules named in `MODULES` in `.env`. Set it to `food_health,camps` for food and health information and the camps.
 
 The member list is read once and kept in `.cache/`, which git ignores. Delete the file to read a fresh list. It holds your members' personal data: keep it on your own computer, and never let it into the repository, a test or an AI prompt.
 

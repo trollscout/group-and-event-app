@@ -23,9 +23,8 @@ _LOCK = 7261
 async def migrate(db: AsyncConnection, folders: dict[str, Path]) -> None:
     """Run every migration that has not run yet, all or nothing. `folders` maps an owner to its files.
 
-    Each owner has one file so far, `001_tables.sql`, which creates its tables. The `migration` table records
-    what has run, so that a second file, `002_…`, can change them once a database with real data exists.
-    Allow more than one file here when that day comes.
+    An owner's files run in the order of their names: `001_tables.sql`, then `002_…`. The `migration` table
+    records what has run, so a database gets only the files that are new to it.
 
     All files run in one transaction, so a file cannot hold BEGIN or COMMIT, nor anything PostgreSQL refuses
     inside a transaction, such as CREATE INDEX CONCURRENTLY.
@@ -37,14 +36,14 @@ async def migrate(db: AsyncConnection, folders: dict[str, Path]) -> None:
         done = set(await rows.fetchall())
         for owner, folder in folders.items():
             files = sorted(folder.glob("*.sql"))
-            if len(files) != 1:
-                raise ValueError(f"{folder} must hold exactly one .sql file, since more are not supported yet")
-            file = files[0]
-            if (owner, file.name) in done:
-                continue
-            log.info("Running migration %s/%s", owner, file.name)
-            await db.execute(file.read_bytes())
-            await db.execute("INSERT INTO migration (owner, name) VALUES (%s, %s)", (owner, file.name))
+            if not files:
+                raise ValueError(f"{folder} holds no .sql file")
+            for file in files:
+                if (owner, file.name) in done:
+                    continue
+                log.info("Running migration %s/%s", owner, file.name)
+                await db.execute(file.read_bytes())
+                await db.execute("INSERT INTO migration (owner, name) VALUES (%s, %s)", (owner, file.name))
 
 
 class Encrypter:

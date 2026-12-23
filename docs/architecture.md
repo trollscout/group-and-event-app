@@ -28,6 +28,7 @@ The core's back-end is a few files, each about one thing:
 | `core/server/app.py` | Puts the core and the modules together: loading modules, the core's own routes, headers, serving the front-end |
 | `core/server/config.py` | The settings, read from the environment |
 | `core/server/members.py` | Scoutnet's member list, and who holds which role |
+| `core/server/camps.py` | The group's camps, and reading who takes part from a Google sheet or a project in Scoutnet |
 | `core/server/auth.py` | Who is signed in: the session, ScoutID, the access log and impersonation |
 | `core/server/email_login.py` | Signing in by a link sent by email, and sending mail |
 | `core/server/storage.py` | The database, its migrations, and encryption |
@@ -37,7 +38,7 @@ A module's back-end is one file, `modules/<name>/server.py`, with its migrations
 
 A **module** is one feature, back-end and front-end together. The core knows no module, and no module knows another. A module uses only what `core/server/__init__.py` and `core/web/index.ts` offer. `tests/test_boundaries.py` fails when that is broken.
 
-The first module is food and health information, `modules/food_health`. Its decisions are at the end of this document.
+The first module is food and health information, `modules/food_health`. Its decisions are at the end of this document. The second, `modules/camps`, is where Lägeransvarig says which camps there are and where to read who takes part. The camps themselves are kept by the core, because any module may need them.
 
 The core holds no module's rules either. It says who someone is and which roles Scoutnet gives them, as Scoutnet gives them. What a role lets someone see is for each module to decide. The tests under `tests/` run the core with no module at all, so the core cannot come to depend on one.
 
@@ -75,6 +76,9 @@ This is how the food and health module works.
 | The core passes roles on as they are, and each module decides what they allow | Modules need different things: one that tracks attendance may want assisterande ledare, the food and health module must not |
 | The last member list is used for up to 24 hours if Scoutnet is down | Leaders need the information during a hike. Roles may be out of date that long |
 | The waiting list is a list of its own in Scoutnet, read only if `SCOUTNET_WAITING_LIST` is on | Not every group wants information from those who have no place yet. They become members like any other here, but with no troop and no roles. If either list cannot be read, the last reading of both is kept |
+| Who takes part in a camp is read from the sign-up, a Google sheet or a project in Scoutnet, and cannot be edited here. Each camp says which (`core/server/camps.py`) | There is one list to look after, and the app follows it within 15 minutes, cancellations too. Many groups start with a form and a sheet. A project lets Scouterna handle the invoices. The participants are not stored in our database. The last reading is used for up to 24 hours if the source is down |
+| From a sheet the app reads the headings and the one column with numbers, by a Google service account that can only read | A sign-up holds much that the app has no use for. Rows that match nobody are told by row, since the number can be a personal number |
+| A project's API key is kept encrypted, and never shown again | It opens every participant's details in Scoutnet |
 | Members are not stored in our database | There is no second copy of personal data to keep correct and delete |
 | The core offers encryption with a key only the app has (`Encryption`) | Whoever can read the database or its backups cannot read what a module encrypts. Losing the key loses it. A new key is added in front of the old one, and nothing encrypts the old answers again yet, so removing the old key loses them too |
 | The session is a signed cookie for 12 hours | Nothing to store or clean up. The cost is that one session cannot be ended from the server. Changing `SESSION_SECRET` ends all of them |
@@ -105,6 +109,8 @@ This is how the food and health module works.
 | Decision | Why |
 |---|---|
 | Only the roles avdelningsledare, vice avdelningsledare and ledare give access (`READER_ROLES`) | Troops have other roles too, such as medlemsregistrerare. Assisterande ledare are often under 18 and should not read about other children |
+| Lägeransvarig and Lägerkommitté read about those on a camp's list of participants, and only until 7 days after the camp | The roles are the group's, not a camp's, so without a list they would open everyone's answers, also those left from earlier camps. In the camps module, a camp that is over cannot be changed, since a later end would open it again |
+| Lägerkommitté gets the answers in the form's section with the id `food`, picked out by the back-end | Whoever plans the food does not need to know about illnesses. A group's form must use that id, or they see no answers |
 | Every answer is encrypted | Health information is the most sensitive thing the group holds |
 | A member's answers are kept as one encrypted JSON object, keyed by question id | The form can change without a migration. The database cannot search the answers, which it could not anyway once they are encrypted |
 | Whoever may not see a person gets "not found" | "Not allowed" would reveal who is a member |
@@ -116,4 +122,4 @@ When one of these changes, change the table in the same commit.
 
 ## Not built yet
 
-Events, access for the leaders at a camp, the kitchen view, showing the board who has answered, deleting answers automatically 3 months after the member leaves the group, offline use, and a page for reading the access log.
+Access for every leader at a camp, showing the board who has answered, deleting answers automatically 3 months after the member leaves the group, offline use, and a page for reading the access log.

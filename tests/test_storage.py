@@ -11,10 +11,23 @@ async def test_migrations_run_once(app, settings):
         pass
 
 
-async def test_more_than_one_migration_file_is_refused(db, tmp_path):
-    (tmp_path / "001_tables.sql").write_text("SELECT 1")
-    (tmp_path / "002_more.sql").write_text("SELECT 1")
-    with pytest.raises(ValueError, match="exactly one"):
+async def test_a_later_migration_file_runs_on_a_database_that_has_the_first(db, tmp_path):
+    (tmp_path / "001_tables.sql").write_text("CREATE TABLE made_up (first integer)")
+    await migrate(db, {"made_up": tmp_path})
+    (tmp_path / "002_more.sql").write_text("ALTER TABLE made_up ADD COLUMN second integer")
+    await migrate(db, {"made_up": tmp_path})
+    await db.execute("SELECT first, second FROM made_up")
+
+
+async def test_migration_files_run_in_order_on_an_empty_database(db, tmp_path):
+    (tmp_path / "002_more.sql").write_text("ALTER TABLE made_up ADD COLUMN second integer")
+    (tmp_path / "001_tables.sql").write_text("CREATE TABLE made_up (first integer)")
+    await migrate(db, {"made_up": tmp_path})
+    await db.execute("SELECT first, second FROM made_up")
+
+
+async def test_a_folder_without_migrations_is_refused(db, tmp_path):
+    with pytest.raises(ValueError, match="holds no"):
         await migrate(db, {"made_up": tmp_path})
 
 

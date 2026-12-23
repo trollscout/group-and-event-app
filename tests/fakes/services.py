@@ -1,6 +1,6 @@
-"""Stand-ins for ScoutID and Scoutnet in the tests, so the tests run the same sign-in code as production.
+"""Stand-ins for ScoutID, Scoutnet and Google Sheets, so the tests run the same code as production.
 
-Only the tests use them. A running app, in development too, always talks to the real ScoutID and Scoutnet.
+Only the tests use them. A running app, in development too, always talks to the real services.
 The fake ScoutID has no passwords: a test posts the member number it wants to be.
 """
 
@@ -28,6 +28,64 @@ codes: dict[str, dict] = {}
 @app.get("/api/group/memberlist")
 def memberlist(waiting: bool = False) -> dict:
     return member_list(waiting=waiting)
+
+
+# ---- Who takes part in a camp. A test changes what is in these ----
+
+PROJECT, PROJECT_KEY = 4711, "made-up-key"
+SHEET, TAB, COLUMN = "made-up-sheet-id-1234567890", "Formulärsvar 1", "Medlemsnummer"
+GOOGLE_ACCOUNT = "health-app@made-up.example.org"
+google_key = RSAKey.generate_key(2048)
+# {member number: cancelled}
+project: dict[int, bool] = {}
+# Every row of the sheet, headings first.
+sheet: list[list] = []
+
+
+@app.get("/api/project/get/participants")
+def project_participants(request: Request) -> dict:
+    asked = base64.b64decode(request.headers["Authorization"].removeprefix("Basic ")).decode()
+    if asked != f"{PROJECT}:{PROJECT_KEY}":
+        raise HTTPException(401)
+    # An empty object is written as [].
+    return {"participants": {str(no): {"member_no": no, "cancelled": gone} for no, gone in project.items()} or []}
+
+
+@app.post("/token")
+def google_token(assertion: Annotated[str, Form()]) -> dict:
+    claims = jwt.decode(assertion, google_key).claims
+    assert claims["scope"].endswith("spreadsheets.readonly")
+    if claims["iss"] != GOOGLE_ACCOUNT:
+        raise HTTPException(400, "invalid_grant")
+    return {"access_token": "google-token"}
+
+
+def _google(request: Request, sheet_id: str) -> None:
+    if request.headers.get("Authorization") != "Bearer google-token":
+        raise HTTPException(401)
+    if sheet_id != SHEET:
+        raise HTTPException(404)
+
+
+@app.get("/v4/spreadsheets/{sheet_id}")
+def google_tabs(request: Request, sheet_id: str) -> dict:
+    _google(request, sheet_id)
+    return {"sheets": [{"properties": {"title": "Annat"}}, {"properties": {"title": TAB}}]}
+
+
+@app.get("/v4/spreadsheets/{sheet_id}/values/{cells}")
+def google_values(request: Request, sheet_id: str, cells: str) -> dict:
+    """Answers only for the headings and for one whole column, which is all the app may ask for."""
+    _google(request, sheet_id)
+    tab, cells = cells.rsplit("!", 1)
+    assert tab == f"'{TAB}'"
+    if cells == "1:1":
+        return {"values": sheet[:1]}
+    first, last = cells.split(":")
+    assert first == f"{last}2"
+    assert len(last) == 1
+    column = [row[ord(last) - ord("A") :][:1] for row in sheet[1:]]
+    return {"values": [cell if cell != [""] else [] for cell in column]}
 
 
 @app.get("/fake-scoutid/.well-known/openid-configuration")
