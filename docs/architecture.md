@@ -74,6 +74,7 @@ This is how the food and health module works.
 | Roles come from Scoutnet's member list, not from ScoutID's token | The token drops troop roles when it gets too large. A role removed in Scoutnet also takes effect within 15 minutes rather than at the next sign-in |
 | The core passes roles on as they are, and each module decides what they allow | Modules need different things: one that tracks attendance may want assisterande ledare, the food and health module must not |
 | The last member list is used for up to 24 hours if Scoutnet is down | Leaders need the information during a hike. Roles may be out of date that long |
+| The waiting list is a list of its own in Scoutnet, read only if `SCOUTNET_WAITING_LIST` is on | Not every group wants information from those who have no place yet. They become members like any other here, but with no troop and no roles. If either list cannot be read, the last reading of both is kept |
 | Members are not stored in our database | There is no second copy of personal data to keep correct and delete |
 | The core offers encryption with a key only the app has (`Encryption`) | Whoever can read the database or its backups cannot read what a module encrypts. Losing the key loses it. A new key is added in front of the old one, and nothing encrypts the old answers again yet, so removing the old key loses them too |
 | The session is a signed cookie for 12 hours | Nothing to store or clean up. The cost is that one session cannot be ended from the server. Changing `SESSION_SECRET` ends all of them |

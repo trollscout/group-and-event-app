@@ -35,6 +35,8 @@ It starts with one scout group, Trollbäckens Scoutkår. It is built so that oth
 | Guardian of a member under 18 | A one-time link sent to a guardian address in Scoutnet, which signs in as the member |
 | Leader, to see anyone else    | ScoutID                                                                              |
 
+A group can choose to let those on its waiting list in Scoutnet log in too, in the same ways as members (2026-12-23).
+
 A link signs in as one member, so a guardian with several children signs in once for each. The app does not tell a guardian from the member. Email sign-in can be turned off for a group. The details are in [Signing in by email](email-login.md).
 
 ## Who sees and edits what
@@ -55,6 +57,8 @@ A test version can have `ALLOW_IMPERSONATION` on. Those who have one of the `IMP
 "Troop leader" means avdelningsledare, vice avdelningsledare or ledare. An assisterande ledare, of any age, reads only their own answers.
 
 Leaders and assisterande ledare do not belong to the troop they lead, but to another one. Everyone over 25 who leads belongs to a troop called "Ledare", which has no leaders of its own. So nobody but themselves can read their answers, until there are special roles for it. Those are needed only during summer camps.
+
+Those on the waiting list, and their guardians, read and edit their own information as members do. They belong to no troop yet, so nobody else can read it. Who should be able to is not decided.
 
 Leaders are participants too. They fill in the same form as everyone else, but only food and allergies are expected of them.
 

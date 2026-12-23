@@ -23,6 +23,9 @@ PEOPLE = [
     (9041, "Gull-Britt", "Utan Avdelning", None, {}),
 ]
 
+# On the waiting list, so they have no troop and no roles.
+WAITING = [(9051, "Hugo", "Väntar", None, {})]
+
 # {member number: {group id: {role id: role key}}}. Petra's role is in another group and must not count here.
 GROUP_ROLES = {9005: {GROUP: {136: "it_manager"}}, 9003: {2: {136: "it_manager"}}}
 
@@ -47,6 +50,7 @@ def personal_number(born: str, serial: str) -> str:
 # - Disa and Elis are siblings with a guardian in common.
 # - Ravi is over 18 and still has a guardian address, as many young leaders do.
 # - Asta is under 18 and an assisterande ledare.
+# - Hugo is on the waiting list, and only his guardian has an address.
 PERSONAL = {
     9001: ("1985-03-12", "123", "lina.ledarsson@example.org", None, None, None),
     9002: ("1979-11-02", "234", "omar.skogsmo@example.org", None, None, None),
@@ -68,17 +72,20 @@ PERSONAL = {
     9022: ("2014-10-10", "246", None, "kim.lonn-bjork@example.org", "alex.bjork@example.org", None),
     9031: ("2012-12-01", "357", "femi.tall@example.org", "noa.tall@example.org", None, None),
     9041: ("1950-05-05", "468", "gullbritt@example.org", None, None, None),
+    9051: ("2018-03-03", "579", None, "vera.vantar@example.org", None, None),
 }
 
 
-def member_list() -> dict:
-    """The made-up group in the shape of Scoutnet's `/api/group/memberlist`, quirks included."""
+def member_list(*, waiting: bool = False) -> dict:
+    """The made-up group in the shape of Scoutnet's `/api/group/memberlist`, quirks included. With `waiting`,
+    only those on the waiting list, as with `?waiting=1`.
+    """
 
     def field(value, raw=None):
         return {"value": value, "raw_value": str(value if raw is None else raw)}
 
     data = {}
-    for number, first, last, troop, leads in PEOPLE:
+    for number, first, last, troop, leads in WAITING if waiting else PEOPLE:
         roles = {"troop": {str(t): {r: {"role_id": r} for r in held} for t, held in leads.items()}}
         if number in GROUP_ROLES:
             roles["group"] = {

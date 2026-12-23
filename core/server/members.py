@@ -134,10 +134,18 @@ def _value(fields: dict[str, Any], name: str) -> str:
 
 
 def parse_members(payload: dict[str, Any], group_id: str) -> MemberList:
-    """Read Scoutnet's `/api/group/memberlist` answer for the group `group_id`."""
+    """Read Scoutnet's `/api/group/memberlist` answer for the group `group_id`.
+
+    `payload` can also hold a `waiting`, put there by `ScoutnetReader`: those on the waiting list, who have no
+    troop and no roles yet.
+    """
     members, troop_names, left_out = [], {}, 0
     # Scoutnet writes an empty object as [], both for the whole list and for a member's roles.
-    for number, fields in (payload["data"] or {}).items():
+    # Troops and roles give access, so nobody gets any by waiting, whatever Scoutnet might write there.
+    waiting = {
+        number: fields | {"unit": None, "roles": None} for number, fields in (payload.get("waiting") or {}).items()
+    }
+    for number, fields in (waiting | (payload["data"] or {})).items():
         unit = fields.get("unit") or {}
         troop_id = int(unit["raw_value"]) if unit.get("raw_value") else None
         if troop_id is not None:
@@ -177,13 +185,21 @@ class ScoutnetReader:
     """
 
     def __init__(
-        self, http: httpx2.AsyncClient, url: str, group_id: str, key: str, cache_file: Path | None = None
+        self,
+        http: httpx2.AsyncClient,
+        url: str,
+        group_id: str,
+        key: str,
+        cache_file: Path | None = None,
+        *,
+        waiting_list: bool = False,
     ):
         self._http = http
         self._url = f"{url}/api/group/memberlist"
         self._group_id = group_id
         self._auth = (group_id, key)
         self._cache_file = cache_file
+        self._waiting_list = waiting_list
         self._members: MemberList | None = None
         self._read_at = 0.0
         self._next_read = 0.0
@@ -202,14 +218,14 @@ class ScoutnetReader:
 
     async def _read(self) -> None:
         try:
-            if self._cache_file and self._cache_file.exists():
-                self._members = parse_members(json.loads(self._cache_file.read_text()), self._group_id)
-            else:
-                response = await self._http.get(self._url, auth=self._auth, timeout=30)
-                response.raise_for_status()
-                self._members = parse_members(response.json(), self._group_id)
+            payload = self._kept()
+            if payload is None:
+                payload = await self._ask_scoutnet()
+                self._members = parse_members(payload, self._group_id)
                 if self._cache_file:
-                    self._keep(self._cache_file, response.text)
+                    self._keep(self._cache_file, json.dumps(payload))
+            else:
+                self._members = parse_members(payload, self._group_id)
         # Known to be broad: an odd answer from Scoutnet must not stop the app, but a bug in `parse_members` is
         # then hidden too, and shows only as this line in the log.
         except (httpx2.HTTPError, OSError, ValueError, KeyError, TypeError, AttributeError) as error:
@@ -219,6 +235,24 @@ class ScoutnetReader:
         else:
             self._read_at = time.monotonic()
             self._next_read = self._read_at + FRESH_SECONDS
+
+    async def _ask_scoutnet(self) -> dict[str, Any]:
+        """If either list fails, both count as unread, so that nobody seems to have left the group."""
+        # The waiting list first: someone who gets their place in between is then in both lists, not in neither.
+        waiting = {"waiting": (await self._get({"waiting": 1}))["data"]} if self._waiting_list else {}
+        return await self._get() | waiting
+
+    async def _get(self, params: dict[str, int] | None = None) -> dict[str, Any]:
+        response = await self._http.get(self._url, params=params, auth=self._auth, timeout=30)
+        response.raise_for_status()
+        return response.json()
+
+    def _kept(self) -> dict[str, Any] | None:
+        """What the cache file holds, unless it was written with the waiting list setting the other way."""
+        if not self._cache_file or not self._cache_file.exists():
+            return None
+        payload = json.loads(self._cache_file.read_text())
+        return payload if ("waiting" in payload) == self._waiting_list else None
 
     @staticmethod
     def _keep(cache_file: Path, text: str) -> None:

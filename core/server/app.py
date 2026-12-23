@@ -222,6 +222,7 @@ def create_app(settings: Settings | None = None, transport: httpx2.AsyncBaseTran
                 settings.SCOUTNET_GROUP_ID,
                 settings.SCOUTNET_MEMBERLIST_KEY,
                 settings.SCOUTNET_CACHE_FILE,
+                waiting_list=settings.SCOUTNET_WAITING_LIST,
             )
             yield
 

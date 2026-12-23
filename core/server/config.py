@@ -40,6 +40,8 @@ class Settings(BaseSettings):
     SCOUTNET_URL: str = "https://www.scoutnet.se"
     SCOUTNET_GROUP_ID: str
     SCOUTNET_MEMBERLIST_KEY: str
+    # Lets those on the group's waiting list sign in too. Off until someone turns it on.
+    SCOUTNET_WAITING_LIST: bool = False
     # Keeps the member list in this file and reads it from there instead of from Scoutnet. Only for development.
     SCOUTNET_CACHE_FILE: Path | None = None
 

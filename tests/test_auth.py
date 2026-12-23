@@ -6,7 +6,7 @@ from pydantic import ValidationError
 
 from core.server.auth import SESSION_SECONDS
 from core.server.config import Settings
-from tests.plugin import HOME, pick_person
+from tests.plugin import HOME, pick_person, with_email_login
 
 
 async def test_nothing_personal_without_signing_in(browser):
@@ -22,6 +22,28 @@ async def test_signed_in_member_sees_who_they_are(browser):
 async def test_member_of_another_group_is_refused(browser):
     response = await (await browser(9999)).get("/api/me")
     assert (response.status_code, response.json()["detail"]) == (403, "not_a_member")
+
+
+async def test_someone_on_the_waiting_list_is_not_a_member(browser):
+    response = await (await browser(9051)).get("/api/me")
+    assert (response.status_code, response.json()["detail"]) == (403, "not_a_member")
+
+
+class TestWithTheWaitingList:
+    @pytest.fixture
+    def settings(self, settings, mail_relay):
+        settings = with_email_login(settings, mail_relay)
+        return settings.model_copy(update={"SCOUTNET_WAITING_LIST": True})
+
+    async def test_they_can_sign_in(self, browser):
+        assert (await (await browser(9051)).get("/api/me")).json()["name"] == "Hugo Väntar"
+
+    async def test_their_guardian_can_sign_in(self, by_email):
+        client = await by_email("9051", "vera.vantar@example.org")
+        assert (await client.get("/api/me")).json()["address_field"] == "guardian_1"
+
+    async def test_others_are_still_refused(self, browser):
+        assert (await (await browser(9999)).get("/api/me")).status_code == 403
 
 
 async def test_sign_in_started_by_someone_else_is_refused(browser):

@@ -40,15 +40,17 @@ def test_empty_list_is_written_as_an_array():
 class Scoutnet:
     """A Scoutnet that can be switched off, and a clock that can be moved."""
 
-    def __init__(self, monkeypatch, cache_file=None):
-        self.up, self.reads, self.now = True, 0, 1000.0
+    def __init__(self, monkeypatch, cache_file=None, *, waiting_list=False):
+        self.up, self.waiting_up, self.reads, self.now = True, True, 0, 1000.0
         monkeypatch.setattr("core.server.members.time.monotonic", lambda: self.now)
         http = httpx2.AsyncClient(transport=httpx2.MockTransport(self._answer))
-        self.reader = ScoutnetReader(http, "http://scoutnet", "1", "key", cache_file)
+        self.reader = ScoutnetReader(http, "http://scoutnet", "1", "key", cache_file, waiting_list=waiting_list)
 
-    def _answer(self, _request):
+    def _answer(self, request):
         self.reads += 1
-        return httpx2.Response(200, json=member_list()) if self.up else httpx2.Response(401)
+        waiting = request.url.params.get("waiting") == "1"
+        up = self.up and (self.waiting_up or not waiting)
+        return httpx2.Response(200, json=member_list(waiting=waiting)) if up else httpx2.Response(401)
 
 
 async def test_list_is_read_once_until_it_is_old(monkeypatch):
@@ -96,6 +98,55 @@ async def test_a_list_that_cannot_be_kept_is_still_used(monkeypatch, tmp_path):
     assert (await scoutnet.reader.current()).get(9001)
     await scoutnet.reader.current()
     assert scoutnet.reads == 1
+
+
+async def test_waiting_list_is_not_asked_for_unless_turned_on(monkeypatch):
+    scoutnet = Scoutnet(monkeypatch)
+    assert (await scoutnet.reader.current()).get(9051) is None
+    assert scoutnet.reads == 1
+
+
+async def test_those_on_the_waiting_list_have_no_troop_and_no_roles(monkeypatch):
+    members = await Scoutnet(monkeypatch, waiting_list=True).reader.current()
+    hugo = members.get(9051)
+    assert (hugo.troop_id, hugo.troop_roles, hugo.group_roles) == (None, {}, frozenset())
+    assert members.get(9011).troop_id == 101
+
+
+async def test_both_lists_are_kept_when_only_the_waiting_list_fails(monkeypatch):
+    scoutnet = Scoutnet(monkeypatch, waiting_list=True)
+    before = await scoutnet.reader.current()
+    scoutnet.waiting_up = False
+    scoutnet.now += FRESH_SECONDS
+    # The very same reading, not a new list of members beside the old waiting list.
+    assert await scoutnet.reader.current() is before
+    assert scoutnet.reads == 3
+
+
+def test_waiting_gives_no_troop_and_no_roles_even_if_scoutnet_says_so():
+    """Lina's record, which has both, as if she were only waiting."""
+    lina = member_list()["data"]["9001"]
+    members = parse_members({"data": [], "waiting": {"9001": lina}}, "1")
+    assert (members.get(9001).troop_id, members.get(9001).troop_roles) == (None, {})
+    assert members.in_troop(101) == []
+
+
+def test_someone_in_both_lists_is_the_member():
+    payload = member_list() | {"waiting": {"9011": member_list(waiting=True)["data"]["9051"]}}
+    assert parse_members(payload, "1").get(9011).troop_id == 101
+
+
+def test_an_empty_waiting_list_is_written_as_an_array():
+    assert parse_members(member_list() | {"waiting": []}, "1").get(9011)
+
+
+async def test_cache_file_follows_the_waiting_list_setting(monkeypatch, tmp_path):
+    cache_file = tmp_path / "members.json"
+    # Each turn of the setting reads Scoutnet again, and the same setting once more uses the file.
+    for waiting_list, reads in ((False, 1), (True, 2), (True, 0), (False, 1)):
+        scoutnet = Scoutnet(monkeypatch, cache_file, waiting_list=waiting_list)
+        members = await scoutnet.reader.current()
+        assert (members.get(9051) is not None, scoutnet.reads) == (waiting_list, reads)
 
 
 def test_birth_date_comes_from_the_personal_number():

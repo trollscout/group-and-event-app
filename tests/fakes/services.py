@@ -26,8 +26,8 @@ codes: dict[str, dict] = {}
 
 
 @app.get("/api/group/memberlist")
-def memberlist() -> dict:
-    return member_list()
+def memberlist(waiting: bool = False) -> dict:
+    return member_list(waiting=waiting)
 
 
 @app.get("/fake-scoutid/.well-known/openid-configuration")
