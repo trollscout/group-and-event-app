@@ -1,4 +1,4 @@
-import { api, Card, FormAnswers, Initials, Notice, Page, Row, read, rootRoute, Tag } from "@core";
+import { ApiError, api, Card, FormAnswers, Initials, Notice, Page, Row, read, rootRoute, Tag } from "@core";
 import { useQuery } from "@tanstack/react-query";
 import { createRoute } from "@tanstack/react-router";
 import { useFoodHealthForm } from "./form";
@@ -28,7 +28,10 @@ function TroopAnswers() {
         {null}
       </Page>
     );
-  if (!troop.data || !form.data)
+  // React Query keeps what it fetched before when a new fetch fails. That helps where the connection is bad,
+  // but someone who is refused now, such as a former leader, should not go on reading.
+  const refused = troop.error instanceof ApiError && troop.error.status < 500;
+  if (refused || !troop.data || !form.data)
     return (
       <Page title="Avdelning" back={back}>
         <Notice tone="danger" alert>

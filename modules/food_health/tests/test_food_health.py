@@ -135,7 +135,8 @@ async def test_leader_reads_but_does_not_change(browser):
 async def test_answers_are_encrypted_in_the_database(browser, db):
     await fill_in(browser, 9011)
     (stored,) = await (await db.execute("SELECT answers_encrypted FROM food_health_answer")).fetchone()
-    assert "jordnötter".encode() not in stored
+    # A question id, since JSON escapes å, ä and ö and a Swedish word would be missing even unencrypted.
+    assert b"special_diet" not in stored
 
 
 async def test_every_read_and_change_is_recorded(browser, db):

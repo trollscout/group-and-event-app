@@ -37,6 +37,16 @@ export const myAnswersRoute = createRoute({
   component: MyAnswers,
 });
 
+/** What was written since the form was opened. */
+type Draft = {
+  answers: Answers;
+  /** `updated_at` of the saved answer the member has seen, or null if there was none. Kept here because the
+   * page can fetch a newer one by itself, such as when the connection comes back. */
+  based_on: string | null;
+  /** Someone else changed the saved answer, so it is shown beside what was written here. */
+  overtaken: boolean;
+};
+
 const changedSince = (error: unknown) => error instanceof ApiError && error.status === 409;
 
 /** The form where someone fills in their own food and health information, and for a leader the troops they
@@ -46,10 +56,8 @@ function MyAnswers() {
   const params = { path: { member_no } };
   const queries = useQueryClient();
   const queryKey = ["food_health", "member", member_no];
-  // Someone else saved after the form was opened, so their answer is shown beside what was written here.
-  const [overtaken, setOvertaken] = useState(false);
-  // What was written since the form was opened, or null while nothing was.
-  const [written, setWritten] = useState<Answers | null>(null);
+  // Null while nothing is written, when the form shows the saved answer.
+  const [draft, setDraft] = useState<Draft | null>(null);
   const [problems, setProblems] = useState<FormProblem[]>([]);
   const form = useFoodHealthForm();
   const { del } = myAnswersRoute.useSearch();
@@ -62,28 +70,34 @@ function MyAnswers() {
     // Every read is recorded, so coming back to the window should not count as another one.
     refetchOnWindowFocus: false,
   });
+  const saved = mine.data?.answer ?? null;
+  const seen = draft ? draft.based_on : (saved?.updated_at ?? null);
+  /** After a refusal because of a newer answer: fetch it, and show it beside the draft if there is one. Only
+   * then may the next save or removal be based on it. */
+  const showNewer = async (unsaved: Answers | null, based_on: string | null) => {
+    await queries.invalidateQueries({ queryKey });
+    const newer = queries.getQueryData<typeof mine.data>(queryKey)?.answer?.updated_at ?? null;
+    // Unchanged if it could not be fetched. Then the next try is refused too.
+    if (unsaved && newer !== based_on) setDraft({ answers: unsaved, based_on: newer, overtaken: true });
+  };
   const save = useMutation({
-    mutationFn: (answers: Answers) =>
+    // `based_on` goes along from the click, since a save made offline is sent when the connection is back.
+    mutationFn: (body: { answers: Answers; based_on: string | null }) =>
       read(
         api.PUT("/api/food_health/members/{member_no}", {
           params,
-          body: { answers, based_on: mine.data?.answer?.updated_at ?? null },
+          body,
         }),
       ),
     onSuccess: async () => {
-      setOvertaken(false);
       setProblems([]);
       await queries.invalidateQueries({ queryKey });
       // The form now shows what was kept, as the back-end tidied it.
-      setWritten(null);
+      setDraft(null);
     },
-    onError: (error) => {
+    onError: (error, sent) => {
       setProblems(formProblems(error));
-      if (changedSince(error)) {
-        setOvertaken(true);
-        // The form keeps what was written, and the next save is based on the newer answer.
-        return queries.invalidateQueries({ queryKey });
-      }
+      if (changedSince(error)) return showNewer(draft?.answers ?? sent.answers, sent.based_on);
     },
   });
   const remove = useMutation({
@@ -92,14 +106,14 @@ function MyAnswers() {
         api.DELETE("/api/food_health/members/{member_no}", { params: { ...params, query: { based_on } } }),
       ),
     onSuccess: async () => {
-      setOvertaken(false);
       setProblems([]);
       save.reset();
       await queries.invalidateQueries({ queryKey });
-      setWritten(null);
+      setDraft(null);
     },
     // Someone else saved meanwhile. Their answer is shown, so nothing is removed unseen.
-    onError: (error) => (changedSince(error) ? queries.invalidateQueries({ queryKey }) : undefined),
+    onError: (error, based_on) =>
+      changedSince(error) ? showNewer(draft?.answers ?? null, based_on) : undefined,
   });
 
   if (mine.isPending || form.isPending) return <Page title="Mat och hälsa">{null}</Page>;
@@ -111,22 +125,23 @@ function MyAnswers() {
         </Notice>
       </Page>
     );
-  const { answer } = mine.data;
-  const value = written ?? answer?.answers ?? {};
+  const value = draft?.answers ?? saved?.answers ?? {};
+  const overtaken = draft?.overtaken ?? false;
+  const busy = save.isPending || remove.isPending;
   // Not a form action, because React empties the form after one, also when saving failed.
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     remove.reset();
-    save.mutate(shownAnswers(form.data, value));
+    save.mutate({ answers: shownAnswers(form.data, value), based_on: seen });
   };
   const edit = (answers: Answers) => {
     save.reset();
     remove.reset();
-    setWritten(answers);
+    setDraft({ answers, based_on: seen, overtaken });
   };
   const removeAll = () => {
-    if (answer && window.confirm("Vill du ta bort alla svar om mat och hälsa? Det går inte att ångra."))
-      remove.mutate(answer.updated_at);
+    if (seen && window.confirm("Vill du ta bort alla svar om mat och hälsa? Det går inte att ångra."))
+      remove.mutate(seen);
   };
   const status = () => {
     if (remove.isSuccess) return "Alla svar är borttagna.";
@@ -140,45 +155,49 @@ function MyAnswers() {
         ? "Rätta det som är markerat och spara igen."
         : "Det gick inte att spara. Försök igen.";
     if (save.isIdle || overtaken)
-      return answer ? `Senast ändrat ${changed(answer)}.` : "Du har inte svarat än.";
+      return saved ? `Senast ändrat ${changed(saved)}.` : "Du har inte svarat än.";
     return null;
   };
   return (
     <Page title="Mat och hälsa">
-      {overtaken && answer && (
+      {overtaken && !saved && (
+        <Notice tone="caution" alert>
+          Någon annan tog bort svaren medan du skrev. Det du skrev finns kvar i formuläret. Spara igen om det
+          ska gälla.
+        </Notice>
+      )}
+      {overtaken && saved && (
         <Notice tone="caution" alert>
           <p>
             Någon annan sparade ett nytt svar medan du skrev. Det du skrev finns kvar i fältet. Spara igen om
             det ska gälla i stället.
           </p>
-          <p>Det nya svaret, {changed(answer)}:</p>
-          <FormAnswers form={form.data} answers={answer.answers} />
+          <p>Det nya svaret, {changed(saved)}:</p>
+          <FormAnswers form={form.data} answers={saved.answers} />
         </Notice>
       )}
       <form className="form-sections" onSubmit={submit}>
-        <FormFields
-          form={form.data}
-          value={value}
-          onChange={edit}
-          problems={problems}
-          section={del}
-          onSection={showSection}
-        />
+        {/* Locked while saving, since the form then shows what was saved and would drop anything newer. */}
+        <fieldset className="form-sections" disabled={busy}>
+          <FormFields
+            form={form.data}
+            value={value}
+            onChange={edit}
+            problems={problems}
+            section={del}
+            onSection={showSection}
+          />
+        </fieldset>
         <div className="actions">
-          <Button submit label="Spara" disabled={save.isPending || remove.isPending} />
+          <Button submit label="Spara" disabled={busy} />
           <p role="status" className="hint">
             {status()}
           </p>
         </div>
       </form>
-      {answer && (
+      {seen && (
         <div className="actions">
-          <Button
-            variant="plain"
-            label="Ta bort alla svar"
-            onPress={removeAll}
-            disabled={save.isPending || remove.isPending}
-          />
+          <Button variant="plain" label="Ta bort alla svar" onPress={removeAll} disabled={busy} />
         </div>
       )}
       <Troops />

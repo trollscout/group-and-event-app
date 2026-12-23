@@ -1,4 +1,5 @@
-import { cleanup, screen } from "@testing-library/react";
+import { onlineManager } from "@tanstack/react-query";
+import { act, cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
 import { openApp } from "../../../core/web/testing";
@@ -57,9 +58,43 @@ const form = {
   ],
 };
 
+/** A saved answer, the `minute`th one. */
+const savedAnswer = (diet_details: string, minute: number) => ({
+  answers: { special_diet: "ja", diet_details },
+  updated_at: `2027-01-01T12:0${minute}:00.123456Z`,
+  updated_with: "scoutid",
+  updated_address_field: null,
+});
+
+/** A back-end that keeps one answer and refuses a change based on another, as the real one does. */
+function keeping(first: ReturnType<typeof savedAnswer> | null) {
+  const kept = { answer: first, refused: 0 };
+  const answer = async (request: Request) => {
+    const { pathname, searchParams } = new URL(request.url);
+    if (pathname === "/api/food_health/troops") return Response.json([]);
+    if (request.method === "GET") return Response.json({ member_no: 1, name: "Lina", answer: kept.answer });
+    const body = request.method === "PUT" ? await request.json() : null;
+    const based_on = body ? body.based_on : searchParams.get("based_on");
+    if (based_on !== (kept.answer?.updated_at ?? null)) {
+      kept.refused += 1;
+      return Response.json({ detail: "changed_since" }, { status: 409 });
+    }
+    kept.answer = body && { ...savedAnswer("", 9), answers: body.answers };
+    return new Response(null, { status: 204 });
+  };
+  return { kept, answer };
+}
+
+/** Lose the connection and get it back, which makes React Query fetch again. */
+const reconnect = () =>
+  act(async () => {
+    onlineManager.setOnline(false);
+    onlineManager.setOnline(true);
+  });
+
 /** Open one of the module's pages as Lina, with `answer` standing in for the module's back-end. The form is
  * always the one above. */
-const open = (path: string, answer: (request: Request) => Response) =>
+const open = (path: string, answer: (request: Request) => Response | Promise<Response>) =>
   openApp(path, {
     shown,
     answer: (request) =>
@@ -230,4 +265,115 @@ test("all answers can be removed, after the member says yes", async () => {
   expect(await screen.findByText("Alla svar är borttagna.")).toBeTruthy();
   expect(asked[0]).toContain("Det går inte att ångra");
   expect(screen.queryByRole("button", { name: "Ta bort alla svar" })).toBeNull();
+});
+
+test("a refused removal shows the newer answers beside what was written, before they can be removed", async () => {
+  vi.stubGlobal("confirm", () => true);
+  const { kept, answer } = keeping(savedAnswer("Inga nötter", 1));
+  open("/food_health", answer);
+  const field = (await screen.findByLabelText("Berätta mer")) as HTMLTextAreaElement;
+  await userEvent.type(field, " alls");
+  kept.answer = savedAnswer("Ingen fisk", 2);
+
+  await userEvent.click(screen.getByRole("button", { name: "Ta bort alla svar" }));
+  expect((await screen.findByRole("alert")).textContent).toContain("Ingen fisk");
+  expect(field.value).toBe("Inga nötter alls");
+  expect(kept.answer).not.toBeNull();
+
+  await userEvent.click(screen.getByRole("button", { name: "Ta bort alla svar" }));
+  expect(await screen.findByText("Alla svar är borttagna.")).toBeTruthy();
+  expect(kept.answer).toBeNull();
+});
+
+test("a newer answer fetched in the background is not overwritten or removed unseen", async () => {
+  vi.stubGlobal("confirm", () => true);
+  for (const button of ["Spara", "Ta bort alla svar"]) {
+    const { kept, answer } = keeping(savedAnswer("Inga nötter", 1));
+    open("/food_health", answer);
+    await userEvent.type(await screen.findByLabelText("Berätta mer"), " alls");
+    kept.answer = savedAnswer("Ingen fisk", 2);
+    const before = vi.mocked(fetch).mock.calls.length;
+    await reconnect();
+    await vi.waitFor(() => expect(vi.mocked(fetch).mock.calls.length).toBeGreaterThan(before));
+
+    await userEvent.click(screen.getByRole("button", { name: button }));
+    expect((await screen.findByRole("alert")).textContent).toContain("Ingen fisk");
+    expect(kept.refused).toBe(1);
+    expect(kept.answer?.answers.diet_details).toBe("Ingen fisk");
+    cleanup();
+  }
+});
+
+test("a save made offline does not overwrite an answer that came meanwhile", async () => {
+  const { kept, answer } = keeping(savedAnswer("Inga nötter", 1));
+  open("/food_health", answer);
+  await screen.findByLabelText("Berätta mer");
+  await act(async () => onlineManager.setOnline(false));
+  await userEvent.click(screen.getByRole("button", { name: "Spara" }));
+  kept.answer = savedAnswer("Ingen fisk", 2);
+  await act(async () => onlineManager.setOnline(true));
+  expect((await screen.findByRole("alert")).textContent).toContain("Ingen fisk");
+  expect(kept.answer.answers.diet_details).toBe("Ingen fisk");
+});
+
+test("when someone else removed the answers meanwhile, what was written can still be saved", async () => {
+  const { kept, answer } = keeping(savedAnswer("Inga nötter", 1));
+  open("/food_health", answer);
+  await userEvent.type(await screen.findByLabelText("Berätta mer"), " alls");
+  kept.answer = null;
+  await userEvent.click(screen.getByRole("button", { name: "Spara" }));
+  expect((await screen.findByRole("alert")).textContent).toContain("Någon annan tog bort svaren");
+  await userEvent.click(screen.getByRole("button", { name: "Spara" }));
+  expect(await screen.findByText("Sparat.")).toBeTruthy();
+  expect((kept.answer as ReturnType<typeof savedAnswer> | null)?.answers.diet_details).toBe(
+    "Inga nötter alls",
+  );
+});
+
+test("nothing can be written while a save is on its way", async () => {
+  const { answer } = keeping(null);
+  let finish = () => {};
+  const held = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  open("/food_health", async (request) => {
+    if (request.method === "PUT") await held;
+    return answer(request);
+  });
+  await userEvent.click(await screen.findByLabelText("Ja"));
+  const field = screen.getByLabelText("Berätta mer") as HTMLTextAreaElement;
+  await userEvent.type(field, "Inga nötter");
+  await userEvent.click(screen.getByRole("button", { name: "Spara" }));
+  await vi.waitFor(() => expect(field.matches(":disabled")).toBe(true));
+  await userEvent.type(field, " alls");
+  expect(field.value).toBe("Inga nötter");
+  finish();
+  expect(await screen.findByText("Sparat.")).toBeTruthy();
+  expect(field.matches(":disabled")).toBe(false);
+  expect(field.value).toBe("Inga nötter");
+});
+
+test("a leader who is refused after reading a troop no longer sees it, but a lost connection hides nothing", async () => {
+  let status = 200;
+  open("/food_health/troops/101", () =>
+    status === 200
+      ? Response.json({
+          name: "Bävrarna",
+          scouts: [{ member_no: 2, name: "Alva Ek", answer: savedAnswer("Inga nötter", 1) }],
+        })
+      : Response.json({ detail: "x" }, { status }),
+  );
+  expect(await screen.findByText("Inga nötter")).toBeTruthy();
+  const refetch = async (next: number) => {
+    status = next;
+    const before = vi.mocked(fetch).mock.calls.length;
+    await reconnect();
+    await vi.waitFor(() => expect(vi.mocked(fetch).mock.calls.length).toBeGreaterThan(before));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+  };
+  await refetch(503);
+  expect(screen.getByText("Inga nötter")).toBeTruthy();
+  await refetch(404);
+  expect(screen.queryByText("Inga nötter")).toBeNull();
+  expect(screen.getByRole("alert").textContent).toContain("gick inte att hämta");
 });
