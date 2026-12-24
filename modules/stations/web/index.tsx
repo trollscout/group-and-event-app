@@ -30,6 +30,21 @@ function Stations() {
   );
 }
 
-const stations: WebModule = { name: "stations", routes: [stationsRoute], icon: <ParticipantsIcon /> };
+/** What is on the start page, once another module has a card there too. */
+const StationsCard = () => (
+  <Card title="Stationer">
+    <Row leading={<ParticipantsIcon />} to="/stations">
+      <strong>Lördagens stationer</strong>
+      <small>När de börjar och var de är</small>
+    </Row>
+  </Card>
+);
+
+const stations: WebModule = {
+  name: "stations",
+  routes: [stationsRoute],
+  icon: <ParticipantsIcon />,
+  startCard: StationsCard,
+};
 
 export default stations;
