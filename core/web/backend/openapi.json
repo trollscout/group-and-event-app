@@ -584,6 +584,20 @@
             ],
             "default": null
           },
+          "mark": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Mark"
+          },
           "type": {
             "const": "checkbox",
             "title": "Type",
@@ -596,6 +610,7 @@
           "help",
           "required",
           "show_if",
+          "mark",
           "type"
         ],
         "title": "FormCheckbox",
@@ -838,6 +853,20 @@
             ],
             "default": null
           },
+          "mark": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Mark"
+          },
           "type": {
             "const": "long_text",
             "title": "Type",
@@ -857,6 +886,7 @@
           "help",
           "required",
           "show_if",
+          "mark",
           "type",
           "max_length"
         ],
@@ -979,12 +1009,27 @@
             ],
             "default": null,
             "title": "Help"
+          },
+          "mark": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Mark"
           }
         },
         "required": [
           "id",
           "label",
-          "help"
+          "help",
+          "mark"
         ],
         "title": "FormOption",
         "type": "object"
@@ -1157,6 +1202,20 @@
             ],
             "default": null
           },
+          "mark": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Mark"
+          },
           "type": {
             "const": "text",
             "title": "Type",
@@ -1176,6 +1235,7 @@
           "help",
           "required",
           "show_if",
+          "mark",
           "type",
           "max_length"
         ],

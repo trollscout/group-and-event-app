@@ -43,6 +43,20 @@
           ],
           "default": null
         },
+        "mark": {
+          "anyOf": [
+            {
+              "maxLength": 24,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mark"
+        },
         "type": {
           "const": "checkbox",
           "title": "Type",
@@ -284,6 +298,20 @@
           ],
           "default": null
         },
+        "mark": {
+          "anyOf": [
+            {
+              "maxLength": 24,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mark"
+        },
         "type": {
           "const": "long_text",
           "title": "Type",
@@ -415,6 +443,20 @@
           ],
           "default": null,
           "title": "Help"
+        },
+        "mark": {
+          "anyOf": [
+            {
+              "maxLength": 24,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mark"
         }
       },
       "required": [
@@ -571,6 +613,20 @@
             }
           ],
           "default": null
+        },
+        "mark": {
+          "anyOf": [
+            {
+              "maxLength": 24,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mark"
         },
         "type": {
           "const": "text",

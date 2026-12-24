@@ -68,11 +68,11 @@ Every item has a `type`. A question also has these:
 
 | `type` | The answer | Its own fields |
 |---|---|---|
-| `text` | A line of text | `max_length`, 200 if left out |
-| `long_text` | Text over several lines | `max_length`, 2000 if left out |
+| `text` | A line of text | `max_length`, 200 if left out, and `mark` |
+| `long_text` | Text over several lines | `max_length`, 2000 if left out, and `mark` |
 | `number` | A number | `min`, `max`, and `integer: true` for whole numbers |
-| `checkbox` | Ticked, or not answered | |
-| `choice` | One option's id, or a list of them with `multiple: true` | `options`, each with an `id`, a `label` and an optional `help` |
+| `checkbox` | Ticked, or not answered | `mark` |
+| `choice` | One option's id, or a list of them with `multiple: true` | `options`, each with an `id`, a `label`, and an optional `help` and `mark` |
 | `date` | A date, `YYYY-MM-DD` | `min`, `max` |
 | `info` | No answer: text to read | `text`, and `show_if`. No `id` |
 
@@ -95,6 +95,34 @@ A question that is not answered has no key. The back-end trims text, and drops a
 `show_if: { question: <id>, is: <answer> }` shows an item only when that question has that answer. The question must come earlier in the form and be a `choice` or a `checkbox`. For a choice, `is` names one of its options, and for a multiple choice the option must be among those chosen. For a checkbox, `is` is `true` or `false`. A question that is hidden counts as unanswered for the conditions after it.
 
 Conditions that combine others, such as `all`, `any` and `not`, can be added beside `question` and `is` later without changing the files already written.
+
+## Marks
+
+A list of people shows each one's answers folded away. `mark` is a word or two, at most 24 characters, that shows under the name without opening the row:
+
+```yaml
+- type: choice
+  id: allergies
+  label: Allergier
+  multiple: true
+  options:
+    - { id: nuts, label: Nötter och jordnötter, mark: Nötter och jordnötter }
+    - { id: gluten, label: Gluten, mark: Gluten }
+- type: long_text
+  id: diet_details
+  label: Annan relevant kostinformation
+  mark: Kommentar om kost
+```
+
+On an option it shows when the option is chosen. On a `text`, a `long_text` or a `checkbox` it shows when the question is answered or ticked. The row shows the mark, never what the person wrote. Marks come in the form's order, and answers with the same mark show it once. A change applies at once to answers already given.
+
+- **Mark only what the reader has to act on.** If everything is marked, nobody looks at the marks.
+- **Think of who else sees the screen.** The folded list may be open on a phone among others. Let several health questions share one word, such as "Hälsa", rather than say what each is about.
+- **Say no more than you know.** Some write "Nej" in a text field, so "Kommentar om bad" is true where "Får inte bada" may not be.
+
+No mark does not mean that there is nothing to know. A question may have been skipped, or the answer written in another field. A module that shows marks says so beside them. It neither searches nor counts by mark, because the result would look complete without being so.
+
+Marks come from the answers the reader has been given, so they never show more than the reader may see.
 
 ## The YAML trap
 

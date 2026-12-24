@@ -30,6 +30,8 @@ from pydantic.json_schema import models_json_schema
 # Answers are kept under these, so an id must never be given to another question, even after the first is gone.
 Id = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*$", max_length=60)]
 Text = Annotated[str, StringConstraints(min_length=1)]
+# A word or two, since a row may hold several beside each other on a phone.
+Mark = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=24)]
 
 type AnswerValue = str | bool | int | float | list[str]
 type Answers = dict[str, AnswerValue]
@@ -81,7 +83,13 @@ def _text(value: Any, max_length: int) -> str | None:
     return value or None
 
 
-class FormText(_Question):
+class _MarkedQuestion(_Question):
+    """A question that can call for the reader's attention when it is answered, whatever the answer says."""
+
+    mark: Mark | None = None
+
+
+class FormText(_MarkedQuestion):
     type: Literal["text"]
     max_length: int = Field(200, gt=0, le=10_000)
 
@@ -89,7 +97,7 @@ class FormText(_Question):
         return _text(value, self.max_length)
 
 
-class FormLongText(_Question):
+class FormLongText(_MarkedQuestion):
     type: Literal["long_text"]
     max_length: int = Field(2000, gt=0, le=10_000)
 
@@ -127,7 +135,7 @@ class FormNumber(_Question):
         return value
 
 
-class FormCheckbox(_Question):
+class FormCheckbox(_MarkedQuestion):
     """Answered when ticked. An empty box is kept as no answer, so `required` means it must be ticked."""
 
     type: Literal["checkbox"]
@@ -142,6 +150,7 @@ class FormOption(_Part):
     id: Id
     label: Text
     help: str | None = None
+    mark: Mark | None = None
 
 
 class FormChoice(_Question):

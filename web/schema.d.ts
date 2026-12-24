@@ -291,6 +291,11 @@ export interface components {
             /** @default null */
             show_if: components["schemas"]["FormShowIf"] | null;
             /**
+             * Mark
+             * @default null
+             */
+            mark: string | null;
+            /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
@@ -395,6 +400,11 @@ export interface components {
             /** @default null */
             show_if: components["schemas"]["FormShowIf"] | null;
             /**
+             * Mark
+             * @default null
+             */
+            mark: string | null;
+            /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
@@ -455,6 +465,11 @@ export interface components {
              * @default null
              */
             help: string | null;
+            /**
+             * Mark
+             * @default null
+             */
+            mark: string | null;
         };
         /**
          * FormProblem
@@ -508,6 +523,11 @@ export interface components {
             required: boolean;
             /** @default null */
             show_if: components["schemas"]["FormShowIf"] | null;
+            /**
+             * Mark
+             * @default null
+             */
+            mark: string | null;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}

@@ -2,12 +2,20 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
-import { type Answers, type Form, FormAnswers, FormFields, type FormProblem, shownAnswers } from "./forms";
+import {
+  type Answers,
+  type Form,
+  FormAnswers,
+  FormFields,
+  FormMarks,
+  type FormProblem,
+  shownAnswers,
+} from "./forms";
 
 afterEach(cleanup);
 
 const question = { help: null, required: false, show_if: null };
-const option = (id: string, label: string) => ({ id, label, help: null });
+const option = (id: string, label: string, mark: string | null = null) => ({ id, label, help: null, mark });
 const ifDiet = { question: "diet", is: "ja" };
 
 const form: Form = {
@@ -37,7 +45,7 @@ const form: Form = {
           label: "Allergier",
           multiple: true,
           show_if: ifDiet,
-          options: [option("nuts", "Nötter"), option("gluten", "Gluten")],
+          options: [option("nuts", "Nötter", "Nötter"), option("gluten", "Gluten", "Allergi")],
         },
         {
           ...question,
@@ -46,6 +54,7 @@ const form: Form = {
           label: "Berätta mer",
           max_length: 2000,
           show_if: ifDiet,
+          mark: "Allergi",
         },
       ],
     },
@@ -54,7 +63,7 @@ const form: Form = {
       title: "Annat",
       help: null,
       items: [
-        { ...question, type: "checkbox", id: "swims", label: "Kan simma" },
+        { ...question, type: "checkbox", id: "swims", label: "Kan simma", mark: "Simmar" },
         {
           ...question,
           type: "number",
@@ -152,6 +161,24 @@ test("answers are read with the options' labels, leaving out what is not answere
   expect(screen.queryByText("Gömd")).toBeNull();
 });
 
+test("the answers the form wants noticed are marked, each word once and in the form's order", () => {
+  const marks = (answers: Answers) => {
+    const { container } = render(<FormMarks form={form} answers={answers} />);
+    const words = [...container.querySelectorAll(".tag")].map((tag) => tag.textContent);
+    cleanup();
+    return words;
+  };
+  // Never what was written.
+  expect(marks({ swims: true, details: "Astma", allergies: ["gluten", "nuts"], diet: "ja" })).toEqual([
+    "Nötter",
+    "Allergi",
+    "Simmar",
+  ]);
+  expect(marks({ diet: "ja", details: "Astma" })).toEqual(["Allergi"]);
+  expect(marks({ diet: "nej", allergies: ["nuts"], details: "Gömd" })).toEqual([]);
+  expect(marks({ diet: "ja", allergies: ["removed_since"], shoe_size: 38 })).toEqual([]);
+});
+
 test("a section with answers can be emptied, and the other sections keep theirs", async () => {
   render(<Filling />);
   expect(screen.queryByRole("button", { name: "Töm avsnittet" })).toBeNull();
@@ -175,7 +202,7 @@ test("a section can be emptied when its required question then is hidden", async
         title: "Hälsa",
         help: null,
         items: [
-          { ...question, type: "checkbox", id: "consent", label: "Samtycker" },
+          { ...question, type: "checkbox", id: "consent", label: "Samtycker", mark: null },
           {
             ...question,
             type: "text",
@@ -184,6 +211,7 @@ test("a section can be emptied when its required question then is hidden", async
             required: true,
             max_length: 200,
             show_if: { question: "consent", is: true },
+            mark: null,
           },
         ],
       },

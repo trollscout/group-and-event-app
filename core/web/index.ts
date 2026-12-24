@@ -6,6 +6,7 @@ export {
   type Form,
   FormAnswers,
   FormFields,
+  FormMarks,
   type FormProblem,
   formProblems,
   shownAnswers,

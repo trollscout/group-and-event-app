@@ -16,6 +16,7 @@ import {
   type Form,
   FormAnswers,
   FormFields,
+  FormMarks,
   HealthIcon,
   HomeIcon,
   Initials,
@@ -262,6 +263,17 @@ function AnswersToRead() {
   );
 }
 
+function AnswersToNotice() {
+  return (
+    <Card title="Deltagare">
+      <Row leading={<Initials name="Alva Ek" />}>
+        <strong>Alva Ek</strong>
+        <FormMarks form={exampleForm} answers={{ diet: "yes", what: "Äter inte fisk" }} />
+      </Row>
+    </Card>
+  );
+}
+
 function Icons() {
   return (
     <div className="actions">
@@ -295,8 +307,8 @@ const exampleForm: Form = {
           show_if: null,
           multiple: false,
           options: [
-            { id: "yes", label: "Ja", help: null },
-            { id: "no", label: "Nej", help: null },
+            { id: "yes", label: "Ja", help: null, mark: "Specialkost" },
+            { id: "no", label: "Nej", help: null, mark: null },
           ],
         },
         {
@@ -307,6 +319,7 @@ const exampleForm: Form = {
           required: true,
           show_if: { question: "diet", is: "yes" },
           max_length: 200,
+          mark: "Till köket",
         },
       ],
     },
@@ -315,7 +328,15 @@ const exampleForm: Form = {
       title: "Vatten",
       help: null,
       items: [
-        { type: "checkbox", id: "swims", label: "Jag kan simma", help: null, required: false, show_if: null },
+        {
+          type: "checkbox",
+          id: "swims",
+          label: "Jag kan simma",
+          help: null,
+          required: false,
+          show_if: null,
+          mark: null,
+        },
       ],
     },
   ],
@@ -378,6 +399,11 @@ const examples: { title: string; about: string; Example: ComponentType }[] = [
     Example: FormFromAFile,
   },
   { title: "FormAnswers", about: "The answers to such a form, to read.", Example: AnswersToRead },
+  {
+    title: "FormMarks",
+    about: "What the form file wants noticed. No mark does not mean that there is nothing to know.",
+    Example: AnswersToNotice,
+  },
   { title: "Icons", about: "They always stand beside words that say the same.", Example: Icons },
 ];
 

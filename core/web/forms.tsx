@@ -4,7 +4,7 @@
 import { type ReactElement, type ReactNode, useEffect, useState } from "react";
 import { ApiError } from "./backend/client";
 import type { components } from "./backend/schema";
-import { Button, Card, Choice, ChoiceGroup, Tabs } from "./ui";
+import { Button, Card, Choice, ChoiceGroup, Tabs, Tag } from "./ui";
 
 type Schemas = components["schemas"];
 export type Form = Schemas["Form"];
@@ -426,5 +426,37 @@ export function FormAnswers({ form, answers }: { form: Form; answers: Answers })
         </section>
       ))}
     </div>
+  );
+}
+
+/** The form's words for an answer, from the options chosen or from the question. */
+function marksOf(item: Question, answer: AnswerValue): (string | null)[] {
+  switch (item.type) {
+    case "choice":
+      return item.options.filter(({ id }) => [answer].flat().includes(id)).map(({ mark }) => mark);
+    case "text":
+    case "long_text":
+    case "checkbox":
+      return [item.mark];
+    default:
+      return [];
+  }
+}
+
+/** What the form file wants noticed among the answers, as tags under a name in a folded row. Each word once, in
+ * the form's order. No mark does not mean that there is nothing to know, so say so where they are shown. */
+export function FormMarks({ form, answers }: { form: Form; answers: Answers }): ReactElement | null {
+  const found = answered(form, answers).flatMap(({ item, answer }) => marksOf(item, answer));
+  // None for most answers, and not even a null from a back-end older than marks.
+  const marks = [...new Set(found.filter((mark) => !!mark))];
+  if (!marks.length) return null;
+  return (
+    <span className="form-marks">
+      {marks.map((mark) => (
+        <Tag key={mark} tone="caution">
+          {mark}
+        </Tag>
+      ))}
+    </span>
   );
 }

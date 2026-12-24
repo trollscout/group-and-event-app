@@ -724,6 +724,20 @@
   }
 
   /* An answer is written by the member, so it keeps its own line breaks and never widens the page. */
+  /* Under a name in a row. */
+  .form-marks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-inline);
+    margin-top: var(--spacing-inline);
+  }
+
+  /* A long mark breaks rather than run past the row, on a narrow phone or with large text. */
+  .form-marks > .tag {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
   .form-answers {
     display: flex;
     flex-direction: column;

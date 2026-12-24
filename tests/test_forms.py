@@ -99,12 +99,24 @@ def test_a_form_is_read(form):
         ),
         pytest.param("min: 20", "min: 60", "shoe_size: min is larger than max", id="range backwards"),
         pytest.param("format: 1", "format: 2", "format", id="unknown format"),
+        pytest.param("integer: true", "mark: Skor", "mark", id="mark on a number"),
+        pytest.param("multiple: true", "mark: Allergi", "mark", id="mark on a choice, not an option"),
+        pytest.param("id: swims\n", f"id: swims\n        mark: {'x' * 25}\n", "mark", id="mark too long"),
     ],
 )
 def test_a_broken_form_is_refused_and_the_error_says_where(write, old, new, said):
     message = broken(write, old, new)
     assert said in message
     assert "form.yaml" in message
+
+
+def test_options_texts_and_checkboxes_can_have_a_mark(write):
+    marked = FORM.replace("label: Nötter }", "label: Nötter, mark: Nötter }")
+    marked = marked.replace("id: details\n", "id: details\n        mark: Kommentar om kost\n")
+    marked = marked.replace("id: swims\n", "id: swims\n        mark: Simmar\n")
+    _, _, allergies, details, _, _, swims, _ = load_form(write(marked)).items()
+    assert [option.mark for option in allergies.options] == ["Nötter", None]
+    assert (details.mark, swims.mark) == ("Kommentar om kost", "Simmar")
 
 
 def test_unquoted_yes_and_no_get_a_hint(write):
