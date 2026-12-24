@@ -5,8 +5,8 @@ from datetime import timedelta
 import pytest
 
 from core.server import today
+from core.testing.plugin import with_email_login
 from modules.food_health.tests.test_food_health import SWIMS, fill_in, settings  # noqa: F401
-from tests.plugin import with_email_login
 
 LEADER, COMMITTEE = 9007, 9008
 CAMPS = "/api/food_health/camps"

@@ -1,7 +1,7 @@
+import { openApp } from "@core/testing";
 import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
-import { openApp } from "../../../core/web/testing";
 
 const google = "health-app@example.org";
 const sheet = { kind: "sheet", sheet_id: "made-up-sheet-id-1234567890", tab: "Svar", column: "Nummer" };

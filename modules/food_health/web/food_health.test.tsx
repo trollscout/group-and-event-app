@@ -1,8 +1,8 @@
+import { openApp } from "@core/testing";
 import { onlineManager } from "@tanstack/react-query";
 import { act, cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
-import { openApp } from "../../../core/web/testing";
 
 const shown = [{ name: "food_health", path: "/food_health", label: "Mat och hälsa" }];
 

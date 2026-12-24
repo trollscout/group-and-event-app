@@ -3,8 +3,8 @@
 import pytest
 
 from core.server import today
-from tests.fakes.services import GOOGLE_ACCOUNT, PROJECT_KEY
-from tests.plugin import FROM_PROJECT, FROM_SHEET, a_camp, with_email_login
+from core.testing.fakes.services import GOOGLE_ACCOUNT, PROJECT_KEY
+from core.testing.plugin import FROM_PROJECT, FROM_SHEET, a_camp, with_email_login
 
 LEADER = 9007
 

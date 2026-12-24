@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from core.server.auth import AccessLogger
-from tests.plugin import with_email_login
+from core.testing.plugin import with_email_login
 
 # A form of the tests' own, so that nobody breaks them by changing a question. Answers to it follow.
 CONTENT = Path(__file__).parent / "content"
