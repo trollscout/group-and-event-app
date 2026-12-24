@@ -16,7 +16,7 @@ import {
 } from "./session";
 import { Button, Notice } from "./ui/components";
 import { HomeIcon } from "./ui/icons";
-import { usePageTitle } from "./ui/title";
+import { appDescription, appName, usePageTitle } from "./ui/title";
 
 /** One entry in the menus: what the back-end showed, with the icon its module draws for it. */
 type Entry = { path: string; label: string; icon: ReactElement };
@@ -119,7 +119,10 @@ function SignedIn({ me, installation }: { me: Me; installation: Installation }) 
       <aside className="sidemenu">
         <Link to="/" className="wordmark">
           {installation.logo && <Logo className="wordmark-logo" />}
-          <span>{installation.group_name}</span>
+          <span>
+            {installation.group_name}
+            {appName !== installation.group_name && <small>{appName}</small>}
+          </span>
         </Link>
         {menu.length > 0 && (
           <nav className="sidemenu-items" aria-label="Meny">
@@ -306,8 +309,8 @@ function NotSignedIn({ error, installation }: { error: Error | null; installatio
   if (isNotMember(error))
     return (
       <div className="sign-in-text">
-        <h1 className="sign-in-title">Fel kår</h1>
-        <p className="sign-in-pitch">Du är inloggad, men du är inte medlem i den här kåren.</p>
+        <h1 className="sign-in-title">Du är inte med här</h1>
+        <p className="sign-in-pitch">Du är inloggad, men du är inte medlem i {installation.group_name}.</p>
         <SignOut />
       </div>
     );
@@ -322,11 +325,8 @@ function NotSignedIn({ error, installation }: { error: Error | null; installatio
   return (
     <>
       <div className="sign-in-text">
-        <h1 className="sign-in-title">Välkommen</h1>
-        <p className="sign-in-pitch">
-          Här samlar kåren uppgifter om mat, allergier och hälsa, så att ledarna vet vad som behövs på möten,
-          hajker och läger.
-        </p>
+        <h1 className="sign-in-title">{appName ? `Välkommen till ${appName}` : "Välkommen"}</h1>
+        {appDescription && <p className="sign-in-pitch">{appDescription}</p>}
       </div>
       <div className="sign-in-action stack">
         {search.login === "failed" && (

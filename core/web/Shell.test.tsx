@@ -40,6 +40,12 @@ vi.mock("./module", async () => {
   return { webModules: [{ name: "packing", routes, icon: createElement("span") }] };
 });
 
+// What the app's own index.html says, which is there before any of the app has loaded.
+vi.hoisted(() => {
+  document.title = "Testappen";
+  document.head.innerHTML += '<meta name="description" content="För dig som provar." />';
+});
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -91,7 +97,7 @@ test("a used or old link says so", async () => {
 
 test("a member of another group is told so and can sign out", async () => {
   open("/", { me: refuse(403, "not_a_member") });
-  expect(await screen.findByText(/inte medlem i den här kåren/)).toBeTruthy();
+  expect(await screen.findByText(/inte medlem i Testkåren/)).toBeTruthy();
   expect(screen.getByRole("button", { name: "Logga ut" })).toBeTruthy();
 });
 
@@ -105,6 +111,18 @@ test("trouble in the back-end is not mistaken for being signed out, and one can 
 test("the test version says so", async () => {
   open("/", { me: signedOut });
   expect(await screen.findByText(/Skriv inga riktiga uppgifter/)).toBeTruthy();
+});
+
+test("the app is called what its own page says", async () => {
+  open("/", { me: signedOut });
+  expect(await screen.findByRole("heading", { name: "Välkommen till Testappen" })).toBeTruthy();
+  expect(screen.getByText("För dig som provar.")).toBeTruthy();
+  expect(document.title).toBe("Testappen");
+  cleanup();
+  open("/profile");
+  expect(await screen.findByRole("link", { name: /^Testkåren ?Testappen$/ })).toBeTruthy();
+  await screen.findByRole("heading", { name: "Profil" });
+  expect(document.title).toBe("Profil – Testappen");
 });
 
 const logos = () => document.querySelectorAll('img[src="/api/logo"]');

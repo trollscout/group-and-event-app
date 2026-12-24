@@ -18,7 +18,7 @@ modules/
     tests/
              here only an example, `stations`
 web/         starts the core's front-end, and holds the types of the whole back-end
-index.html   the page itself, with the app's title
+index.html   the page itself, with the app's name and what it is for
 scripts/     pnpm dev, pnpm check and generate-api
 config/      the settings of Vite, TypeScript and Biome
 ```
@@ -53,6 +53,7 @@ The core can be installed from a Git tag of this repository by an app in a repos
 - **One dependency.** An app gets React, FastAPI, Vite, pytest and the rest through the core, in the versions the core is tested with.
 - **Two settings an app must have.** `publicHoistPattern: ["*"]` in its `pnpm-workspace.yaml`, or the commands and the modules cannot find the tools and libraries that come through the core. The `[tool.ruff]` and `[tool.pytest.ini_options]` parts of the core's `pyproject.toml`, since those tools read only the app's own.
 - **The current folder is the app.** The core looks there for `modules/`, `dist/`, `index.html` and `web/`, and so do the commands `app-dev`, `app-check` and `app-generate-api`.
+- **The app names itself in its `index.html`.** `<title>` is its name and `<meta name="description">` is what the sign-in page says it is for. The group's or event's own name is `GROUP_NAME`.
 - **Two API descriptions.** `core/web/backend/` describes the core's own routes. `web/` describes them with the modules' routes, and `web/api.d.ts` gives those types to `api` from `@core`.
 
 A module may depend on what `core/server/__init__.py` and `core/web/index.ts` offer, the form language, and the CSS classes the modules use. A version that breaks one of them says so, and what a module must do.
