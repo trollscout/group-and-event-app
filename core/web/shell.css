@@ -189,6 +189,11 @@
     width: 32px;
   }
 
+  /* The way back shows in the same place until the page is scrolled. */
+  :root:has(.eyebrow) .topbar:not(.is-condensed) .topbar-logo {
+    visibility: hidden;
+  }
+
   .topbar-trailing {
     align-items: center;
     display: flex;

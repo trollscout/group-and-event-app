@@ -1,6 +1,6 @@
 {
   "name": "group-and-event-app",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "files": [
@@ -8,7 +8,8 @@
     "config/biome",
     "config/web",
     "docs/form-definition.schema.json",
-    "scripts"
+    "scripts",
+    "!scripts/example.py"
   ],
   "exports": {
     "./tsconfig.json": "./config/web/tsconfig.json"

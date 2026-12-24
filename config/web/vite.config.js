@@ -56,6 +56,8 @@ export default defineConfig({
       "/api": "http://localhost:8100",
       "/auth": "http://localhost:8100",
       "/fake-inbox": "http://localhost:8101",
+      // Only there with `pnpm dev --example`.
+      "/fake-scoutid": "http://localhost:8100",
     },
   },
 });

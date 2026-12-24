@@ -22,10 +22,13 @@ async def test_the_logo_is_shown_to_everyone(settings, tmp_path, monkeypatch):
     assert logo.headers["Cache-Control"] == "no-cache"
 
 
-async def test_without_a_logo_there_is_none(browser):
-    client = await browser()
-    assert (await client.get("/api/installation")).json()["logo"] is False
-    assert (await client.get("/api/logo")).status_code == 404
+async def test_without_a_logo_there_is_none(settings, tmp_path, monkeypatch):
+    monkeypatch.setattr("core.server.app.APP_FOLDER", tmp_path)
+    async with httpx2.AsyncClient(
+        transport=ASGITransport(create_app(settings)), base_url="http://localhost"
+    ) as client:
+        assert (await client.get("/api/installation")).json()["logo"] is False
+        assert (await client.get("/api/logo")).status_code == 404
 
 
 def test_a_file_that_is_not_a_picture_is_no_logo(tmp_path):

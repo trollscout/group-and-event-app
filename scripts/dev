@@ -2,13 +2,23 @@
 # Start everything for development on http://localhost:5173. Ctrl-C stops it, apart from the database.
 # With --no-backend it leaves out the back-end, for when VSCode runs that in its debugger.
 # With --ui it starts only what shows the components, on http://localhost:5173/ui. That needs no keys.
+# With --example it runs the core's example with made-up people, see scripts/example.py. That needs no keys either.
 set -euo pipefail
 source "$(dirname "$(readlink -f "$0")")/common.sh"
 
+if [ "${1:-}" = --example ] && ! is_core; then
+  echo "--example is only for the core's own repository. An app runs with real members." >&2
+  exit 1
+fi
 prepare
 if [ "${1:-}" = --ui ]; then exec node_modules/.bin/vite --config "$core/config/web/vite.config.js" --open /ui; fi
 start_database
-if [ ! -f .env ]; then
+backend=core.server.app:create_app
+if [ "${1:-}" = --example ]; then
+  backend=scripts.example:create
+  # Left as it is if it is there already.
+  "$engine" exec food-and-health-app-db createdb -U app example 2>/dev/null || true
+elif [ ! -f .env ]; then
   cp .env.example .env
   uv run python - >>.env <<'PY'
 import secrets
@@ -19,7 +29,7 @@ PY
   echo "Created .env with fresh secrets."
 fi
 # The app always uses the real ScoutID and Scoutnet, so it needs the group's own keys.
-missing=$(grep -oE '^(GROUP_NAME|SCOUTID_CLIENT_ID|SCOUTID_CLIENT_SECRET|SCOUTNET_GROUP_ID|SCOUTNET_MEMBERLIST_KEY)=$' .env | tr -d = || true)
+missing=$([ "${1:-}" = --example ] || grep -oE '^(GROUP_NAME|SCOUTID_CLIENT_ID|SCOUTID_CLIENT_SECRET|SCOUTNET_GROUP_ID|SCOUTNET_MEMBERLIST_KEY)=$' .env | tr -d = || true)
 if [ -n "$missing" ]; then
   echo "Fill in these in .env, then run pnpm dev again:" $missing >&2
   exit 1
@@ -31,7 +41,7 @@ uv run uvicorn core.testing.mail_catcher:app --port 8101 --log-level warning &
 if [ "${1:-}" != --no-backend ]; then
   watch=(--reload-dir modules)
   if is_core || is_checkout; then watch+=(--reload-dir "$core/core"); fi
-  uv run uvicorn --factory core.server.app:create_app --port 8100 --reload "${watch[@]}" &
+  uv run uvicorn --factory "$backend" --port 8100 --reload "${watch[@]}" &
 fi
 node_modules/.bin/vite --config "$core/config/web/vite.config.js" &
 wait -n

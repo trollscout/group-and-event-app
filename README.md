@@ -8,7 +8,18 @@ What the app is for comes from its modules, and they live in a repository of the
 
 ## Run it
 
-You need [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) 24, [pnpm](https://pnpm.io/installation), and [Podman](https://podman.io/) or Docker. You also need your scout group's own keys, since the app always uses the real ScoutID and your group's real member list, also when you develop it:
+You need [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) 24, [pnpm](https://pnpm.io/installation), and [Podman](https://podman.io/) or Docker. Then try the example, a made-up camp with made-up people:
+
+```sh
+pnpm install
+pnpm dev --example
+```
+
+Open <http://localhost:5173>, sign in with ScoutID, and choose who to be. A stand-in answers instead of ScoutID and Scoutnet, so it needs no keys. Sign-in mails show up at <http://localhost:5173/fake-inbox>.
+
+### With real members
+
+Otherwise the app always uses the real ScoutID and your group's real member list, also when you develop it. So you need your scout group's own keys:
 
 - a ScoutID client in the dev realm, from Scouterna, and
 - the group's id and the API key for the detailed member list, from Webbkoppling in Scoutnet.

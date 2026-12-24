@@ -50,10 +50,16 @@ A test version can have `ALLOW_IMPERSONATION` on. Those who have one of the `IMP
 - **The back-end decides who sees what.** The front-end shows what it is given and holds no access rules of its own.
 - **What is sensitive is encrypted by the app**, so it is not readable in the database or its backups.
 - **Every read and change of someone's information is logged**, with who and when, unless the app turns the log off (`ACCESS_LOG`).
-- **No real personal data** in the repository, in tests or in anything an AI agent reads. Tests use made-up members. A running app, in development too, uses real members from ScoutID and Scoutnet (decided 2026-12-15), and a test version keeps `DEMO` on so that it mails only chosen addresses.
+- **No real personal data** in the repository, in tests or in anything an AI agent reads. Tests use made-up members. A running app, in development too, uses real members from ScoutID and Scoutnet (decided 2026-12-15). Only the core's own example runs with made-up people, by `pnpm dev --example` (2026-12-24). A test version keeps `DEMO` on so that it mails only chosen addresses.
 - **Contributing never requires a paid AI tool.**
 
 ## Open questions
 
-1. How does the core learn about people and roles that do not come from one group in Scoutnet, as at an event?
+1. How does the core learn about people and roles that do not come from one group in Scoutnet, as at an event? The example, `modules/stations`, shows what is missing:
+   - **People from several groups cannot sign in.** The core reads one group's member list and refuses everyone else, and guardians only get a link if their child is on it.
+   - **Someone who is no member does not exist**, such as a helper in the kitchen. The access log cannot say that someone read about them either, since it knows people by member number.
+   - **An event's own roles and villages are unknown.** The module keeps them in a file. The core takes away Scoutnet's roles when someone signs in by email, but it cannot do so for these, so each module has to check it (`may_open` in `modules/stations/server.py`). One that forgets gives away more than it should.
+   - **Two modules cannot share an event's people**, since no module may know another. The camp register is shared, but shows people from other groups only as unknown numbers.
+   - **The app as a whole has no beginning or end.** Only the camps in the register have dates.
+   - **Some texts in the core fit only a scout group**, such as "avdelning" and "inte medlem i".
 2. Should someone be able to belong to a troop without being a paying member? It might be useful later, for a troop's weekly meetings (2026-12-23). It would be a change in the core, which says who belongs to which troop, and has nothing to do with camps. Today the core ignores any troop or role Scoutnet gives someone on the waiting list (`parse_members` in `core/server/members.py`), so that no leader reads their answers. Allowing it changes who may see what.
