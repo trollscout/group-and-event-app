@@ -6,8 +6,9 @@ import {
 } from "@tanstack/react-router";
 import { EmailLink } from "./EmailLogin";
 import { Impersonation } from "./Impersonation";
+import { Home, More } from "./menu";
 import type { WebModule } from "./module";
-import { Home, NotFound, Profile } from "./Profile";
+import { NotFound, Profile } from "./Profile";
 import { COMPONENT_PAGE, Shell } from "./Shell";
 
 /** What every page can reach through the router. */
@@ -30,6 +31,7 @@ const page = (path: string, component: RouteComponent) =>
 /** The core's own pages. */
 export const coreRoutes = [
   page("/", Home),
+  page("/more", More),
   page("/profile", Profile),
   page("/impersonation", Impersonation),
   page("/email-link", EmailLink),

@@ -56,6 +56,15 @@ export const MailIcon = (props: IconProps) =>
     props,
   );
 
+/** Three dots, for what there was no room to show. */
+export const MoreIcon = (props: IconProps) =>
+  stroke(
+    [5.2, 12, 18.8].map((cx) => (
+      <circle key={cx} cx={cx} cy="12" r="1.8" fill="currentColor" stroke="none" />
+    )),
+    props,
+  );
+
 export const ParticipantsIcon = (props: IconProps) =>
   stroke(
     <>

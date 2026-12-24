@@ -37,7 +37,14 @@ vi.mock("./module", async () => {
     page("/packing", "Packlista"),
     page("/packing/days/1", "Dag 1", { label: "Packlista", to: "/packing" }),
   ];
-  return { webModules: [{ name: "packing", routes, icon: createElement("span") }] };
+  const icon = createElement("span");
+  const withCard = (name: string) => ({
+    name,
+    routes: [page(`/${name}`, `Om ${name}`)],
+    icon,
+    startCard: () => createElement("p", null, `Kort från ${name}`),
+  });
+  return { webModules: [{ name: "packing", routes, icon }, withCard("news"), withCard("weather")] };
 });
 
 // What the app's own index.html says, which is there before any of the app has loaded.
@@ -126,6 +133,49 @@ test("the app is called what its own page says", async () => {
 });
 
 const logos = () => document.querySelectorAll('img[src="/api/logo"]');
+
+const news = { name: "news", path: "/news", label: "Nyheter" };
+const weather = { name: "weather", path: "/weather", label: "Väder" };
+/** The entries in the phone's bar, with the marked one in stars. */
+const bar = () =>
+  [...document.querySelectorAll(".tabstrip a")].map((a) =>
+    a.hasAttribute("aria-current") ? `*${a.textContent}*` : a.textContent,
+  );
+
+test("the start page holds the cards of the modules one sees, in the menu's order", async () => {
+  open("/", { shown: [weather, packing, news] });
+  await screen.findByRole("heading", { name: "Välkommen" });
+  expect(screen.getAllByText(/^Kort från/).map((card) => card.textContent)).toEqual([
+    "Kort från weather",
+    "Kort från news",
+  ]);
+  expect(bar()).toEqual(["*Start*", "Väder", "Packlista", "Nyheter"]);
+});
+
+test("with one card there is no start page, and the first module opens", async () => {
+  open("/", { shown: [packing, news] });
+  expect(await screen.findByRole("heading", { name: "Packlista" })).toBeTruthy();
+  expect(bar()).toEqual(["*Packlista*", "Nyheter"]);
+});
+
+test("what a phone's bar has no room for is behind Mer, and the side menu shows it all", async () => {
+  const others = ["Ett", "Två", "Tre"].map((label) => ({ name: label, path: `/${label}`, label }));
+  const shown = [...others, news, weather];
+  open("/weather", { shown });
+  await screen.findByRole("heading", { name: "Om weather" });
+  expect(bar()).toEqual(["Start", "Ett", "Två", "Tre", "*Mer*"]);
+  expect(document.querySelectorAll(".sidemenu-items a")).toHaveLength(6);
+  await userEvent.click(screen.getByRole("link", { name: "Mer" }));
+  await screen.findByRole("heading", { name: "Mer" });
+  expect([...document.querySelectorAll("a.row")].map((a) => a.getAttribute("href"))).toEqual([
+    "/news",
+    "/weather",
+  ]);
+  cleanup();
+  open("/weather", { shown: shown.slice(1) });
+  await screen.findByRole("heading", { name: "Om weather" });
+  expect(bar()).toEqual(["Start", "Två", "Tre", "Nyheter", "*Väder*"]);
+});
 
 test("the group's logo stands by its name where there is one", async () => {
   open("/", { me: signedOut, installation: { ...testkåren, logo: true } });

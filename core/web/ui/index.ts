@@ -24,6 +24,7 @@ export {
   HomeIcon,
   type IconProps,
   MailIcon,
+  MoreIcon,
   ParticipantsIcon,
   PersonIcon,
   SearchIcon,

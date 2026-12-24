@@ -1,25 +1,15 @@
 import { useMutation } from "@tanstack/react-query";
 import { Link, Outlet, useLocation, useRouter } from "@tanstack/react-router";
-import { type ReactElement, type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { ApiError, api, read } from "./backend/client";
 import { EmailLogin } from "./EmailLogin";
+import { type Entry, useMenu } from "./menu";
 import type { WebModule } from "./module";
 import { NotFound, SignOut, signedInWith } from "./Profile";
 import type { RouterContext } from "./routes";
-import {
-  type Installation,
-  type Me,
-  MeContext,
-  useInstallation,
-  useShownModules,
-  useSignedIn,
-} from "./session";
+import { type Installation, type Me, MeContext, useInstallation, useSignedIn } from "./session";
 import { Button, Notice } from "./ui/components";
-import { HomeIcon } from "./ui/icons";
 import { appDescription, appName, usePageTitle } from "./ui/title";
-
-/** One entry in the menus: what the back-end showed, with the icon its module draws for it. */
-type Entry = { path: string; label: string; icon: ReactElement };
 
 /** Every shared component, for those who build pages. In development only (core/web/routes.tsx). */
 export const COMPONENT_PAGE = "/ui";
@@ -86,32 +76,20 @@ function App({ pathname }: { pathname: string }) {
 
 function SignedIn({ me, installation }: { me: Me; installation: Installation }) {
   const { pathname } = useLocation();
-  const shown = useShownModules(true);
   const { modules } = useRouter().options.context as RouterContext;
+  const menu = useMenu();
   const title = usePageTitle();
-
-  const menu: Entry[] = (shown.data ?? []).map(({ path, label, name }) => ({
-    path,
-    label,
-    icon: modules.find((web) => web.name === name)?.icon ?? <HomeIcon />,
-  }));
   // A module's deeper pages, such as a troop, light up the module's entry.
-  const current = menu.find(
-    (entry) => pathname === entry.path || pathname.startsWith(`${entry.path}/`),
-  )?.path;
+  const isCurrent = ({ path }: Entry) => pathname === path || pathname.startsWith(`${path}/`);
+  const current = menu.entries.find(isCurrent)?.path;
+  // What is behind "Mer" lights that up.
+  const currentTab = menu.rest.some(isCurrent) ? "/more" : menu.tabs.find(isCurrent)?.path;
 
   let content: ReactNode;
-  if (shown.isPending) content = null;
+  if (menu.isPending) content = null;
   // The profile holds the way out, so it stays when the menu cannot be read.
-  else if (shown.isError && pathname !== "/profile") content = <Problem />;
-  else if (
-    isHidden(
-      pathname,
-      modules,
-      (shown.data ?? []).map((module) => module.name),
-    )
-  )
-    content = <NotFound />;
+  else if (menu.isError && pathname !== "/profile") content = <Problem />;
+  else if (isHidden(pathname, modules, menu.names)) content = <NotFound />;
   else content = <Outlet />;
 
   return (
@@ -124,9 +102,9 @@ function SignedIn({ me, installation }: { me: Me; installation: Installation }) 
             {appName !== installation.group_name && <small>{appName}</small>}
           </span>
         </Link>
-        {menu.length > 0 && (
+        {menu.entries.length > 0 && (
           <nav className="sidemenu-items" aria-label="Meny">
-            {menu.map((entry) => (
+            {menu.entries.map((entry) => (
               <MenuLink key={entry.path} entry={entry} current={current} />
             ))}
           </nav>
@@ -146,10 +124,10 @@ function SignedIn({ me, installation }: { me: Me; installation: Installation }) 
       </div>
       {/* A bar with one tab is no choice, so the side menu alone carries a single entry, and the profile
           leads back to it on a phone. */}
-      {menu.length > 1 && (
+      {menu.tabs.length > 1 && (
         <nav className="tabstrip" aria-label="Meny">
-          {menu.map((entry) => (
-            <MenuLink key={entry.path} entry={entry} current={current} />
+          {menu.tabs.map((entry) => (
+            <MenuLink key={entry.path} entry={entry} current={currentTab} />
           ))}
         </nav>
       )}

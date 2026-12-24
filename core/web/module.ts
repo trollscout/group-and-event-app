@@ -1,5 +1,5 @@
 import type { AnyRoute } from "@tanstack/react-router";
-import type { ReactElement } from "react";
+import type { ComponentType, ReactElement } from "react";
 
 /**
  * The front-end half of a feature. `modules/<name>/web/index.tsx` exports one as its default.
@@ -13,6 +13,10 @@ export type WebModule = {
   routes: AnyRoute[];
   /** The icon beside the module's menu entry. */
   icon: ReactElement;
+  /** The module's card on the start page, for what a member needs to know or do now. Usually a `Card` with a few
+   * rows that lead on. The start page is there when a member sees two or more such cards, and opens often: so
+   * leave out what is recorded each time someone reads it. */
+  startCard?: ComponentType;
 };
 
 const found = import.meta.glob<WebModule>("/modules/*/web/index.tsx", {

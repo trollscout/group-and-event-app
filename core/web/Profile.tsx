@@ -1,4 +1,3 @@
-import { Navigate } from "@tanstack/react-router";
 import { type Me, useMe, useShownModules } from "./session";
 import { Button, Callout, Card, Initials, Page } from "./ui/components";
 import { PersonIcon } from "./ui/icons";
@@ -55,18 +54,6 @@ export const SignOut = () => (
     <Button submit label="Logga ut" />
   </form>
 );
-
-/** The start page leads to the first thing in the menu, since every page so far belongs to a module. */
-export function Home() {
-  const shown = useShownModules(true);
-  const first = shown.data?.[0];
-  if (first) return <Navigate to={first.path} replace />;
-  return (
-    <Page title="Välkommen">
-      <p>Här finns inget för dig än.</p>
-    </Page>
-  );
-}
 
 export const NotFound = () => (
   <Page title="Sidan finns inte">

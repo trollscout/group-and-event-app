@@ -237,6 +237,17 @@
     margin-top: 2px;
   }
 
+  /* An icon in front stands in the middle of the space an initials tile fills. */
+  .row > svg {
+    color: var(--color-theme-ink);
+    justify-self: center;
+  }
+
+  .row > svg:not([width]) {
+    height: 24px;
+    width: 24px;
+  }
+
   .row-end {
     align-items: center;
     display: flex;
