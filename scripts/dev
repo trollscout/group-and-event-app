@@ -28,7 +28,7 @@ trap 'kill $(jobs -p) 2>/dev/null || true; wait' EXIT
 uv run uvicorn core.testing.mail_catcher:app --port 8101 --log-level warning &
 if [ "${1:-}" != --no-backend ]; then
   watch=(--reload-dir modules)
-  if is_core; then watch+=(--reload-dir core); fi
+  if is_core || is_checkout; then watch+=(--reload-dir "$core/core"); fi
   uv run uvicorn --factory core.server.app:create_app --port 8100 --reload "${watch[@]}" &
 fi
 node_modules/.bin/vite --config "$core/config/web/vite.config.js" &

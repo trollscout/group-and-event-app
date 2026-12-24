@@ -25,9 +25,17 @@ api_description_is_current() {
   return $result
 }
 
+halves_match() {
+  local python web
+  python=$(uv run python -c 'from importlib.metadata import version; print(version("group-and-event-app"))')
+  web=$(node -p 'require("./node_modules/group-and-event-app/package.json").version')
+  [ "$python" = "$web" ] || { echo "pyproject.toml has core $python and package.json has core $web"; return 1; }
+}
+
 # 5 means that there are no tests, as in a new app.
 python_tests() { uv run pytest -q || [ $? -eq 5 ]; }
 
+is_core || step "Core version" halves_match
 step "Python style" uv run ruff check .
 step "Python format" uv run ruff format --check .
 step "Tests" python_tests

@@ -6,8 +6,13 @@ import type { WebModule } from "./module";
 import { Home, NotFound, Profile } from "./Profile";
 import { Shell } from "./Shell";
 
-/** What every page can reach through the router: the modules in the repository, for their icons. */
-export type RouterContext = { modules: WebModule[] };
+/** What every page can reach through the router. */
+export type RouterContext = {
+  /** The modules in the app's folder, for their icons. */
+  modules: WebModule[];
+  /** The page the browser's back button leads to, if it was opened in this visit. */
+  previousPath: () => string | undefined;
+};
 
 /** The page around every other. A module's routes are made under it. */
 export const rootRoute = createRootRouteWithContext<RouterContext>()({

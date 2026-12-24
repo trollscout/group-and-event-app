@@ -1,12 +1,13 @@
 {
   "name": "group-and-event-app",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "files": [
     "core/web",
     "config/biome",
     "config/web",
+    "docs/form-definition.schema.json",
     "scripts"
   ],
   "exports": {

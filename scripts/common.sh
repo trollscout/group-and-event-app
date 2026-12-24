@@ -4,6 +4,13 @@
 
 core=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd -P)
 is_core() { [ "$core" = "$(pwd -P)" ]; }
+# Run from a checkout of the core, such as ../group-and-event-app/scripts/dev, these use that checkout instead
+# of the installed core. An installed core has only its front-end half here.
+is_checkout() { ! is_core && [ -d "$core/core/server" ]; }
+if is_checkout; then
+  export PYTHONPATH="$core"
+  echo "Using the core in $core"
+fi
 [ -f index.html ] && [ -f pyproject.toml ] || { echo "Run this in the app's own folder." >&2; exit 1; }
 
 

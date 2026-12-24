@@ -43,8 +43,11 @@ export function openApp(
   path: string,
   { me = lina, shown = [], installation = testkåren, answer = () => Response.json({}) }: Backend = {},
 ) {
-  // The router puts the page back where it was scrolled, which jsdom cannot do.
+  // The router scrolls the window and the page's column, and jsdom knows neither call.
   vi.stubGlobal("scrollTo", vi.fn());
+  Element.prototype.scrollTo = function (this: Element, to?: ScrollToOptions | number) {
+    if (typeof to === "object") this.scrollTop = to.top ?? this.scrollTop;
+  } as Element["scrollTo"];
   vi.stubGlobal(
     "fetch",
     vi.fn(async (request: Request) => {

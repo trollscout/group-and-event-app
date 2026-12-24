@@ -1,7 +1,7 @@
 [project]
 name = "group-and-event-app"
 # The same as in package.json. An app installs both halves of the core from one Git tag.
-version = "0.1.0"
+version = "0.2.0"
 requires-python = ">=3.13"
 dependencies = [
     "authlib>=1.9.11",
@@ -47,6 +47,10 @@ line-length = 115
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "ASYNC"]
+
+# So that a module's imports are sorted the same way here and in every app.
+[tool.ruff.lint.isort]
+known-first-party = ["core", "modules"]
 
 [tool.ruff.lint.per-file-ignores]
 # assert is how pytest checks things, and the tests hold made-up secrets

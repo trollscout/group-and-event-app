@@ -1,5 +1,5 @@
-import { Link } from "@tanstack/react-router";
-import type { ReactElement, ReactNode } from "react";
+import { Link, useRouter } from "@tanstack/react-router";
+import type { MouseEvent, ReactElement, ReactNode } from "react";
 import { BackIcon } from "./icons";
 import { useDeclareTitle } from "./title";
 
@@ -68,10 +68,19 @@ export function PageHeading({
   children?: ReactNode;
 }): ReactElement {
   useDeclareTitle(title);
+  const router = useRouter();
+  // Back to a page one came from is a step back, so that its place is kept and the browser's back button does
+  // not lead here again. Otherwise, such as from a shared address, the link opens the page.
+  const stepBack = (event: MouseEvent) => {
+    const newTab = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+    if (newTab || router.options.context.previousPath() !== back?.to) return;
+    event.preventDefault();
+    router.history.back();
+  };
   return (
     <div className="pageheading">
       {back && (
-        <Link className="eyebrow" to={back.to}>
+        <Link className="eyebrow" to={back.to} onClick={stepBack}>
           <BackIcon size={15} strokeWidth={2.3} />
           {back.label}
         </Link>

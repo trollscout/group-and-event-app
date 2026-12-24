@@ -56,6 +56,8 @@ The core can be installed from a Git tag of this repository by an app in a repos
 
 A module may depend on what `core/server/__init__.py` and `core/web/index.ts` offer, the form language, and the CSS classes the modules use. A version that breaks one of them says so, and what a module must do.
 
+To change the core and an app's module together, run the core's own script from the app's folder: `../group-and-event-app/scripts/dev`. It uses that checkout instead of the installed core. The type check still uses the installed one, so release the core before the app's change.
+
 ## Adding a module
 
 1. Create `modules/<name>/server.py` with a `module`, and its tables, if it has any, in `modules/<name>/migrations/001_tables.sql`. Its routes answer under `/api/<name>`. Its `menu` gives the module's one menu entry, or None to hide it from the signed-in member. A module with more pages leads to them from its own page. If someone's roles let them reach others' information in the module, its `reaches_others` says so, and someone signed in by email is then told that ScoutID shows more.

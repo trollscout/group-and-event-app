@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
 import { openApp, refuse, testkåren } from "./testing";
@@ -27,13 +27,16 @@ vi.mock("./module", async () => {
   const { createRoute } = await import("@tanstack/react-router");
   const { rootRoute } = await import("./routes");
   const { Page } = await import("./ui/components");
-  const page = (path: string, title: string) =>
+  const page = (path: string, title: string, back?: { label: string; to: string }) =>
     createRoute({
       getParentRoute: () => rootRoute,
       path,
-      component: () => createElement(Page, { title, children: null }),
+      component: () => createElement(Page, { title, back, children: null }),
     });
-  const routes = [page("/packing", "Packlista"), page("/packing/days/1", "Dag 1")];
+  const routes = [
+    page("/packing", "Packlista"),
+    page("/packing/days/1", "Dag 1", { label: "Packlista", to: "/packing" }),
+  ];
   return { webModules: [{ name: "packing", routes, icon: createElement("span") }] };
 });
 
@@ -219,4 +222,42 @@ test("a leader signed in by email is told why the troop is missing", async () =>
   open("/", { me: { ...alva, signed_in_with: "email" } });
   await screen.findByRole("heading", { name: "Välkommen" });
   expect(screen.queryByText(/ser bara dina egna uppgifter/)).toBeNull();
+});
+
+const steps = (router: ReturnType<typeof openApp>) => router.history.location.state.__TSR_index;
+const backLink = () => document.querySelector(".eyebrow") as HTMLElement;
+
+test("the way back is a step back to the page one came from", async () => {
+  const router = openApp("/packing", { shown: [packing] });
+  await screen.findByRole("heading", { name: "Packlista" });
+  await act(() => router.navigate({ to: "/packing/days/1" }));
+  await screen.findByRole("heading", { name: "Dag 1" });
+  expect(steps(router)).toBe(1);
+  await userEvent.click(backLink());
+  await screen.findByRole("heading", { name: "Packlista" });
+  expect(steps(router)).toBe(0);
+});
+
+test("the way back opens the page it names when one came from somewhere else", async () => {
+  const router = openApp("/profile", { shown: [packing] });
+  await screen.findByRole("heading", { name: "Profil" });
+  await act(() => router.navigate({ to: "/packing/days/1" }));
+  await screen.findByRole("heading", { name: "Dag 1" });
+  await userEvent.click(backLink());
+  await screen.findByRole("heading", { name: "Packlista" });
+  expect(steps(router)).toBe(2);
+});
+
+test("a new page starts at its top, and going back finds the place one left", async () => {
+  const router = openApp("/packing", { shown: [packing] });
+  await screen.findByRole("heading", { name: "Packlista" });
+  const column = document.querySelector(".page") as HTMLElement;
+  column.scrollTop = 300;
+  fireEvent.scroll(column);
+  await act(() => router.navigate({ to: "/packing/days/1" }));
+  await screen.findByRole("heading", { name: "Dag 1" });
+  expect(column.scrollTop).toBe(0);
+  await userEvent.click(backLink());
+  await screen.findByRole("heading", { name: "Packlista" });
+  await waitFor(() => expect(column.scrollTop).toBe(300));
 });
