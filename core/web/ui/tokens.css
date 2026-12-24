@@ -34,6 +34,9 @@
     /* What floating chrome stands on, always over a backdrop blur. */
     --color-glass: rgb(255 255 255 / 62%);
 
+    /* What dims the page behind a dialog. */
+    --color-scrim: color-mix(in srgb, var(--color-ink) 45%, transparent);
+
     /* The theme: the bright is the flag, behind the sign-in hero; the ink is what controls and titles
        wear. Kept as roles, so a group could choose another without touching a rule. */
     --color-theme-bright: var(--color-scoutbla);

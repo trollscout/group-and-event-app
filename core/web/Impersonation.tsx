@@ -3,7 +3,7 @@ import { useState } from "react";
 import { api, read } from "./backend/client";
 import { NotFound } from "./Profile";
 import { useMe } from "./session";
-import { Card, Initials, Notice, Page, Row } from "./ui/components";
+import { Card, Choice, Initials, Notice, Page, Row } from "./ui/components";
 
 /** Choose a member to see the app as. Only in test versions, and the back-end decides where that is. */
 export function Impersonation() {
@@ -45,10 +45,13 @@ function Choose() {
           Sök på namn, medlemsnummer eller avdelning
           <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
         </label>
-        <label className="check">
-          <input type="checkbox" checked={byEmail} onChange={(event) => setByEmail(event.target.checked)} />
-          Som inloggad med e-post, för att se vad som finns kvar utan ScoutID
-        </label>
+        <Choice
+          type="checkbox"
+          label="Som inloggad med e-post"
+          description="För att se vad som finns kvar utan ScoutID."
+          checked={byEmail}
+          onChange={(event) => setByEmail(event.target.checked)}
+        />
       </div>
       {become.isError && (
         <Notice tone="danger" alert>

@@ -154,16 +154,16 @@ test("answers are read with the options' labels, leaving out what is not answere
 
 test("a section with answers can be emptied, and the other sections keep theirs", async () => {
   render(<Filling />);
-  expect(screen.queryByRole("button", { name: "Töm" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Töm avsnittet" })).toBeNull();
   await userEvent.click(screen.getByLabelText("Ja"));
   await tab("Annat");
   await userEvent.click(screen.getByLabelText("Kan simma"));
-  await userEvent.click(screen.getByRole("button", { name: "Töm" }));
+  await userEvent.click(screen.getByRole("button", { name: "Töm avsnittet" }));
   expect(sent()).toEqual({ diet: "ja" });
-  expect(screen.queryByRole("button", { name: "Töm" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Töm avsnittet" })).toBeNull();
   // Its first question is required, so an emptied section could not be saved.
   await tab("Mat");
-  expect(screen.queryByRole("button", { name: "Töm" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Töm avsnittet" })).toBeNull();
 });
 
 test("a section can be emptied when its required question then is hidden", async () => {
@@ -191,7 +191,7 @@ test("a section can be emptied when its required question then is hidden", async
   };
   const onChange = vi.fn();
   render(<FormFields form={consent} value={{ consent: true, illness: "x" }} onChange={onChange} />);
-  await userEvent.click(screen.getByRole("button", { name: "Töm" }));
+  await userEvent.click(screen.getByRole("button", { name: "Töm avsnittet" }));
   expect(onChange).toHaveBeenCalledWith({});
 });
 

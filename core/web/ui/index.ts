@@ -3,11 +3,15 @@ export {
   type ButtonProps,
   Callout,
   Card,
+  Choice,
+  ChoiceGroup,
+  ConfirmDialog,
   Initials,
   Notice,
   Page,
   PageHeading,
   Row,
+  Tabs,
   Tag,
 } from "./components";
 export {

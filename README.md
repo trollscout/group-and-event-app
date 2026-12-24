@@ -23,6 +23,8 @@ The first time, it creates `.env` and asks you to fill in the keys. Then open <h
 
 The app shows only the modules named in `MODULES` in `.env`.
 
+To see just what the pages are built from, run `pnpm dev --ui`. It needs no keys, and shows every component with the code to copy.
+
 The member list is read once and kept in `.cache/`, which git ignores. Delete the file to read a fresh list. It holds your members' personal data: keep it on your own computer, and never let it into the repository, a test or an AI prompt.
 
 **Logga in med e-post** sends a link through the mail relay in `.env`. Without a relay of your own, point `SMTP_PORT` at 8125: `pnpm dev` runs a mail catcher there that passes nothing on and shows what it got at <http://localhost:5173/fake-inbox>. While `DEMO` is on, only the addresses in `DEMO_MAIL_TO` get mail, so put your own there and no guardian is mailed by mistake.

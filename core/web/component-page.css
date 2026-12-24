@@ -1,0 +1,15 @@
+/* The page of components, in development only. */
+
+@layer screen {
+  summary {
+    color: var(--color-ink-secondary);
+    cursor: pointer;
+    font-size: var(--font-size-footnote);
+  }
+
+  pre {
+    font-size: var(--font-size-footnote);
+    margin: var(--spacing-stack) 0 0;
+    overflow-x: auto;
+  }
+}

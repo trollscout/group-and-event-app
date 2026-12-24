@@ -403,12 +403,189 @@
     text-underline-offset: 2px;
   }
 
-  /* A label beside its checkbox, rather than over a field. */
-  label.check {
-    align-items: center;
+  /* --- Tabs --- */
+
+  .tabs {
     display: flex;
-    font-weight: normal;
+    flex-direction: column;
+    gap: var(--spacing-section);
+    min-width: 0;
+  }
+
+  /* Where the tabs do not fit, the track scrolls rather than wraps, since tabs on two lines stop reading as
+     one control. */
+  .tabs-track {
+    align-self: flex-start;
+    background: var(--color-theme-wash);
+    border-radius: var(--border-radius-round);
+    display: flex;
+    gap: var(--spacing-inline);
+    max-width: 100%;
+    overflow-x: auto;
+    padding: var(--spacing-inline);
+    position: relative;
+    scrollbar-width: none;
+  }
+
+  .tabs-track button {
+    align-items: center;
+    background: none;
+    border: none;
+    border-radius: var(--border-radius-round);
+    color: var(--color-ink-secondary);
+    cursor: pointer;
+    display: flex;
+    flex: none;
+    font-family: inherit;
+    font-size: var(--font-size-entry);
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 var(--spacing-container);
+    position: relative;
+    transition: background 200ms ease;
+  }
+
+  /* A press on the track's edge counts too, which makes the tab as tall as a finger needs. */
+  .tabs-track button::before {
+    content: "";
+    inset: calc(-1 * var(--spacing-inline)) 0;
+    position: absolute;
+  }
+
+  .tabs-track button[aria-selected="true"] {
+    background: var(--color-sheet);
+    color: var(--color-theme-ink);
+    font-weight: var(--font-weight-strong);
+  }
+
+  @media (hover: hover) {
+    .tabs-track button[aria-selected="false"]:hover {
+      color: var(--color-ink);
+    }
+  }
+
+  .tabs-track button:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .tabs-label::after {
+    content: attr(data-label);
+    display: block;
+    font-weight: var(--font-weight-strong);
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
+
+  .tabs-mark {
+    background: var(--color-tone-danger-wash);
+    border-radius: var(--border-radius-tag);
+    color: var(--color-tone-danger-ink);
+    font-size: var(--font-size-detail);
+    font-weight: var(--font-weight-strong);
+    padding: 1px 6px;
+  }
+
+  /* --- Choice --- */
+
+  .choices {
+    display: flex;
+    flex-direction: column;
     gap: var(--spacing-stack);
+    margin-top: var(--spacing-stack);
+  }
+
+  .choice {
+    background: var(--color-sheet);
+    border: 1px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+    border-radius: var(--border-radius-control);
+    cursor: pointer;
+    display: flex;
+    font-size: var(--font-size-value);
+    gap: var(--spacing-group);
+    padding: 12px 14px;
+    transition:
+      background 120ms ease,
+      border-color 120ms ease;
+  }
+
+  /* Sharing the line evenly. One that does not fit goes to a line of its own. */
+  .choices-row {
+    flex-flow: row wrap;
+  }
+
+  .choices-row .choice {
+    flex: 1 1 0;
+    min-width: fit-content;
+  }
+
+  .choice:has(:checked) {
+    background: var(--color-theme-wash);
+    border-color: var(--color-theme-ink);
+  }
+
+  /* Around the whole row, since that is what one presses. */
+  .choice:has(:focus-visible) {
+    outline: 2px solid var(--color-theme-ink);
+    outline-offset: 2px;
+  }
+
+  .choice input:focus-visible {
+    outline: none;
+  }
+
+  .choice-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .choice-text strong {
+    font-weight: var(--font-weight-strong);
+    overflow-wrap: anywhere;
+  }
+
+  .choice-text small {
+    color: var(--color-ink-secondary);
+    font-size: var(--font-size-entry);
+    font-weight: normal;
+  }
+
+  /* --- Confirm dialog --- */
+
+  .confirm-dialog {
+    background: var(--color-sheet);
+    border: none;
+    border-radius: var(--border-radius-surface);
+    color: var(--color-ink);
+    max-width: min(400px, calc(100vw - 2 * var(--spacing-container)));
+    padding: 0;
+    width: 100%;
+  }
+
+  .confirm-dialog::backdrop {
+    background: var(--color-scrim);
+  }
+
+  .confirm-dialog-body {
+    padding: var(--spacing-card);
+  }
+
+  .confirm-dialog h2 {
+    font-size: var(--font-size-heading);
+    font-weight: var(--font-weight-strong);
+    margin-bottom: var(--spacing-stack);
+  }
+
+  .confirm-dialog p {
+    color: var(--color-ink-secondary);
+    font-size: var(--font-size-value);
+  }
+
+  .confirm-dialog .actions {
+    justify-content: flex-end;
+    margin-top: var(--spacing-card);
   }
 
   /* --- Form (core/web/forms.tsx) --- */
@@ -418,49 +595,6 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-section);
-  }
-
-  /* A form's sections, one shown at a time. Pills like the buttons, the chosen one filled. */
-  .form-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-stack);
-  }
-
-  .form-tab {
-    align-items: center;
-    background: var(--color-theme-wash);
-    border: none;
-    border-radius: var(--border-radius-round);
-    color: var(--color-theme-ink);
-    cursor: pointer;
-    display: inline-flex;
-    font-family: inherit;
-    font-size: var(--font-size-entry);
-    font-weight: var(--font-weight-strong);
-    gap: 6px;
-    min-height: 44px;
-    padding: 0 var(--spacing-container);
-  }
-
-  .form-tab[aria-selected="true"] {
-    background: var(--color-theme-ink);
-    color: var(--color-theme-on-ink);
-  }
-
-  .form-tab-problem {
-    background: var(--color-tone-danger-wash);
-    border-radius: var(--border-radius-tag);
-    color: var(--color-tone-danger-ink);
-    font-size: var(--font-size-detail);
-    padding: 1px 6px;
-  }
-
-  .form-options {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-stack);
-    margin-top: var(--spacing-stack);
   }
 
   .form-required {

@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Start everything for development on http://localhost:5173. Ctrl-C stops it, apart from the database.
 # With --no-backend it leaves out the back-end, for when VSCode runs that in its debugger.
+# With --ui it starts only what shows the components, on http://localhost:5173/ui. That needs no keys.
 set -euo pipefail
 source "$(dirname "$(readlink -f "$0")")/common.sh"
 
 prepare
+if [ "${1:-}" = --ui ]; then exec node_modules/.bin/vite --config "$core/config/web/vite.config.js" --open /ui; fi
 start_database
 if [ ! -f .env ]; then
   cp .env.example .env

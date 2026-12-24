@@ -48,6 +48,13 @@ export function openApp(
   Element.prototype.scrollTo = function (this: Element, to?: ScrollToOptions | number) {
     if (typeof to === "object") this.scrollTop = to.top ?? this.scrollTop;
   } as Element["scrollTo"];
+  // Nor can it show a dialog.
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+    this.open = false;
+  };
   vi.stubGlobal(
     "fetch",
     vi.fn(async (request: Request) => {

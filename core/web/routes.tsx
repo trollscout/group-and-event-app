@@ -1,10 +1,14 @@
-import { createRootRouteWithContext, createRoute } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import {
+  createRootRouteWithContext,
+  createRoute,
+  lazyRouteComponent,
+  type RouteComponent,
+} from "@tanstack/react-router";
 import { EmailLink } from "./EmailLogin";
 import { Impersonation } from "./Impersonation";
 import type { WebModule } from "./module";
 import { Home, NotFound, Profile } from "./Profile";
-import { Shell } from "./Shell";
+import { COMPONENT_PAGE, Shell } from "./Shell";
 
 /** What every page can reach through the router. */
 export type RouterContext = {
@@ -20,7 +24,7 @@ export const rootRoute = createRootRouteWithContext<RouterContext>()({
   notFoundComponent: NotFound,
 });
 
-const page = (path: string, component: () => ReactNode) =>
+const page = (path: string, component: RouteComponent) =>
   createRoute({ getParentRoute: () => rootRoute, path, component });
 
 /** The core's own pages. */
@@ -29,4 +33,13 @@ export const coreRoutes = [
   page("/profile", Profile),
   page("/impersonation", Impersonation),
   page("/email-link", EmailLink),
+  // Loaded only when opened and left out of a build, where `DEV` is false.
+  ...(import.meta.env.DEV
+    ? [
+        page(
+          COMPONENT_PAGE,
+          lazyRouteComponent(() => import("./ComponentPage"), "ComponentPage"),
+        ),
+      ]
+    : []),
 ];

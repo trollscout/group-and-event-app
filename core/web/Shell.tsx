@@ -21,10 +21,26 @@ import { usePageTitle } from "./ui/title";
 /** One entry in the menus: what the back-end showed, with the icon its module draws for it. */
 type Entry = { path: string; label: string; icon: ReactElement };
 
-/** The page around every other. Nothing of a module is drawn before the back-end has said who is signed in
- * and which modules they see. */
+/** Every shared component, for those who build pages. In development only (core/web/routes.tsx). */
+export const COMPONENT_PAGE = "/ui";
+
+/** The page around every other. */
 export function Shell() {
   const { pathname } = useLocation();
+  // Asks the back-end nothing, so it can be read without the group's keys.
+  if (import.meta.env.DEV && pathname === COMPONENT_PAGE)
+    return (
+      <div className="page">
+        <main>
+          <Outlet />
+        </main>
+      </div>
+    );
+  return <App pathname={pathname} />;
+}
+
+/** Nothing of a module is drawn before the back-end has said who is signed in and which modules they see. */
+function App({ pathname }: { pathname: string }) {
   const installation = useInstallation();
   const me = useSignedIn();
 

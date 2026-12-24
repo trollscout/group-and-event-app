@@ -1,5 +1,14 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import type { MouseEvent, ReactElement, ReactNode } from "react";
+import {
+  type ComponentProps,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactElement,
+  type ReactNode,
+  useId,
+  useLayoutEffect,
+  useRef,
+} from "react";
 import { BackIcon } from "./icons";
 import { useDeclareTitle } from "./title";
 
@@ -235,5 +244,169 @@ export function Initials({ name }: { name: string }): ReactElement {
     <span aria-hidden="true" className="initials">
       {`${first}${last}`.toLocaleUpperCase("sv")}
     </span>
+  );
+}
+
+/** Tabs on one track, with what the chosen one shows below. For a few parts of the same thing, one seen at a
+ * time. */
+export function Tabs({
+  label,
+  tabs,
+  current,
+  onChoose,
+  children,
+}: {
+  /** What the parts are parts of, for a screen reader. */
+  label: string;
+  /** `mark` is a word that calls for attention, such as "Rätta". */
+  tabs: { id: string; label: string; mark?: string }[];
+  /** The id of the chosen tab. */
+  current: string;
+  onChoose: (id: string) => void;
+  children: ReactNode;
+}): ReactElement {
+  const id = useId();
+  const track = useRef<HTMLDivElement>(null);
+  // Where the track is wider than the screen, the chosen tab goes to its middle, so its neighbours show too.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each time another is chosen.
+  useLayoutEffect(() => {
+    const chosen = track.current?.querySelector<HTMLElement>("[aria-selected=true]");
+    if (track.current && chosen)
+      track.current.scrollLeft = chosen.offsetLeft - (track.current.clientWidth - chosen.offsetWidth) / 2;
+  }, [current]);
+  // Arrow keys move between the tabs, as in every other tab list.
+  const move = (event: KeyboardEvent) => {
+    const at = tabs.findIndex((tab) => tab.id === current);
+    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: -1 }[event.key];
+    const next = to === undefined ? undefined : tabs.at(to % tabs.length);
+    if (!next) return;
+    event.preventDefault();
+    onChoose(next.id);
+    document.getElementById(`${id}-${next.id}`)?.focus();
+  };
+  return (
+    <div className="tabs">
+      <div className="tabs-track" role="tablist" aria-label={label} onKeyDown={move} ref={track}>
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            id={`${id}-${tab.id}`}
+            aria-selected={tab.id === current}
+            aria-controls={tab.id === current ? `${id}-panel` : undefined}
+            tabIndex={tab.id === current ? 0 : -1}
+            onClick={() => onChoose(tab.id)}
+          >
+            {/* The stylesheet keeps room for the label in bold, so choosing a tab never moves the others. */}
+            <span className="tabs-label" data-label={tab.label}>
+              {tab.label}
+            </span>
+            {tab.mark && <span className="tabs-mark">{tab.mark}</span>}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${current}`}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** One thing to choose, as a row to press: a radio button for one of several, a checkbox for any of them or
+ * for a yes on its own. Takes what an `<input>` takes. */
+export function Choice({
+  label,
+  description,
+  ...input
+}: Omit<ComponentProps<"input">, "type"> & {
+  type: "radio" | "checkbox";
+  label: ReactNode;
+  /** What choosing it means. */
+  description?: string;
+}): ReactElement {
+  return (
+    <label className="choice">
+      <input {...input} />
+      <span className="choice-text">
+        <strong>{label}</strong>
+        {description && <small>{description}</small>}
+      </span>
+    </label>
+  );
+}
+
+/** A question answered with one or more `Choice`. */
+export function ChoiceGroup({
+  legend,
+  notes,
+  sideBySide,
+  children,
+  ...fieldset
+}: ComponentProps<"fieldset"> & {
+  /** The question. */
+  legend: ReactNode;
+  /** Shown between the question and the choices, such as a hint. */
+  notes?: ReactNode;
+  /** For two or three short choices, such as yes and no. */
+  sideBySide?: boolean;
+}): ReactElement {
+  return (
+    <fieldset {...fieldset}>
+      <legend>{legend}</legend>
+      {notes}
+      <div className={sideBySide ? "choices choices-row" : "choices"}>{children}</div>
+    </fieldset>
+  );
+}
+
+/** Asks before something that cannot be undone. It is open while it is drawn, so draw it when the question is
+ * asked and take it away on either answer. Escape and a press beside it are a no. */
+export function ConfirmDialog({
+  title,
+  description,
+  confirmLabel,
+  onCancel,
+  onConfirm,
+}: {
+  /** The question. */
+  title: string;
+  /** What a yes leads to. */
+  description: string;
+  /** What a yes does, such as "Ta bort lägret", rather than "Ja". */
+  confirmLabel: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+}): ReactElement {
+  const id = useId();
+  const dialog = useRef<HTMLDialogElement>(null);
+  // A modal keeps the focus inside it. Closed before it is taken away, the browser gives the focus back to
+  // what opened it.
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    element?.showModal();
+    return () => element?.close();
+  }, []);
+  return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: the press beside it is a shortcut, and Escape is the key for it.
+    <dialog
+      ref={dialog}
+      className="confirm-dialog"
+      aria-labelledby={`${id}-title`}
+      aria-describedby={`${id}-description`}
+      onCancel={onCancel}
+      // The dialog itself is only hit beside its content.
+      onClick={(event) => event.target === event.currentTarget && onCancel()}
+    >
+      <div className="confirm-dialog-body">
+        <h2 id={`${id}-title`}>{title}</h2>
+        <p id={`${id}-description`}>{description}</p>
+        <div className="actions">
+          {/* First, because the focus starts there and a stray Enter should change nothing. */}
+          <Button variant="plain" label="Avbryt" onPress={onCancel} />
+          <Button label={confirmLabel} onPress={onConfirm} />
+        </div>
+      </div>
+    </dialog>
   );
 }
