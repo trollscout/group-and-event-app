@@ -1,23 +1,18 @@
-"""The group's logo, named by LOGO_FILE."""
+"""The group's logo, a file named logo in the app's folder."""
 
 import httpx2
 import pytest
 from httpx2 import ASGITransport
-from pydantic import ValidationError
 
-from core.server.app import create_app
-from core.server.config import Settings
+from core.server.app import create_app, find_logo
 
 PNG = b"\x89PNG\r\n\x1a\n"
 
 
-def with_logo(settings: Settings, logo: object) -> Settings:
-    return Settings(_env_file=None, **settings.model_dump() | {"LOGO_FILE": logo})
-
-
-async def test_the_logo_is_shown_to_everyone(settings, tmp_path):
+async def test_the_logo_is_shown_to_everyone(settings, tmp_path, monkeypatch):
     (tmp_path / "logo.png").write_bytes(PNG)
-    app = create_app(with_logo(settings, tmp_path / "logo.png"))
+    monkeypatch.setattr("core.server.app.APP_FOLDER", tmp_path)
+    app = create_app(settings)
     async with httpx2.AsyncClient(transport=ASGITransport(app), base_url="http://localhost") as signed_out:
         assert (await signed_out.get("/api/installation")).json()["logo"] is True
         logo = await signed_out.get("/api/logo")
@@ -33,12 +28,13 @@ async def test_without_a_logo_there_is_none(browser):
     assert (await client.get("/api/logo")).status_code == 404
 
 
-def test_an_empty_setting_means_no_logo(settings):
-    assert with_logo(settings, "").LOGO_FILE is None
-
-
-@pytest.mark.parametrize("name", ["missing.png", "logo.txt"])
-def test_a_logo_that_is_not_a_picture_stops_the_app(settings, tmp_path, name):
+def test_a_file_that_is_not_a_picture_is_no_logo(tmp_path):
     (tmp_path / "logo.txt").write_text("not a picture")
-    with pytest.raises(ValidationError, match="LOGO_FILE"):
-        with_logo(settings, tmp_path / name)
+    assert find_logo(tmp_path) is None
+
+
+def test_two_logos_stop_the_app(tmp_path):
+    (tmp_path / "logo.png").write_bytes(PNG)
+    (tmp_path / "logo.svg").write_text("<svg/>")
+    with pytest.raises(ValueError, match="logo.png, logo.svg"):
+        find_logo(tmp_path)

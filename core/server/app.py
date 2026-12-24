@@ -1,6 +1,7 @@
 """Puts the core and the chosen modules together into one application.
 
-The folder it is started in is the app: its modules are in modules/ and its built front-end in dist/.
+The folder it is started in is the app: its modules are in modules/ and its built front-end in dist/. Its logo, if
+it has one, is logo.png or the like.
 Run as `python -m core.server.app`, it prints the API description for every module there is, and with --core
 for the core alone.
 """
@@ -28,8 +29,10 @@ from .storage import CORE_MIGRATIONS, Encrypter, migrate
 
 log = logging.getLogger(__name__)
 
-WEB_BUILD = Path.cwd() / "dist"
-MODULES_FOLDER = Path.cwd() / "modules"
+APP_FOLDER = Path.cwd()
+WEB_BUILD = APP_FOLDER / "dist"
+MODULES_FOLDER = APP_FOLDER / "modules"
+LOGO_TYPES = (".png", ".svg", ".jpg", ".jpeg", ".webp")
 
 core_api = APIRouter(prefix="/api", tags=["core"])
 
@@ -53,21 +56,12 @@ def load_module(name: str) -> Module:
     return import_module(f"modules.{name}.server").module
 
 
-def read_forms(modules: list[Module], content_dir: Path | None) -> dict[str, forms.Form]:
-    """Each module's form: the group's own `<module>.yaml` in `content_dir`, or else the module's example."""
-    own = {file.name: file for file in content_dir.iterdir()} if content_dir else {}
-    own = {name: file for name, file in own.items() if file.suffix in (".yaml", ".yml")}
-    in_use = {}
-    for module in modules:
-        if module.form:
-            file = own.pop(f"{module.name}.yaml", None)
-            if content_dir and not file:
-                log.warning("CONTENT_DIR has no %s.yaml, so the module's example form is used", module.name)
-            in_use[module.name] = forms.load_form(file or module.form)
-    # A misspelt name would otherwise give the example form, and saving drops the answers it does not ask for.
-    if own:
-        raise ValueError(f"No module in MODULES reads these files in CONTENT_DIR: {', '.join(sorted(own))}")
-    return in_use
+def find_logo(folder: Path) -> Path | None:
+    """The group's logo, such as `logo.png`. The suffix gives the type it is served as."""
+    found = [file for file in sorted(folder.glob("logo.*")) if file.suffix.lower() in LOGO_TYPES]
+    if len(found) > 1:
+        raise ValueError(f"The app can have only one logo, not {', '.join(file.name for file in found)}")
+    return found[0] if found else None
 
 
 class Installation(BaseModel):
@@ -101,7 +95,7 @@ async def installation(request: Request) -> Installation:
     settings = request.app.state.settings
     return Installation(
         group_name=settings.GROUP_NAME,
-        logo=settings.LOGO_FILE is not None,
+        logo=request.app.state.logo is not None,
         modules=settings.MODULES,
         demo=settings.DEMO,
         email_login=settings.EMAIL_LOGIN,
@@ -112,7 +106,7 @@ async def installation(request: Request) -> Installation:
 @core_api.get("/logo", include_in_schema=False)
 async def logo(request: Request) -> FileResponse:
     """The group's logo. Open to everyone, because the sign-in page shows it."""
-    if not (file := request.app.state.settings.LOGO_FILE):
+    if not (file := request.app.state.logo):
         raise HTTPException(404)
     # Asked for again on each page, but answered from the browser's copy while the file is unchanged.
     return FileResponse(file, headers={"Cache-Control": "no-cache"})
@@ -207,7 +201,7 @@ def create_app(settings: Settings | None = None, transport: httpx2.AsyncBaseTran
     if settings.SCOUTNET_CACHE_FILE:
         log.warning("SCOUTNET_CACHE_FILE is set: the member list is read from %s", settings.SCOUTNET_CACHE_FILE)
     modules = [load_module(name) for name in settings.MODULES]
-    forms_in_use = read_forms(modules, settings.CONTENT_DIR)
+    forms_in_use = {module.name: forms.load_form(module.form) for module in modules if module.form}
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -239,6 +233,7 @@ def create_app(settings: Settings | None = None, transport: httpx2.AsyncBaseTran
     )
     app.state.settings = settings
     app.state.forms = forms_in_use
+    app.state.logo = find_logo(APP_FOLDER)
     app.state.mailer = email_login.Mailer(settings)
     app.state.mail_limits = email_login.MailLimits()
     app.state.encryption = Encrypter(settings.ENCRYPTION_KEYS)

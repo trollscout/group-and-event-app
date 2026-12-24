@@ -7,19 +7,12 @@ from urllib.parse import urlsplit
 from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
-# Pictures a browser shows. The suffix gives the type the logo is served as.
-LOGO_TYPES = (".png", ".svg", ".jpg", ".jpeg", ".webp")
-
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     PUBLIC_URL: str
     GROUP_NAME: str
-    # The group's logo, shown beside its name. An app can keep it beside its modules.
-    LOGO_FILE: Path | None = None
-    # A folder with the group's own forms, each named as its module, such as sign_up.yaml.
-    CONTENT_DIR: Path | None = None
     # NoDecode lets these be written as "a,b" instead of JSON. No default, so each installation names its own.
     MODULES: Annotated[list[str], NoDecode]
     # On until someone turns it off, so an installation has to opt in to real data.
@@ -76,10 +69,10 @@ class Settings(BaseSettings):
     def _no_trailing_slash(cls, value: str) -> str:
         return value.rstrip("/")
 
-    @field_validator("LOGO_FILE", "CONTENT_DIR", "GOOGLE_SERVICE_ACCOUNT_FILE", mode="before")
+    @field_validator("GOOGLE_SERVICE_ACCOUNT_FILE", mode="before")
     @classmethod
     def _empty_is_none(cls, value: object) -> object:
-        # `.env.example` leaves them empty, which would otherwise mean the current folder.
+        # `.env.example` leaves it empty, which would otherwise mean the current folder.
         return value or None
 
     @field_validator("GOOGLE_SERVICE_ACCOUNT_FILE")
@@ -87,23 +80,6 @@ class Settings(BaseSettings):
     def _file(cls, value: Path | None) -> Path | None:
         if value is not None and not value.is_file():
             raise ValueError(f"there is no file {value}")
-        return value
-
-    @field_validator("LOGO_FILE")
-    @classmethod
-    def _picture(cls, value: Path | None) -> Path | None:
-        # Checked at start, so a wrong path stops the app instead of leaving every page without its logo.
-        if value is not None and not value.is_file():
-            raise ValueError(f"there is no file {value}")
-        if value is not None and value.suffix.lower() not in LOGO_TYPES:
-            raise ValueError(f"must be one of {', '.join(LOGO_TYPES)}")
-        return value
-
-    @field_validator("CONTENT_DIR")
-    @classmethod
-    def _folder(cls, value: Path | None) -> Path | None:
-        if value is not None and not value.is_dir():
-            raise ValueError(f"there is no folder {value}")
         return value
 
     @field_validator("SESSION_SECRET")

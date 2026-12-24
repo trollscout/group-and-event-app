@@ -34,8 +34,8 @@ class Module:
     menu: Callable[[Member, MemberList], Awaitable[MenuEntry | None]]
     # None for a module that keeps nothing in the database.
     migrations: Path | None = None
-    # The module's example form, for a module that asks questions. A group replaces it with its own, so a
-    # route asks for the form in use with `module_form`.
+    # The form, for a module that asks questions. It is read and checked at start, and a route asks for it with
+    # `module_form`.
     form: Path | None = None
     # Whether a member's roles let them reach others' information here. Signed in by email, a member has no
     # roles, and the core uses this to tell them that ScoutID would show them more.
