@@ -225,8 +225,30 @@
         "tags": [
           "stations"
         ],
-        "summary": "Stations",
-        "operationId": "stations_api_stations_get",
+        "summary": "Programme",
+        "operationId": "programme_api_stations_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Programme"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stations/arrivals": {
+      "get": {
+        "tags": [
+          "stations"
+        ],
+        "summary": "Read Arrivals",
+        "description": "Every round at the stations the viewer may open.",
+        "operationId": "read_arrivals_api_stations_arrivals_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -234,10 +256,64 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/Station"
+                    "$ref": "#/components/schemas/Arrivals"
                   },
                   "type": "array",
-                  "title": "Response Stations Api Stations Get"
+                  "title": "Response Read Arrivals Api Stations Arrivals Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stations/arrivals/{turn}/{member_no}": {
+      "put": {
+        "tags": [
+          "stations"
+        ],
+        "summary": "Change Arrival",
+        "operationId": "change_arrival_api_stations_arrivals__turn___member_no__put",
+        "parameters": [
+          {
+            "name": "turn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Turn"
+            }
+          },
+          {
+            "name": "member_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Member No"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Arrival"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -248,6 +324,56 @@
   },
   "components": {
     "schemas": {
+      "Arrival": {
+        "properties": {
+          "here": {
+            "type": "boolean",
+            "title": "Here"
+          }
+        },
+        "type": "object",
+        "required": [
+          "here"
+        ],
+        "title": "Arrival"
+      },
+      "Arrivals": {
+        "properties": {
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "station": {
+            "type": "string",
+            "title": "Station"
+          },
+          "leader": {
+            "type": "string",
+            "title": "Leader"
+          },
+          "village": {
+            "type": "string",
+            "title": "Village"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/Participant"
+            },
+            "type": "array",
+            "title": "Participants"
+          }
+        },
+        "type": "object",
+        "required": [
+          "turn",
+          "station",
+          "leader",
+          "village",
+          "participants"
+        ],
+        "title": "Arrivals",
+        "description": "One village at one station."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -428,6 +554,83 @@
         ],
         "title": "NewImpersonation"
       },
+      "Participant": {
+        "properties": {
+          "member_no": {
+            "type": "integer",
+            "title": "Member No"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "here": {
+            "type": "boolean",
+            "title": "Here"
+          }
+        },
+        "type": "object",
+        "required": [
+          "member_no",
+          "name",
+          "group",
+          "here"
+        ],
+        "title": "Participant"
+      },
+      "Programme": {
+        "properties": {
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/StationInfo"
+            },
+            "type": "array",
+            "title": "Stations"
+          },
+          "rounds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rounds"
+          },
+          "village": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Village"
+          },
+          "visits": {
+            "items": {
+              "$ref": "#/components/schemas/Visit"
+            },
+            "type": "array",
+            "title": "Visits"
+          },
+          "leads_a_station": {
+            "type": "boolean",
+            "title": "Leads A Station"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stations",
+          "rounds",
+          "village",
+          "visits",
+          "leads_a_station"
+        ],
+        "title": "Programme"
+      },
       "ShownModule": {
         "properties": {
           "path": {
@@ -451,7 +654,7 @@
         ],
         "title": "ShownModule"
       },
-      "Station": {
+      "StationInfo": {
         "properties": {
           "name": {
             "type": "string",
@@ -460,24 +663,14 @@
           "place": {
             "type": "string",
             "title": "Place"
-          },
-          "starts": {
-            "type": "string",
-            "title": "Starts"
-          },
-          "leader": {
-            "type": "string",
-            "title": "Leader"
           }
         },
         "type": "object",
         "required": [
           "name",
-          "place",
-          "starts",
-          "leader"
+          "place"
         ],
-        "title": "Station"
+        "title": "StationInfo"
       },
       "Target": {
         "properties": {
@@ -556,6 +749,23 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "Visit": {
+        "properties": {
+          "starts": {
+            "type": "string",
+            "title": "Starts"
+          },
+          "station": {
+            "$ref": "#/components/schemas/StationInfo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "starts",
+          "station"
+        ],
+        "title": "Visit"
       },
       "Form": {
         "additionalProperties": false,
