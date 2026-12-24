@@ -25,11 +25,12 @@ jobs:
       - name: Build
         run: npm run build:image
       - name: Publish
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && github.repository_owner == 'trollscout'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          image="ghcr.io/$GITHUB_REPOSITORY:${GITHUB_SHA::7}"
+          # The name from before the repository was renamed, which is what the installations fetch.
+          image="ghcr.io/trollscout/food-and-health-app:${GITHUB_SHA::7}"
           echo "$GITHUB_TOKEN" | podman login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           podman push food-and-health-app "$image"
           echo "Published \`$image\`" >> "$GITHUB_STEP_SUMMARY"

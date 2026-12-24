@@ -10,7 +10,7 @@ from core.server.members import (
     ScoutnetReader,
     parse_members,
 )
-from tests.fakes.people import member_list
+from core.testing.fakes.people import member_list
 
 
 def test_troop_roles_are_kept_as_scoutnet_gives_them():

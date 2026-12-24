@@ -1,8 +1,13 @@
 import createClient from "openapi-fetch";
-import type { paths } from "./schema";
+import type { paths as CorePaths } from "./schema";
+
+/** An app adds the paths of its whole back-end here, its modules included, in its web/api.d.ts. */
+// biome-ignore lint/suspicious/noEmptyInterface: an app fills it in
+export interface Registered {}
+type Paths = Registered extends { paths: infer P extends object } ? P : CorePaths;
 
 /** Calls to the back-end. Addresses and answers are typed from the API description it generates. */
-export const api = createClient<paths>({
+export const api = createClient<Paths>({
   baseUrl: window.location.origin,
   // Looked up on each call rather than once, so that a test can put its own in place.
   fetch: (request) => fetch(request),

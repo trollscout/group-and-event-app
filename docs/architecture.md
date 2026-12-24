@@ -8,6 +8,7 @@ One Python back-end (FastAPI, PostgreSQL) and one JavaScript front-end (React, T
 core/
   server/    sign-in (ScoutID and email), members, mail, encryption, access log, migrations
   web/       the page around the modules, the user interface (ui/), and the typed API client
+  testing/   made-up members, stand-ins for ScoutID and Scoutnet, and a mail catcher, for tests and development
 modules/
   <name>/
     server.py   the module's back-end: routes, access rules and menu
@@ -15,9 +16,10 @@ modules/
     migrations/ its database tables
     web/        the module's pages
     tests/
-tests/fakes/ made-up members and stand-ins for ScoutID and Scoutnet, only for the tests
-scripts/     pnpm dev, pnpm check, and a mail catcher for development without a mail relay
-config/      the settings of Vite, Biome and the container image, and the logo for development (group/)
+web/         starts the core's front-end, and holds the types of the whole back-end
+index.html   the page itself, with the app's title
+scripts/     pnpm dev, pnpm check and generate-api
+config/      the settings of Vite, TypeScript, Biome and the container image, and the logo for development (group/)
 ```
 
 The core's back-end is a few files, each about one thing:
@@ -41,6 +43,18 @@ A **module** is one feature, back-end and front-end together. The core knows no 
 The first module is food and health information, `modules/food_health`. Its decisions are at the end of this document. The second, `modules/camps`, is where Lägeransvarig says which camps there are and where to read who takes part. The camps themselves are kept by the core, because any module may need them.
 
 The core holds no module's rules either. It says who someone is and which roles Scoutnet gives them, as Scoutnet gives them. What a role lets someone see is for each module to decide. The tests under `tests/` run the core with no module at all, so the core cannot come to depend on one.
+
+## The core as a package
+
+The core can be installed from a Git tag of this repository by an app in a repository of its own, which holds that app's modules. This repository is itself such an app until its modules have moved out.
+
+- **Two halves, one version.** `pyproject.toml` makes `core.server` and `core.testing` a Python package. `package.json` offers `core/web` as source, with the settings and commands in `config/` and `scripts/`. An app names the same tag for both.
+- **One dependency.** An app gets React, FastAPI, Vite, pytest and the rest through the core, in the versions the core is tested with.
+- **Two settings an app must have.** `publicHoistPattern: ["*"]` in its `pnpm-workspace.yaml`, or the commands and the modules cannot find the tools and libraries that come through the core. The `[tool.ruff]` and `[tool.pytest.ini_options]` parts of the core's `pyproject.toml`, since those tools read only the app's own.
+- **The current folder is the app.** The core looks there for `modules/`, `dist/`, `index.html` and `web/`, and so do the commands `app-dev`, `app-check` and `app-generate-api`.
+- **Two API descriptions.** `core/web/backend/` describes the core's own routes. `web/` describes them with the modules' routes, and `web/api.d.ts` gives those types to `api` from `@core`.
+
+A module may depend on what `core/server/__init__.py` and `core/web/index.ts` offer, the form language, and the CSS classes the modules use. A version that breaks one of them says so, and what a module must do.
 
 ## Adding a module
 
@@ -71,6 +85,7 @@ This is how the food and health module works.
 
 | Decision | Why |
 |---|---|
+| The core is separate from each group's or event's app, which has its own modules and builds its own image (2026-12-24) | No one version fits every group. One team looks after the core, and another the modules. Modules are copied and changed between apps, not shared |
 | Modules in one codebase, not separate apps in iframes | Iframes on the same address would let any add-on read health information as the signed-in leader |
 | Roles come from Scoutnet's member list, not from ScoutID's token | The token drops troop roles when it gets too large. A role removed in Scoutnet also takes effect within 15 minutes rather than at the next sign-in |
 | The core passes roles on as they are, and each module decides what they allow | Modules need different things: one that tracks attendance may want assisterande ledare, the food and health module must not |
@@ -82,7 +97,7 @@ This is how the food and health module works.
 | Members are not stored in our database | There is no second copy of personal data to keep correct and delete |
 | The core offers encryption with a key only the app has (`Encryption`) | Whoever can read the database or its backups cannot read what a module encrypts. Losing the key loses it. A new key is added in front of the old one, and nothing encrypts the old answers again yet, so removing the old key loses them too |
 | The session is a signed cookie for 12 hours | Nothing to store or clean up. The cost is that one session cannot be ended from the server. Changing `SESSION_SECRET` ends all of them |
-| The app always uses the real ScoutID and the group's real member list, development included | There is no bypass or made-up member to leave switched on, and what a developer sees is what members will see. The tests use stand-ins in `tests/fakes` that speak the same protocols, so they run the same sign-in code |
+| The app always uses the real ScoutID and the group's real member list, development included | There is no bypass or made-up member to leave switched on, and what a developer sees is what members will see. The tests use stand-ins in `core/testing/fakes` that speak the same protocols, so they run the same sign-in code |
 | Development can keep the member list in a file (`SCOUTNET_CACHE_FILE`) | A restart then does not ask Scoutnet again. The file holds personal data, so git ignores it and only its owner may read it. The app refuses it unless `DEMO` is on |
 | In a test version those with a chosen role in the group can become another member (`core/server/auth.py`) | It is the quickest way to see what each person sees. The app refuses to start with it unless `DEMO` is on. Without a role, every scout who signed in could see the names of the whole group. The role is checked on every request, for the person really signed in. The access log records who switched to whom, and what follows is logged as the other member |
 | Members can sign in by a link sent to their own address, or a guardian's while under 18 (`core/server/email_login.py`) | ScoutID is hard for guardians, and allows one address per member. [Signing in by email](email-login.md) has the rules and the details |

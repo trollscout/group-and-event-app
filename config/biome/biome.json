@@ -10,11 +10,14 @@
       "**",
       "!node_modules",
       "!.venv",
+      "!.cache",
       "!dist",
       "!config/biome",
       "!**/*.md",
       "!core/web/backend/schema.d.ts",
       "!core/web/backend/openapi.json",
+      "!web/schema.d.ts",
+      "!web/openapi.json",
       "!docs/form-definition.schema.json"
     ]
   },

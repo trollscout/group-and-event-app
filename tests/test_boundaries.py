@@ -3,7 +3,9 @@
 This is what lets a group leave a module out, and lets someone build one without reading the others.
 """
 
+import json
 import re
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
@@ -28,7 +30,7 @@ def test_modules_use_only_the_public_part_of_the_core():
     wrong = []
     for file, name in imports("modules", "*.py", PYTHON_IMPORT):
         own = ".".join(file.parts[:2])
-        in_repo = name.startswith(("core", "modules", "scripts", "tests"))
+        in_repo = name.startswith(("core", "modules", "tests"))
         if in_repo and name != "core.server" and not name.startswith(own):
             wrong.append((file, name))
     for file, name in imports("modules", "*.ts*", WEB_IMPORT):
@@ -43,3 +45,8 @@ async def test_the_core_runs_without_any_module(browser):
     assert (await client.get("/api/installation")).json()["modules"] == []
     assert (await client.get("/api/me")).status_code == 200
     assert (await client.get("/api/menu")).json() == []
+
+
+def test_both_halves_of_the_core_have_the_same_version():
+    python = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
+    assert json.loads((ROOT / "package.json").read_text())["version"] == python

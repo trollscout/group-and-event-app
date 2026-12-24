@@ -1,5 +1,6 @@
-"""Runs the real application against a real database, with tests/fakes answering for ScoutID and Scoutnet, and
-the mail catcher in scripts for the mail relay. Loaded for every test through `-p tests.plugin` in pyproject.toml.
+"""Runs the real application against a real database, with core/testing/fakes answering for ScoutID and
+Scoutnet, and the mail catcher for the mail relay. Loaded for every test through `-p core.testing.plugin` in
+pyproject.toml.
 """
 
 import json
@@ -18,9 +19,9 @@ from core.server.app import create_app
 from core.server.camps import NewCamp
 from core.server.config import Settings
 from core.server.members import today
-from scripts.mail_catcher import FakeSmtp
-from tests.fakes import services
-from tests.fakes.services import app as fakes
+from core.testing.fakes import services
+from core.testing.fakes.services import app as fakes
+from core.testing.mail_catcher import FakeSmtp
 
 HOME = "http://localhost:5173"
 DATABASE = os.environ.get("TEST_DATABASE_URL", "postgresql://app:app@localhost:5433/test")

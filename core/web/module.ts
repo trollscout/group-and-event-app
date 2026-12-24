@@ -15,10 +15,10 @@ export type WebModule = {
   icon: ReactElement;
 };
 
-const found = import.meta.glob<WebModule>("../../modules/*/web/index.tsx", {
+const found = import.meta.glob<WebModule>("/modules/*/web/index.tsx", {
   eager: true,
   import: "default",
 });
 
-/** Every module in the repository. The installation decides which of them are used. */
+/** Every module in the app's folder. The installation decides which of them are used. */
 export const webModules = Object.values(found);

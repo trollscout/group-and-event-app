@@ -2,8 +2,9 @@
 # Describe the back-end's API and turn it into types for the front-end. Run after changing a route or the
 # form definition language in core/server/forms.py.
 set -euo pipefail
-cd "$(dirname "$0")/.."
-description=$(uv run python -m core.server.app)
-echo "$description" >core/web/backend/openapi.json
-node_modules/.bin/openapi-typescript core/web/backend/openapi.json -o core/web/backend/schema.d.ts
-uv run python -c 'from core.server import forms; forms.print_definition_schema()' >docs/form-definition.schema.json
+source "$(dirname "$(readlink -f "$0")")/common.sh"
+# Aside first, so that a route that does not load leaves the files as they were.
+fresh=$(mktemp -d)
+trap 'rm -r "$fresh"' EXIT
+describe_api "$fresh"
+cp -r "$fresh/." .

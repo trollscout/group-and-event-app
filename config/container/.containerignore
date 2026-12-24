@@ -1,6 +1,7 @@
 *
-!config/vite
+!config/web
 !core
+!index.html
 !modules
 !package.json
 !pnpm-lock.yaml
@@ -8,5 +9,6 @@
 !pyproject.toml
 !tsconfig.json
 !uv.lock
+!web
 **/__pycache__
 **/tests

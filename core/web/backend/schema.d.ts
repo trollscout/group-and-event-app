@@ -127,485 +127,10 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/camps": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Camps */
-        get: operations["list_camps_api_camps_get"];
-        put?: never;
-        /** Add Camp */
-        post: operations["add_camp_api_camps_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/camps/{camp_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Change Camp */
-        put: operations["change_camp_api_camps__camp_id__put"];
-        post?: never;
-        /**
-         * Remove Camp
-         * @description Removes the camp here. The source is left as it is, and so is what the participants have answered.
-         */
-        delete: operations["remove_camp_api_camps__camp_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/camps/{camp_id}/participants": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Read Participants */
-        get: operations["read_participants_api_camps__camp_id__participants_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/food_health/form": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Read Form
-         * @description The questions. They say nothing about anyone, so reading them is not recorded.
-         */
-        get: operations["read_form_api_food_health_form_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/food_health/members/{member_no}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Read Member */
-        get: operations["read_member_api_food_health_members__member_no__get"];
-        /** Change Member */
-        put: operations["change_member_api_food_health_members__member_no__put"];
-        post?: never;
-        /**
-         * Remove Member
-         * @description Remove all of a member's answers. `based_on` is the `updated_at` of the answer the page showed.
-         */
-        delete: operations["remove_member_api_food_health_members__member_no__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/food_health/troops": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Troops
-         * @description The troops the viewer may read, by name. Says nothing about the scouts in them.
-         */
-        get: operations["list_troops_api_food_health_troops_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/food_health/troops/{troop_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Read Troop */
-        get: operations["read_troop_api_food_health_troops__troop_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/food_health/camps": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Camps
-         * @description The camps the viewer may read. Says nothing about who takes part.
-         */
-        get: operations["list_camps_api_food_health_camps_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/food_health/camps/{camp_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Read Camp */
-        get: operations["read_camp_api_food_health_camps__camp_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** AllCamps */
-        AllCamps: {
-            /** Camps */
-            camps: components["schemas"]["CampShown"][];
-            /** Google Address */
-            google_address: string | null;
-        };
-        /** Answer */
-        Answer: {
-            answers: components["schemas"]["Answers"];
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-            /**
-             * Updated With
-             * @enum {string}
-             */
-            updated_with: "scoutid" | "email";
-            /** Updated Address Field */
-            updated_address_field: ("guardian_1" | "guardian_2" | "own") | null;
-        };
-        AnswerValue: string | boolean | number | string[];
-        Answers: {
-            [key: string]: components["schemas"]["AnswerValue"];
-        };
-        /** CampAnswers */
-        CampAnswers: {
-            camp: components["schemas"]["CampInfo"];
-            /** Participants */
-            participants: components["schemas"]["MemberAnswer"][];
-            /** Unknown */
-            unknown: number[];
-            /**
-             * Unknown In
-             * @enum {string}
-             */
-            unknown_in: "sheet" | "project";
-            /** Only Food */
-            only_food: boolean;
-        };
-        /** CampInfo */
-        CampInfo: {
-            /** Camp Id */
-            camp_id: number;
-            /** Name */
-            name: string;
-            /**
-             * Starts On
-             * Format: date
-             */
-            starts_on: string;
-            /**
-             * Ends On
-             * Format: date
-             */
-            ends_on: string;
-            /**
-             * Readable Until
-             * Format: date
-             */
-            readable_until: string;
-        };
-        /** CampParticipants */
-        CampParticipants: {
-            /** Participants */
-            participants: components["schemas"]["Participant"][];
-            /** Unknown */
-            unknown: number[];
-        };
-        /** CampShown */
-        CampShown: {
-            /** Camp Id */
-            camp_id: number;
-            /** Name */
-            name: string;
-            /**
-             * Starts On
-             * Format: date
-             */
-            starts_on: string;
-            /**
-             * Ends On
-             * Format: date
-             */
-            ends_on: string;
-            /** Source */
-            source: components["schemas"]["SheetShown"] | components["schemas"]["ProjectShown"];
-            /** May Change */
-            may_change: boolean;
-        };
-        /** Form */
-        Form: {
-            /**
-             * Format
-             * @constant
-             */
-            format: 1;
-            /** Id */
-            id: string;
-            /** Title */
-            title: string;
-            /** Sections */
-            sections: components["schemas"]["FormSection"][];
-        };
-        /**
-         * FormCheckbox
-         * @description Answered when ticked. An empty box is kept as no answer, so `required` means it must be ticked.
-         */
-        FormCheckbox: {
-            /** Id */
-            id: string;
-            /** Label */
-            label: string;
-            /** Help */
-            help: string | null;
-            /**
-             * Required
-             * @default false
-             */
-            required: boolean;
-            show_if: components["schemas"]["FormShowIf"] | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "checkbox";
-        };
-        /** FormChoice */
-        FormChoice: {
-            /** Id */
-            id: string;
-            /** Label */
-            label: string;
-            /** Help */
-            help: string | null;
-            /**
-             * Required
-             * @default false
-             */
-            required: boolean;
-            show_if: components["schemas"]["FormShowIf"] | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "choice";
-            /**
-             * Multiple
-             * @default false
-             */
-            multiple: boolean;
-            /** Options */
-            options: components["schemas"]["FormOption"][];
-        };
-        /** FormDate */
-        FormDate: {
-            /** Id */
-            id: string;
-            /** Label */
-            label: string;
-            /** Help */
-            help: string | null;
-            /**
-             * Required
-             * @default false
-             */
-            required: boolean;
-            show_if: components["schemas"]["FormShowIf"] | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "date";
-            /** Min */
-            min: string | null;
-            /** Max */
-            max: string | null;
-        };
-        /**
-         * FormInfo
-         * @description Text to read, with nothing to answer.
-         */
-        FormInfo: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "info";
-            /** Text */
-            text: string;
-            show_if: components["schemas"]["FormShowIf"] | null;
-        };
-        /** FormLongText */
-        FormLongText: {
-            /** Id */
-            id: string;
-            /** Label */
-            label: string;
-            /** Help */
-            help: string | null;
-            /**
-             * Required
-             * @default false
-             */
-            required: boolean;
-            show_if: components["schemas"]["FormShowIf"] | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "long_text";
-            /**
-             * Max Length
-             * @default 2000
-             */
-            max_length: number;
-        };
-        /** FormNumber */
-        FormNumber: {
-            /** Id */
-            id: string;
-            /** Label */
-            label: string;
-            /** Help */
-            help: string | null;
-            /**
-             * Required
-             * @default false
-             */
-            required: boolean;
-            show_if: components["schemas"]["FormShowIf"] | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "number";
-            /** Min */
-            min: number | null;
-            /** Max */
-            max: number | null;
-            /**
-             * Integer
-             * @default false
-             */
-            integer: boolean;
-        };
-        /** FormOption */
-        FormOption: {
-            /** Id */
-            id: string;
-            /** Label */
-            label: string;
-            /** Help */
-            help: string | null;
-        };
-        /** FormSection */
-        FormSection: {
-            /** Id */
-            id: string;
-            /** Title */
-            title: string;
-            /** Help */
-            help: string | null;
-            /** Items */
-            items: (components["schemas"]["FormInfo"] | components["schemas"]["FormText"] | components["schemas"]["FormLongText"] | components["schemas"]["FormNumber"] | components["schemas"]["FormCheckbox"] | components["schemas"]["FormChoice"] | components["schemas"]["FormDate"])[];
-        };
-        /**
-         * FormShowIf
-         * @description Show an item only when an earlier question has this answer. For a multiple choice, when it is among them.
-         */
-        FormShowIf: {
-            /** Question */
-            question: string;
-            /** Is */
-            is: string | boolean;
-        };
-        /** FormText */
-        FormText: {
-            /** Id */
-            id: string;
-            /** Label */
-            label: string;
-            /** Help */
-            help: string | null;
-            /**
-             * Required
-             * @default false
-             */
-            required: boolean;
-            show_if: components["schemas"]["FormShowIf"] | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "text";
-            /**
-             * Max Length
-             * @default 200
-             */
-            max_length: number;
-        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -658,42 +183,6 @@ export interface components {
             /** More With Scoutid */
             more_with_scoutid: boolean;
         };
-        /** MemberAnswer */
-        MemberAnswer: {
-            /** Member No */
-            member_no: number;
-            /** Name */
-            name: string;
-            answer: components["schemas"]["Answer"] | null;
-        };
-        /**
-         * NewAnswer
-         * @description What someone fills in, checked against the form. No answers at all is an answer too, if the form allows.
-         */
-        NewAnswer: {
-            answers: components["schemas"]["Answers"];
-            /** Based On */
-            based_on: string | null;
-        };
-        /** NewCamp */
-        NewCamp: {
-            /** Name */
-            name: string;
-            /**
-             * Starts On
-             * Format: date
-             */
-            starts_on: string;
-            /**
-             * Ends On
-             * Format: date
-             */
-            ends_on: string;
-            /** Source */
-            source: components["schemas"]["SheetSource"] | components["schemas"]["ProjectSource"];
-            /** Key */
-            key?: string | null;
-        };
         /** NewImpersonation */
         NewImpersonation: {
             /** Member No */
@@ -704,71 +193,6 @@ export interface components {
              * @enum {string}
              */
             signed_in_with: "scoutid" | "email";
-        };
-        /** Participant */
-        Participant: {
-            /** Member No */
-            member_no: number;
-            /** Name */
-            name: string;
-        };
-        /**
-         * ProjectShown
-         * @description Without the key, which is never shown again once saved.
-         */
-        ProjectShown: {
-            /**
-             * Kind
-             * @default project
-             * @constant
-             */
-            kind: "project";
-            /** Project Id */
-            project_id: number;
-        };
-        /** ProjectSource */
-        ProjectSource: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "project";
-            /** Project Id */
-            project_id: number;
-        };
-        /** Saved */
-        Saved: {
-            /** Camp Id */
-            camp_id: number;
-        };
-        /** SheetShown */
-        SheetShown: {
-            /**
-             * Kind
-             * @default sheet
-             * @constant
-             */
-            kind: "sheet";
-            /** Sheet Id */
-            sheet_id: string;
-            /** Tab */
-            tab: string;
-            /** Column */
-            column: string;
-        };
-        /** SheetSource */
-        SheetSource: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "sheet";
-            /** Sheet Id */
-            sheet_id: string;
-            /** Tab */
-            tab: string;
-            /** Column */
-            column: string;
         };
         /** ShownModule */
         ShownModule: {
@@ -790,20 +214,6 @@ export interface components {
             /** Roles In */
             roles_in: string[];
         };
-        /** Troop */
-        Troop: {
-            /** Troop Id */
-            troop_id: number;
-            /** Name */
-            name: string;
-        };
-        /** TroopAnswers */
-        TroopAnswers: {
-            /** Name */
-            name: string;
-            /** Scouts */
-            scouts: components["schemas"]["MemberAnswer"][];
-        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -817,6 +227,207 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /** Form */
+        Form: {
+            /**
+             * Format
+             * @constant
+             */
+            format: 1;
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Sections */
+            sections: components["schemas"]["FormSection"][];
+        };
+        /**
+         * FormCheckbox
+         * @description Answered when ticked. An empty box is kept as no answer, so `required` means it must be ticked.
+         */
+        FormCheckbox: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Help
+             * @default null
+             */
+            help: string | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            /** @default null */
+            show_if: components["schemas"]["FormShowIf"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "checkbox";
+        };
+        /** FormChoice */
+        FormChoice: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Help
+             * @default null
+             */
+            help: string | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            /** @default null */
+            show_if: components["schemas"]["FormShowIf"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "choice";
+            /**
+             * Multiple
+             * @default false
+             */
+            multiple: boolean;
+            /** Options */
+            options: components["schemas"]["FormOption"][];
+        };
+        /** FormDate */
+        FormDate: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Help
+             * @default null
+             */
+            help: string | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            /** @default null */
+            show_if: components["schemas"]["FormShowIf"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "date";
+            /**
+             * Min
+             * @default null
+             */
+            min: string | null;
+            /**
+             * Max
+             * @default null
+             */
+            max: string | null;
+        };
+        /**
+         * FormInfo
+         * @description Text to read, with nothing to answer.
+         */
+        FormInfo: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "info";
+            /** Text */
+            text: string;
+            /** @default null */
+            show_if: components["schemas"]["FormShowIf"] | null;
+        };
+        /** FormLongText */
+        FormLongText: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Help
+             * @default null
+             */
+            help: string | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            /** @default null */
+            show_if: components["schemas"]["FormShowIf"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "long_text";
+            /**
+             * Max Length
+             * @default 2000
+             */
+            max_length: number;
+        };
+        /** FormNumber */
+        FormNumber: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Help
+             * @default null
+             */
+            help: string | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            /** @default null */
+            show_if: components["schemas"]["FormShowIf"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "number";
+            /**
+             * Min
+             * @default null
+             */
+            min: number | null;
+            /**
+             * Max
+             * @default null
+             */
+            max: number | null;
+            /**
+             * Integer
+             * @default false
+             */
+            integer: boolean;
+        };
+        /** FormOption */
+        FormOption: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Help
+             * @default null
+             */
+            help: string | null;
+        };
         /**
          * FormProblem
          * @description Why one answer was refused, as a code the front-end puts into words.
@@ -826,6 +437,63 @@ export interface components {
             question: string;
             /** Problem */
             problem: string;
+        };
+        /** FormSection */
+        FormSection: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Help
+             * @default null
+             */
+            help: string | null;
+            /** Items */
+            items: (components["schemas"]["FormInfo"] | components["schemas"]["FormText"] | components["schemas"]["FormLongText"] | components["schemas"]["FormNumber"] | components["schemas"]["FormCheckbox"] | components["schemas"]["FormChoice"] | components["schemas"]["FormDate"])[];
+        };
+        /**
+         * FormShowIf
+         * @description Show an item only when an earlier question has this answer. For a multiple choice, when it is among them.
+         */
+        FormShowIf: {
+            /** Question */
+            question: string;
+            /** Is */
+            is: string | boolean;
+        };
+        /** FormText */
+        FormText: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Help
+             * @default null
+             */
+            help: string | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            /** @default null */
+            show_if: components["schemas"]["FormShowIf"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "text";
+            /**
+             * Max Length
+             * @default 200
+             */
+            max_length: number;
+        };
+        AnswerValue: string | boolean | number | string[];
+        Answers: {
+            [key: string]: components["schemas"]["AnswerValue"];
         };
     };
     responses: never;
@@ -1017,383 +685,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_camps_api_camps_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AllCamps"];
-                };
-            };
-        };
-    };
-    add_camp_api_camps_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NewCamp"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Saved"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    change_camp_api_camps__camp_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                camp_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NewCamp"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    remove_camp_api_camps__camp_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                camp_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    read_participants_api_camps__camp_id__participants_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                camp_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CampParticipants"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    read_form_api_food_health_form_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Form"];
-                };
-            };
-        };
-    };
-    read_member_api_food_health_members__member_no__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                member_no: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MemberAnswer"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    change_member_api_food_health_members__member_no__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                member_no: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NewAnswer"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The answer changed after the form was opened */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    remove_member_api_food_health_members__member_no__delete: {
-        parameters: {
-            query: {
-                based_on: string;
-            };
-            header?: never;
-            path: {
-                member_no: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The answer changed after the form was opened */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_troops_api_food_health_troops_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Troop"][];
-                };
-            };
-        };
-    };
-    read_troop_api_food_health_troops__troop_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                troop_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TroopAnswers"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_camps_api_food_health_camps_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CampInfo"][];
-                };
-            };
-        };
-    };
-    read_camp_api_food_health_camps__camp_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                camp_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CampAnswers"];
-                };
             };
             /** @description Validation Error */
             422: {

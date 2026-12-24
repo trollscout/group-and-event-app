@@ -1,6 +1,6 @@
 /** What a module may use from the core. Modules import from "@core" and nowhere else. */
 
-export { ApiError, api, read } from "./backend/client";
+export { ApiError, api, type Registered, read } from "./backend/client";
 export {
   type Answers,
   type Form,

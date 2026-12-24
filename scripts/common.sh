@@ -1,4 +1,11 @@
-# Shared by scripts/dev and scripts/check. Sourced, not run.
+# Shared by scripts/dev, scripts/check and scripts/generate-api. Sourced, not run.
+# They work on the app in the current folder, with the core installed in it. In the core's own repository
+# the two are the same folder.
+
+core=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd -P)
+is_core() { [ "$core" = "$(pwd -P)" ]; }
+[ -f index.html ] && [ -f pyproject.toml ] || { echo "Run this in the app's own folder." >&2; exit 1; }
+
 
 # Use the project's own .venv. A VSCode task inherits this from wherever VSCode was started, which may
 # be another project's environment. Where .venv should live elsewhere, make it a link.
@@ -34,3 +41,18 @@ start_database() {
   echo "The database did not start. See: $engine logs food-and-health-app-db" >&2
   exit 1
 }
+
+# Describe the back-end's API, and turn it into types for the front-end, in the same places under folder $1.
+describe_api() {
+  mkdir -p "$1/web"
+  uv run python -m core.server.app >"$1/web/openapi.json" || return
+  api_types "$1/web" || return
+  is_core || return 0
+  # The core's own pages, and an app without a description of its own, use the core's routes alone.
+  mkdir -p "$1/core/web/backend" "$1/docs"
+  uv run python -m core.server.app --core >"$1/core/web/backend/openapi.json" || return
+  api_types "$1/core/web/backend" || return
+  uv run python -c 'from core.server import forms; forms.print_definition_schema()' >"$1/docs/form-definition.schema.json"
+}
+
+api_types() { node_modules/.bin/openapi-typescript "$1/openapi.json" -o "$1/schema.d.ts" >/dev/null; }

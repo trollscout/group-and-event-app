@@ -1,12 +1,26 @@
 {
-  "name": "food-and-health-app",
-  "version": "0.0.0",
+  "name": "group-and-event-app",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
+  "files": [
+    "core/web",
+    "config/biome",
+    "config/web",
+    "scripts"
+  ],
+  "exports": {
+    "./tsconfig.json": "./config/web/tsconfig.json"
+  },
+  "bin": {
+    "app-dev": "scripts/dev",
+    "app-check": "scripts/check",
+    "app-generate-api": "scripts/generate-api"
+  },
   "scripts": {
     "dev": "scripts/dev",
     "check": "scripts/check",
-    "build": "vite build --config config/vite/vite.config.ts",
+    "build": "vite build --config config/web/vite.config.js",
     "format": "biome check --config-path config/biome --write .",
     "build:image": "podman build --file config/container/Containerfile --ignorefile config/container/.containerignore --tag food-and-health-app ."
   },
@@ -14,21 +28,19 @@
     "node": ">=24"
   },
   "dependencies": {
+    "@biomejs/biome": "2.6.10",
     "@tanstack/react-query": "5.108.7",
     "@tanstack/react-router": "1.171.0",
-    "openapi-fetch": "0.17.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
-  },
-  "devDependencies": {
-    "@biomejs/biome": "2.6.10",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.15",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "jsdom": "31.2.0",
+    "openapi-fetch": "0.17.0",
     "openapi-typescript": "7.13.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "typescript": "6.0.3",
     "vite": "8.4.2",
     "vitest": "5.1.2"

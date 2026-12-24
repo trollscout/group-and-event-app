@@ -19,7 +19,8 @@ It starts with one scout group, Trollbäckens Scoutkår. It is built so that oth
 - Python back-end and JavaScript front-end in one repository.
 - The app is built from modules in one codebase, not iframes. Food and health information is the first module.
 - Each scout group runs its own instance, with its own database.
-- The app is called `food-and-health-app` and has the MIT license.
+- The core is called `group-and-event-app` and has the MIT license. Trollbäcken's own app, with its modules and settings, is called `trollapp` (2026-12-24).
+- Each group or event has an app of its own, built on the core in a repository of its own. Modules are copied and changed between them, not shared (2026-12-24).
 - The code lives in the `trollscout` GitHub organization. A move to Scouterna's organization is considered when the architecture is stable.
 - Answers are deleted 3 months after the member disappears from Scoutnet's member list (2026-12-15). Only a list Scoutnet actually delivered counts, so an outage does not start the clock. Backups keep deleted answers for another 90 days.
 - No real health information is entered before the board has approved purpose, consent text, access and retention.
@@ -73,7 +74,7 @@ Leaders are participants too. They fill in the same form as everyone else, but o
 - **Health answers are encrypted by the app**, so they are not readable in the database or its backups.
 - **Every read and change is logged**, with who and when, unless the group turns the log off (`ACCESS_LOG`).
 - **No real personal data** in the repository, in tests or in anything an AI agent reads. Tests use made-up members. A running app, in development too, uses the group's real members from ScoutID and Scoutnet (decided 2026-12-15), and a test version keeps `DEMO` on so that it mails only chosen addresses.
-- **One image for all groups.** Groups differ only in configuration.
+- **One image for each app.** It holds the core and that app's modules. Until the modules have moved out of this repository, one image serves all groups.
 - **Contributing never requires a paid AI tool.**
 
 ## Open questions

@@ -2,8 +2,7 @@
 # Start everything for development on http://localhost:5173. Ctrl-C stops it, apart from the database.
 # With --no-backend it leaves out the back-end, for when VSCode runs that in its debugger.
 set -euo pipefail
-cd "$(dirname "$0")/.."
-source scripts/common.sh
+source "$(dirname "$(readlink -f "$0")")/common.sh"
 
 prepare
 start_database
@@ -26,9 +25,11 @@ fi
 
 trap 'kill $(jobs -p) 2>/dev/null || true; wait' EXIT
 # Answers on 8125 for SMTP, for those who point SMTP_PORT at it instead of a real mail relay.
-uv run uvicorn scripts.mail_catcher:app --port 8101 --log-level warning &
+uv run uvicorn core.testing.mail_catcher:app --port 8101 --log-level warning &
 if [ "${1:-}" != --no-backend ]; then
-  uv run uvicorn --factory core.server.app:create_app --port 8100 --reload --reload-dir core --reload-dir modules &
+  watch=(--reload-dir modules)
+  if is_core; then watch+=(--reload-dir core); fi
+  uv run uvicorn --factory core.server.app:create_app --port 8100 --reload "${watch[@]}" &
 fi
-node_modules/.bin/vite --config config/vite/vite.config.ts &
+node_modules/.bin/vite --config "$core/config/web/vite.config.js" &
 wait -n

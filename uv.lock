@@ -227,9 +227,9 @@ wheels = [
 ]
 
 [[package]]
-name = "food-and-health-app"
-version = "0.0.0"
-source = { virtual = "." }
+name = "group-and-event-app"
+version = "0.1.0"
+source = { editable = "." }
 dependencies = [
     { name = "authlib" },
     { name = "cryptography" },
@@ -242,13 +242,18 @@ dependencies = [
     { name = "uvicorn" },
 ]
 
-[package.dev-dependencies]
+[package.optional-dependencies]
 dev = [
     { name = "joserfc" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
     { name = "python-multipart" },
     { name = "ruff" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "group-and-event-app", extra = ["dev"] },
 ]
 
 [package.metadata]
@@ -258,20 +263,20 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.168.0" },
     { name = "httpx2", specifier = ">=2.18.1" },
     { name = "itsdangerous", specifier = ">=2.2.0" },
+    { name = "joserfc", marker = "extra == 'dev'", specifier = ">=1.8.0" },
     { name = "psycopg", extras = ["binary", "pool"], specifier = ">=3.3.10" },
     { name = "pydantic-settings", specifier = ">=2.16.4" },
+    { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.2.0" },
+    { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=1.5.0" },
+    { name = "python-multipart", marker = "extra == 'dev'", specifier = ">=0.0.34" },
     { name = "pyyaml", specifier = ">=6.0.5" },
+    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.17.7" },
     { name = "uvicorn", specifier = ">=0.56.0" },
 ]
+provides-extras = ["dev"]
 
 [package.metadata.requires-dev]
-dev = [
-    { name = "joserfc", specifier = ">=1.8.0" },
-    { name = "pytest", specifier = ">=9.2.0" },
-    { name = "pytest-asyncio", specifier = ">=1.5.0" },
-    { name = "python-multipart", specifier = ">=0.0.34" },
-    { name = "ruff", specifier = ">=0.17.7" },
-]
+dev = [{ name = "group-and-event-app", extras = ["dev"] }]
 
 [[package]]
 name = "h11"

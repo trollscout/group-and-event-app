@@ -1,4 +1,4 @@
-# food-and-health-app
+# group-and-event-app
 
 A web app where a scout group collects health information about its members, and where the leaders who need it can read it.
 
@@ -29,7 +29,7 @@ The member list is read once and kept in `.cache/`, which git ignores. Delete th
 
 In VSCode you can instead press F5, which starts the same things with the debugger attached to both the back-end and the browser. Stop `pnpm dev` first, since they use the same ports. If VSCode asks for a Python interpreter, choose the one `uv sync` created.
 
-The tests need no keys: they use made-up members in [`tests/fakes/people.py`](tests/fakes/people.py).
+The tests need no keys: they use made-up members in [`core/testing/fakes/people.py`](core/testing/fakes/people.py).
 
 ## Change it
 
@@ -43,7 +43,7 @@ pnpm check              # everything a change must pass
 
 ## Install it for a scout group
 
-One image fits every group. GitHub builds it for each push to `main` and publishes it as `ghcr.io/trollscout/food-and-health-app`, with the first seven characters of the commit as its tag. `pnpm build:image` builds it on your own computer. [`.env.example`](.env.example) lists the settings. The modules come with example forms, and a group writes its own as [Forms](docs/forms.md#a-groups-own-form) describes. The database tables are created and updated when the app starts.
+The core of this app is being separated from the modules, so that each group or event builds an app of its own, as [How it is built](docs/architecture.md#the-core-as-a-package) describes. Until then, one image fits every group. GitHub builds it for each push to `main` and publishes it as `ghcr.io/trollscout/food-and-health-app`, with the first seven characters of the commit as its tag. `pnpm build:image` builds it on your own computer. [`.env.example`](.env.example) lists the settings. The modules come with example forms, and a group writes its own as [Forms](docs/forms.md#a-groups-own-form) describes. The database tables are created and updated when the app starts.
 
 ## License
 

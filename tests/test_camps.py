@@ -9,9 +9,9 @@ from fastapi import HTTPException
 from core.server.camps import CampRegister, NewCamp, _column_letters
 from core.server.members import FRESH_SECONDS, MAX_AGE_SECONDS, ReadingError, parse_members
 from core.server.storage import Encrypter
-from tests.fakes import services
-from tests.fakes.people import PERSONAL, member_list, personal_number
-from tests.plugin import FROM_PROJECT, FROM_SHEET, a_camp
+from core.testing.fakes import services
+from core.testing.fakes.people import PERSONAL, member_list, personal_number
+from core.testing.plugin import FROM_PROJECT, FROM_SHEET, a_camp
 
 ALVA = personal_number(*PERSONAL[9011][:2])  # 20150517-789x
 

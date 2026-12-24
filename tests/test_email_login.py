@@ -13,8 +13,8 @@ from pydantic import ValidationError
 
 from core.server.config import Settings
 from core.server.email_login import Mailer
-from tests.fakes.people import PERSONAL, personal_number
-from tests.plugin import secret_in, with_email_login
+from core.testing.fakes.people import PERSONAL, personal_number
+from core.testing.plugin import secret_in, with_email_login
 
 ALVA = personal_number(*PERSONAL[9011][:2])  # 20150517-789x
 ASTA = personal_number(*PERSONAL[9006][:2])
@@ -179,7 +179,7 @@ async def test_born_on_29_february_turns_18_on_1_march(by_email, monkeypatch):
 async def test_an_address_removed_in_scoutnet_ends_the_session(by_email, app, monkeypatch):
     client = await by_email("9011", "johan.ek@example.org")
     changed = PERSONAL | {9011: (*PERSONAL[9011][:4], "ny.foralder@example.org", None)}
-    monkeypatch.setattr("tests.fakes.people.PERSONAL", changed)
+    monkeypatch.setattr("core.testing.fakes.people.PERSONAL", changed)
     app.state.scoutnet._next_read = 0  # as when the list is read again after 15 minutes
     assert (await client.get("/api/me")).status_code == 401
 

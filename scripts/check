@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Everything a change must pass. Runs all of it and fails at the end if anything failed.
 set -uo pipefail
-cd "$(dirname "$0")/.."
-source scripts/common.sh
+source "$(dirname "$(readlink -f "$0")")/common.sh"
 
 prepare || exit 1
 start_database
@@ -18,26 +17,25 @@ step() {
 api_description_is_current() {
   local fresh
   fresh=$(mktemp -d)
-  uv run python -m core.server.app >"$fresh/openapi.json" &&
-    node_modules/.bin/openapi-typescript "$fresh/openapi.json" -o "$fresh/schema.d.ts" >/dev/null &&
-    uv run python -c 'from core.server import forms; forms.print_definition_schema()' >"$fresh/form-definition.schema.json" &&
-    diff -q "$fresh/openapi.json" core/web/backend/openapi.json &&
-    diff -q "$fresh/schema.d.ts" core/web/backend/schema.d.ts &&
-    diff -q "$fresh/form-definition.schema.json" docs/form-definition.schema.json
+  # Each new file against the one in the repository.
+  describe_api "$fresh" && (cd "$fresh" && find . -type f) | while read -r file; do diff -q "$fresh/$file" "$file" || exit 1; done
   local result=$?
   rm -r "$fresh"
-  [ $result -eq 0 ] || echo "The API changed. Run ./scripts/generate-api"
+  [ $result -eq 0 ] || echo "The API changed. Run generate-api"
   return $result
 }
 
+# 5 means that there are no tests, as in a new app.
+python_tests() { uv run pytest -q || [ $? -eq 5 ]; }
+
 step "Python style" uv run ruff check .
 step "Python format" uv run ruff format --check .
-step "Tests" uv run pytest -q
+step "Tests" python_tests
 step "API description" api_description_is_current
-step "Web style" node_modules/.bin/biome check --config-path config/biome .
+step "Web style" node_modules/.bin/biome check --config-path "$core/config/biome" .
 step "Web types" node_modules/.bin/tsc --noEmit
-step "Web tests" node_modules/.bin/vitest run --config config/vite/vite.config.ts --reporter=dot
-step "Web build" node_modules/.bin/vite build --config config/vite/vite.config.ts --logLevel warn
+step "Web tests" node_modules/.bin/vitest run --config "$core/config/web/vite.config.js" --reporter=dot --passWithNoTests
+step "Web build" node_modules/.bin/vite build --config "$core/config/web/vite.config.js" --logLevel warn
 
 if [ ${#failed[@]} -gt 0 ]; then
   printf '\nFailed: %s\n' "$(IFS=,; echo "${failed[*]}")"

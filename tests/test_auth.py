@@ -6,7 +6,7 @@ from pydantic import ValidationError
 
 from core.server.auth import SESSION_SECONDS
 from core.server.config import Settings
-from tests.plugin import HOME, pick_person, with_email_login
+from core.testing.plugin import HOME, pick_person, with_email_login
 
 
 async def test_nothing_personal_without_signing_in(browser):

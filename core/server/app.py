@@ -1,10 +1,13 @@
 """Puts the core and the chosen modules together into one application.
 
-Run as `python -m core.server.app`, it prints the API description for every module there is.
+The folder it is started in is the app: its modules are in modules/ and its built front-end in dist/.
+Run as `python -m core.server.app`, it prints the API description for every module there is, and with --core
+for the core alone.
 """
 
 import json
 import logging
+import sys
 from contextlib import asynccontextmanager
 from importlib import import_module
 from pathlib import Path
@@ -25,8 +28,8 @@ from .storage import CORE_MIGRATIONS, Encrypter, migrate
 
 log = logging.getLogger(__name__)
 
-WEB_BUILD = Path(__file__).parents[2] / "dist"
-MODULES_FOLDER = Path(__file__).parents[2] / "modules"
+WEB_BUILD = Path.cwd() / "dist"
+MODULES_FOLDER = Path.cwd() / "modules"
 
 core_api = APIRouter(prefix="/api", tags=["core"])
 
@@ -158,7 +161,7 @@ async def _menu(request: Request, viewer: Member, members: MemberList) -> list[S
 def create_api(modules: list[Module], *, allow_impersonation: bool, allow_email_login: bool, **options) -> FastAPI:
     """The routes alone, which is all that is needed to describe the API."""
     app = FastAPI(
-        title="food-and-health-app",
+        title="group-and-event-app",
         openapi_url="/api/openapi.json",
         docs_url="/api/docs",
         redoc_url=None,
@@ -304,7 +307,6 @@ def _serve_web(app: FastAPI) -> None:
 
 
 if __name__ == "__main__":
-    api = create_api(
-        [load_module(name) for name in available_modules()], allow_impersonation=True, allow_email_login=True
-    )
+    names = [] if "--core" in sys.argv else available_modules()
+    api = create_api([load_module(name) for name in names], allow_impersonation=True, allow_email_login=True)
     print(json.dumps(api.openapi(), indent=2, ensure_ascii=False))

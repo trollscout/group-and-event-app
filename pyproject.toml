@@ -1,6 +1,7 @@
 [project]
-name = "food-and-health-app"
-version = "0.0.0"
+name = "group-and-event-app"
+# The same as in package.json. An app installs both halves of the core from one Git tag.
+version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
     "authlib>=1.9.11",
@@ -14,14 +15,30 @@ dependencies = [
     "uvicorn>=0.56.0",
 ]
 
-# The app is run from the repository root, not installed as a package.
-[tool.uv]
-package = false
+# What an app needs to develop and test its modules.
+[project.optional-dependencies]
+dev = [
+    "joserfc>=1.8.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "python-multipart>=0.0.34",
+    "ruff>=0.17.7",
+]
+
+[dependency-groups]
+dev = ["group-and-event-app[dev]"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["core/server", "core/testing"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "modules"]
 pythonpath = ["."]
-addopts = ["--import-mode=importlib", "-p", "tests.plugin"]
+addopts = ["--import-mode=importlib", "-p", "core.testing.plugin"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 
@@ -34,14 +51,4 @@ select = ["E", "F", "I", "B", "UP", "S", "ASYNC"]
 [tool.ruff.lint.per-file-ignores]
 # assert is how pytest checks things, and the tests hold made-up secrets
 "**/tests/*" = ["S101", "S105", "S106"]
-"tests/plugin.py" = ["S101", "S105", "S106"]
-"tests/fakes/*" = ["S105", "S106"]
-
-[dependency-groups]
-dev = [
-    "joserfc>=1.8.0",
-    "pytest>=9.2.0",
-    "pytest-asyncio>=1.5.0",
-    "python-multipart>=0.0.34",
-    "ruff>=0.17.7",
-]
+"core/testing/**" = ["S101", "S105", "S106"]
