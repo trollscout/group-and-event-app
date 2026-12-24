@@ -250,8 +250,49 @@
     transform: scaleX(-1);
   }
 
+  /* A row that folds out points down, and up when it is open. */
+  .fold > .row .row-chevron {
+    transform: rotate(-90deg);
+    transition: transform 120ms ease;
+  }
+
+  .fold[open] > .row .row-chevron {
+    transform: rotate(90deg);
+  }
+
+  /* Safari's own arrow. */
+  .fold > .row::-webkit-details-marker {
+    display: none;
+  }
+
+  /* The card's corners, as for the rows above. Folded out, the details stand at the card's end instead. */
+  .card > .fold:first-child > .row {
+    border-start-end-radius: var(--border-radius-surface);
+    border-start-start-radius: var(--border-radius-surface);
+    border-top: none;
+    margin-top: calc(-1 * var(--card-padding));
+  }
+
+  .card > .fold:last-child:not([open]) > .row {
+    border-end-end-radius: var(--border-radius-surface);
+    border-end-start-radius: var(--border-radius-surface);
+    margin-bottom: calc(-1 * var(--card-padding));
+  }
+
+  .fold-details {
+    padding: var(--spacing-inline) 0 var(--spacing-container);
+  }
+
+  /* Under the row's text, where there is room for it. */
+  @media (min-width: 768px) {
+    .fold-details {
+      padding-left: calc(44px + var(--spacing-container) - var(--card-padding) + var(--spacing-container));
+    }
+  }
+
   a.row,
-  button.row {
+  button.row,
+  summary.row {
     cursor: pointer;
     transition: background 120ms ease;
   }
@@ -263,12 +304,14 @@
 
   @media (hover: hover) {
     a.row:hover,
+    summary.row:hover,
     button.row:hover:not(:disabled) {
       background: color-mix(in srgb, var(--color-theme-ink) 5%, transparent);
     }
   }
 
   a.row:active,
+  summary.row:active,
   button.row:active:not(:disabled) {
     background: color-mix(in srgb, var(--color-theme-ink) 11%, transparent);
   }
@@ -384,6 +427,58 @@
   .tag-positive {
     background: var(--color-tone-positive-wash);
     color: var(--color-tone-positive-ink);
+  }
+
+  /* --- Waiting, nothing and search --- */
+
+  /* Only seen after a moment, so that a quick answer does not make the page blink. */
+  .waiting {
+    animation: waiting 200ms 500ms backwards;
+    color: var(--color-ink-secondary);
+  }
+
+  @keyframes waiting {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .empty {
+    color: var(--color-ink-secondary);
+    text-align: center;
+  }
+
+  .search {
+    align-items: center;
+    background: var(--color-sheet);
+    border-radius: var(--border-radius-round);
+    color: var(--color-ink-secondary);
+    cursor: text;
+    display: flex;
+    gap: var(--spacing-stack);
+    padding: 0 var(--spacing-container);
+  }
+
+  .search:focus-within {
+    outline: 2px solid var(--color-theme-ink);
+    outline-offset: 2px;
+  }
+
+  .search input[type="search"] {
+    background: none;
+    border: none;
+    font-size: var(--font-size-body);
+    font-weight: normal;
+    margin: 0;
+    min-height: 48px;
+    min-width: 0;
+    outline: none;
+    padding: 0;
+  }
+
+  .search input::placeholder {
+    color: var(--color-ink-secondary);
+    opacity: 1;
   }
 
   /* --- Text --- */

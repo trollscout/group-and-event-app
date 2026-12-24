@@ -11,6 +11,13 @@ const members = [
   { member_no: 9001, name: "Lina Ledarsson", troop: "Bävrarna", roles_in: ["Bävrarna"] },
   { member_no: 9011, name: "Alva Ek", troop: "Bävrarna", roles_in: [] },
   { member_no: 9021, name: "Disa Lönn", troop: "Uggleflocken", roles_in: [] },
+  // Enough for a list one can search.
+  ...Array.from({ length: 8 }, (_, i) => ({
+    member_no: 9100 + i,
+    name: `Scout ${i}`,
+    troop: "Uggleflocken",
+    roles_in: [],
+  })),
 ];
 
 /** Open the page, and collect who we asked to become. The back-end refuses, so the page stays. */

@@ -1,6 +1,7 @@
 /** Every shared component in its states, with the code to copy, at `/ui` in development. A new component gets
  * an example here: a function that takes nothing, added to `examples`. */
 
+import { useQuery } from "@tanstack/react-query";
 import { type ComponentType, useState } from "react";
 import source from "./ComponentPage.tsx?raw";
 import {
@@ -11,12 +12,14 @@ import {
   Choice,
   ChoiceGroup,
   ConfirmDialog,
+  Empty,
   type Form,
   FormAnswers,
   FormFields,
   HealthIcon,
   HomeIcon,
   Initials,
+  Loaded,
   MailIcon,
   Notice,
   Page,
@@ -24,6 +27,7 @@ import {
   PersonIcon,
   Row,
   SearchIcon,
+  SearchList,
   Tabs,
   Tag,
 } from "./index";
@@ -60,6 +64,54 @@ function CardWithRows() {
         <small>En rad som inte leder någonstans</small>
       </Row>
     </Card>
+  );
+}
+
+function FoldedRows() {
+  const [all, setAll] = useState(false);
+  const names = ["Alva Ek", "Bo Lind", "Cilla Berg", "Dan Alm", "Eva Dahl", "Filip Å", "Gun Ö", "Hedda Ny"];
+  return (
+    <SearchList label="Sök på namn" items={[...names, "Ivar Ask", "Jon Ström"]} textOf={(name) => name}>
+      {(found) => (
+        <Card
+          title="Deltagare"
+          aside={
+            <Button variant="plain" label={all ? "Stäng alla" : "Öppna alla"} onPress={() => setAll(!all)} />
+          }
+        >
+          {found.map((name) => (
+            <Row key={name} leading={<Initials name={name} />} details="Äter allt." open={all}>
+              <strong>{name}</strong>
+            </Row>
+          ))}
+        </Card>
+      )}
+    </SearchList>
+  );
+}
+
+function WhatTheBackEndAnswers() {
+  // In a module the function is `() => read(api.GET("/api/..."))`.
+  const waiting = useQuery({
+    queryKey: ["example", "waiting"],
+    queryFn: () => new Promise<string[]>(() => {}),
+  });
+  const failing = useQuery({
+    queryKey: ["example", "failing"],
+    queryFn: () => Promise.reject<string[]>(new Error("No")),
+    retry: false,
+  });
+  const list = (names: string[]) => (names.length ? names.join(", ") : <Empty>Ingen är anmäld än.</Empty>);
+  return (
+    <>
+      <Loaded query={waiting} failed="Deltagarna gick inte att hämta.">
+        {list}
+      </Loaded>
+      <Loaded query={failing} failed="Deltagarna gick inte att hämta.">
+        {list}
+      </Loaded>
+      {list([])}
+    </>
   );
 }
 
@@ -281,6 +333,16 @@ const examples: { title: string; about: string; Example: ComponentType }[] = [
     title: "Card, Row, Initials and Tag",
     about: "A list. A row that leads somewhere or does something ends in an arrow.",
     Example: CardWithRows,
+  },
+  {
+    title: "SearchList and rows that fold out",
+    about: "For many people. The search field is there from ten and up. Press a row to read more.",
+    Example: FoldedRows,
+  },
+  {
+    title: "Loaded and Empty",
+    about: "What is shown while waiting, when it failed, and when there is nothing.",
+    Example: WhatTheBackEndAnswers,
   },
   {
     title: "Notice",

@@ -1,7 +1,7 @@
 [project]
 name = "group-and-event-app"
 # The same as in package.json. An app installs both halves of the core from one Git tag.
-version = "0.3.0"
+version = "0.4.0"
 requires-python = ">=3.13"
 dependencies = [
     "authlib>=1.9.11",

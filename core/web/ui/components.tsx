@@ -8,8 +8,10 @@ import {
   useId,
   useLayoutEffect,
   useRef,
+  useState,
 } from "react";
-import { BackIcon } from "./icons";
+import { ApiError } from "../backend/client";
+import { BackIcon, SearchIcon } from "./icons";
 import { useDeclareTitle } from "./title";
 
 type ButtonAction =
@@ -144,13 +146,15 @@ export function Card({
 }
 
 /** A list row: a tile, the text, and an optional value at the end. Inside a card it reaches the card's
- * edges. A row that leads somewhere or does something ends in a chevron. */
+ * edges. A row that leads somewhere, does something or folds out ends in a chevron. */
 export function Row({
   leading,
   trailing,
   to,
   onPress,
   disabled,
+  details,
+  open,
   children,
 }: {
   leading?: ReactNode;
@@ -158,10 +162,15 @@ export function Row({
   to?: string;
   onPress?: () => void;
   disabled?: boolean;
+  /** What a press folds out under the row. */
+  details?: ReactNode;
+  /** Whether it is folded out to begin with. A change folds every such row out or in, as from one button for
+   * a whole list. */
+  open?: boolean;
   /** The text: a strong line, then quieter ones under it. */
   children: ReactNode;
 }): ReactElement {
-  const chevron = (to !== undefined || onPress !== undefined) && (
+  const chevron = (to !== undefined || onPress !== undefined || details !== undefined) && (
     <span className="row-chevron">
       <BackIcon size={16} strokeWidth={2.1} />
     </span>
@@ -187,6 +196,13 @@ export function Row({
       <button type="button" className="row" onClick={onPress} disabled={disabled}>
         {content}
       </button>
+    );
+  if (details !== undefined)
+    return (
+      <details className="fold" open={open}>
+        <summary className="row">{content}</summary>
+        <div className="fold-details">{details}</div>
+      </details>
     );
   return <div className="row">{content}</div>;
 }
@@ -408,5 +424,121 @@ export function ConfirmDialog({
         </div>
       </div>
     </dialog>
+  );
+}
+
+/** What a query fetched, or that it is on its way, or that it failed with a way to try again. For every page
+ * that shows something from the back-end:
+ * `<Loaded query={camps} failed="Lägren gick inte att hämta.">{(camps) => …}</Loaded>` */
+export function Loaded<T>({
+  query,
+  failed,
+  children,
+}: {
+  /** What `useQuery` gave. */
+  query: { data: T | undefined; error: Error | null; isFetching: boolean; refetch: () => unknown };
+  /** What could not be fetched, in a sentence. A function can say more, from the back-end's reason. */
+  failed: ReactNode | ((error: Error) => ReactNode);
+  children: (data: T) => ReactNode;
+}): ReactNode {
+  const { data, error, isFetching, refetch } = query;
+  // What was fetched before stays when the connection fails, but not once the back-end has said no: a former
+  // leader should not go on reading. That holds until it says yes again, whatever else fails in between.
+  const [refused, setRefused] = useState(false);
+  const refusedNow = error instanceof ApiError && error.status < 500;
+  if (refusedNow && !refused) setRefused(true);
+  if (!error && refused) setRefused(false);
+  const shown = data !== undefined && !refusedNow && !(refused && error) ? { data } : undefined;
+  if (!error && !shown)
+    return (
+      <p role="status" className="waiting">
+        Hämtar…
+      </p>
+    );
+  return (
+    <>
+      {error && (
+        <Notice tone={shown ? "caution" : "danger"} alert>
+          <div>{typeof failed === "function" ? failed(error) : failed}</div>
+          {shown && <p>Det som visas hämtades tidigare.</p>}
+          {!refusedNow && (
+            <div className="actions">
+              <Button
+                variant="secondary"
+                label="Försök igen"
+                disabled={isFetching}
+                onPress={() => refetch()}
+              />
+            </div>
+          )}
+        </Notice>
+      )}
+      {shown && children(shown.data)}
+    </>
+  );
+}
+
+/** Says that there is nothing here, where a list would have been. */
+export const Empty = ({ children }: { children: ReactNode }) => <p className="card empty">{children}</p>;
+
+/** A field to search what is already on the page. */
+export function SearchField({
+  label,
+  value,
+  onChange,
+}: {
+  /** What one can search for, such as "Sök på namn". */
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}): ReactElement {
+  return (
+    // The whole field is the label, so a press on the glass puts the cursor in it too.
+    <label className="search">
+      <SearchIcon size={18} />
+      <input
+        type="search"
+        aria-label={label}
+        placeholder={label}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        // Names, which a keyboard would only correct wrongly.
+        autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
+      />
+    </label>
+  );
+}
+
+/** With fewer than these one finds the right one faster by looking. */
+const WORTH_SEARCHING = 10;
+
+/** A list one can search once it is long. Draw the list from what `children` is given. */
+export function SearchList<T>({
+  label,
+  items,
+  textOf,
+  children,
+}: {
+  /** What one can search for, such as "Sök på namn". */
+  label: string;
+  items: T[];
+  /** The text to search in one item. Every word written must be in it. */
+  textOf: (item: T) => string;
+  children: (found: T[]) => ReactNode;
+}): ReactElement {
+  const [search, setSearch] = useState("");
+  if (items.length < WORTH_SEARCHING) return <>{children(items)}</>;
+  const words = search.toLocaleLowerCase("sv").split(/\s+/u);
+  const found = items.filter((item) => {
+    const text = textOf(item).toLocaleLowerCase("sv");
+    return words.every((word) => text.includes(word));
+  });
+  return (
+    <>
+      <SearchField label={label} value={search} onChange={setSearch} />
+      {found.length ? children(found) : <Empty>Inget matchar sökningen.</Empty>}
+    </>
   );
 }

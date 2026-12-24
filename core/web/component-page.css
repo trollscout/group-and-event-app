@@ -1,7 +1,7 @@
 /* The page of components, in development only. */
 
 @layer screen {
-  summary {
+  summary:not(.row) {
     color: var(--color-ink-secondary);
     cursor: pointer;
     font-size: var(--font-size-footnote);
