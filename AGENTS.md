@@ -1,6 +1,6 @@
 # Working in this repository
 
-For people and AI agents. [`README.md`](README.md) says how to run it, [`docs/architecture.md`](docs/architecture.md) how it is built, and [`docs/project-brief.md`](docs/project-brief.md) what it is for and who may see what.
+For people and AI agents. [`README.md`](README.md) says how to run it, [`docs/architecture.md`](docs/architecture.md) how it is built, and [`docs/project-brief.md`](docs/project-brief.md) what it is for.
 
 ## Never
 
@@ -8,13 +8,15 @@ For people and AI agents. [`README.md`](README.md) says how to run it, [`docs/ar
 - **Never log what someone answered**, or an error message that may quote it.
 - **Never hand out what a module keeps about a person without `access_log.record`**, on the same database connection as the read. Call it even though a group can turn the log off with `ACCESS_LOG`.
 - **Never decide access in the front-end.** It may hide a menu entry, but the back-end decides.
-- **Never change who may see what** without a person agreeing to it and the table in the project brief changing with it.
+- **Never change who can sign in, or what the core says about someone's roles,** without a person agreeing to it and the project brief changing with it. Every app's access rules rest on that. Who may see what a module keeps is decided in the app that has the module.
+- **Never let the core know a group, an event or a module.** Their names, words and rules belong in their app.
 
 ## Always
 
 - Run `pnpm check` before you hand something over, and say so if any of it failed.
 - Run `./scripts/generate-api` after changing a route, and include the files it changes.
 - Cover an access rule with a test through the API, both for someone who is let in and someone who is not.
+- Tell apps what a release changes for them: what `core/server/__init__.py`, `core/web/index.ts`, the form language and the shared CSS classes offer is what their modules are built on.
 - Keep a migration file as it is once it has reached `main`. Add a new one instead, numbered after the last.
 - Ask before adding a dependency.
 

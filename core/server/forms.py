@@ -316,7 +316,7 @@ def load_form(path: Path) -> Form:
 
 
 def module_form(module: str) -> Any:
-    """The form in use for `module`, for its routes to ask for: `Annotated[Form, module_form("food_health")]`."""
+    """The form in use for `module`, for its routes to ask for: `Annotated[Form, module_form("sign_up")]`."""
 
     def form(request: Request) -> Form:
         return request.app.state.forms[module]

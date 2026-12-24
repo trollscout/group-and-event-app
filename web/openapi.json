@@ -220,352 +220,13 @@
         }
       }
     },
-    "/api/camps": {
+    "/api/stations": {
       "get": {
         "tags": [
-          "camps"
+          "stations"
         ],
-        "summary": "List Camps",
-        "operationId": "list_camps_api_camps_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AllCamps"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "camps"
-        ],
-        "summary": "Add Camp",
-        "operationId": "add_camp_api_camps_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NewCamp"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Saved"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/camps/{camp_id}": {
-      "put": {
-        "tags": [
-          "camps"
-        ],
-        "summary": "Change Camp",
-        "operationId": "change_camp_api_camps__camp_id__put",
-        "parameters": [
-          {
-            "name": "camp_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Camp Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NewCamp"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "camps"
-        ],
-        "summary": "Remove Camp",
-        "description": "Removes the camp here. The source is left as it is, and so is what the participants have answered.",
-        "operationId": "remove_camp_api_camps__camp_id__delete",
-        "parameters": [
-          {
-            "name": "camp_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Camp Id"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/camps/{camp_id}/participants": {
-      "get": {
-        "tags": [
-          "camps"
-        ],
-        "summary": "Read Participants",
-        "operationId": "read_participants_api_camps__camp_id__participants_get",
-        "parameters": [
-          {
-            "name": "camp_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Camp Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CampParticipants"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/food_health/form": {
-      "get": {
-        "tags": [
-          "food_health"
-        ],
-        "summary": "Read Form",
-        "description": "The questions. They say nothing about anyone, so reading them is not recorded.",
-        "operationId": "read_form_api_food_health_form_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Form"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/food_health/members/{member_no}": {
-      "get": {
-        "tags": [
-          "food_health"
-        ],
-        "summary": "Read Member",
-        "operationId": "read_member_api_food_health_members__member_no__get",
-        "parameters": [
-          {
-            "name": "member_no",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Member No"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MemberAnswer"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "food_health"
-        ],
-        "summary": "Change Member",
-        "operationId": "change_member_api_food_health_members__member_no__put",
-        "parameters": [
-          {
-            "name": "member_no",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Member No"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NewAnswer"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "409": {
-            "description": "The answer changed after the form was opened"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "food_health"
-        ],
-        "summary": "Remove Member",
-        "description": "Remove all of a member's answers. `based_on` is the `updated_at` of the answer the page showed.",
-        "operationId": "remove_member_api_food_health_members__member_no__delete",
-        "parameters": [
-          {
-            "name": "member_no",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Member No"
-            }
-          },
-          {
-            "name": "based_on",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date-time",
-              "title": "Based On"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "409": {
-            "description": "The answer changed after the form was opened"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/food_health/troops": {
-      "get": {
-        "tags": [
-          "food_health"
-        ],
-        "summary": "List Troops",
-        "description": "The troops the viewer may read, by name. Says nothing about the scouts in them.",
-        "operationId": "list_troops_api_food_health_troops_get",
+        "summary": "Stations",
+        "operationId": "stations_api_stations_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -573,120 +234,10 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/Troop"
+                    "$ref": "#/components/schemas/Station"
                   },
                   "type": "array",
-                  "title": "Response List Troops Api Food Health Troops Get"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/food_health/troops/{troop_id}": {
-      "get": {
-        "tags": [
-          "food_health"
-        ],
-        "summary": "Read Troop",
-        "operationId": "read_troop_api_food_health_troops__troop_id__get",
-        "parameters": [
-          {
-            "name": "troop_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Troop Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TroopAnswers"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/food_health/camps": {
-      "get": {
-        "tags": [
-          "food_health"
-        ],
-        "summary": "List Camps",
-        "description": "The camps the viewer may read. Says nothing about who takes part.",
-        "operationId": "list_camps_api_food_health_camps_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/CampInfo"
-                  },
-                  "type": "array",
-                  "title": "Response List Camps Api Food Health Camps Get"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/food_health/camps/{camp_id}": {
-      "get": {
-        "tags": [
-          "food_health"
-        ],
-        "summary": "Read Camp",
-        "operationId": "read_camp_api_food_health_camps__camp_id__get",
-        "parameters": [
-          {
-            "name": "camp_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Camp Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CampAnswers"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "title": "Response Stations Api Stations Get"
                 }
               }
             }
@@ -697,895 +248,6 @@
   },
   "components": {
     "schemas": {
-      "AllCamps": {
-        "properties": {
-          "camps": {
-            "items": {
-              "$ref": "#/components/schemas/CampShown"
-            },
-            "type": "array",
-            "title": "Camps"
-          },
-          "google_address": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Google Address"
-          }
-        },
-        "type": "object",
-        "required": [
-          "camps",
-          "google_address"
-        ],
-        "title": "AllCamps"
-      },
-      "Answer": {
-        "properties": {
-          "answers": {
-            "$ref": "#/components/schemas/Answers"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Updated At"
-          },
-          "updated_with": {
-            "type": "string",
-            "enum": [
-              "scoutid",
-              "email"
-            ],
-            "title": "Updated With"
-          },
-          "updated_address_field": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "guardian_1",
-                  "guardian_2",
-                  "own"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Updated Address Field"
-          }
-        },
-        "type": "object",
-        "required": [
-          "answers",
-          "updated_at",
-          "updated_with",
-          "updated_address_field"
-        ],
-        "title": "Answer"
-      },
-      "AnswerValue": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "boolean"
-          },
-          {
-            "type": "integer"
-          },
-          {
-            "type": "number"
-          },
-          {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          }
-        ]
-      },
-      "Answers": {
-        "additionalProperties": {
-          "$ref": "#/components/schemas/AnswerValue"
-        },
-        "type": "object"
-      },
-      "CampAnswers": {
-        "properties": {
-          "camp": {
-            "$ref": "#/components/schemas/CampInfo"
-          },
-          "participants": {
-            "items": {
-              "$ref": "#/components/schemas/MemberAnswer"
-            },
-            "type": "array",
-            "title": "Participants"
-          },
-          "unknown": {
-            "items": {
-              "type": "integer"
-            },
-            "type": "array",
-            "title": "Unknown"
-          },
-          "unknown_in": {
-            "type": "string",
-            "enum": [
-              "sheet",
-              "project"
-            ],
-            "title": "Unknown In"
-          },
-          "only_food": {
-            "type": "boolean",
-            "title": "Only Food"
-          }
-        },
-        "type": "object",
-        "required": [
-          "camp",
-          "participants",
-          "unknown",
-          "unknown_in",
-          "only_food"
-        ],
-        "title": "CampAnswers"
-      },
-      "CampInfo": {
-        "properties": {
-          "camp_id": {
-            "type": "integer",
-            "title": "Camp Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "starts_on": {
-            "type": "string",
-            "format": "date",
-            "title": "Starts On"
-          },
-          "ends_on": {
-            "type": "string",
-            "format": "date",
-            "title": "Ends On"
-          },
-          "readable_until": {
-            "type": "string",
-            "format": "date",
-            "title": "Readable Until"
-          }
-        },
-        "type": "object",
-        "required": [
-          "camp_id",
-          "name",
-          "starts_on",
-          "ends_on",
-          "readable_until"
-        ],
-        "title": "CampInfo"
-      },
-      "CampParticipants": {
-        "properties": {
-          "participants": {
-            "items": {
-              "$ref": "#/components/schemas/Participant"
-            },
-            "type": "array",
-            "title": "Participants"
-          },
-          "unknown": {
-            "items": {
-              "type": "integer"
-            },
-            "type": "array",
-            "title": "Unknown"
-          }
-        },
-        "type": "object",
-        "required": [
-          "participants",
-          "unknown"
-        ],
-        "title": "CampParticipants"
-      },
-      "CampShown": {
-        "properties": {
-          "camp_id": {
-            "type": "integer",
-            "title": "Camp Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "starts_on": {
-            "type": "string",
-            "format": "date",
-            "title": "Starts On"
-          },
-          "ends_on": {
-            "type": "string",
-            "format": "date",
-            "title": "Ends On"
-          },
-          "source": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SheetShown"
-              },
-              {
-                "$ref": "#/components/schemas/ProjectShown"
-              }
-            ],
-            "title": "Source"
-          },
-          "may_change": {
-            "type": "boolean",
-            "title": "May Change"
-          }
-        },
-        "type": "object",
-        "required": [
-          "camp_id",
-          "name",
-          "starts_on",
-          "ends_on",
-          "source",
-          "may_change"
-        ],
-        "title": "CampShown"
-      },
-      "Form": {
-        "properties": {
-          "format": {
-            "type": "integer",
-            "const": 1,
-            "title": "Format"
-          },
-          "id": {
-            "type": "string",
-            "maxLength": 60,
-            "pattern": "^[a-z][a-z0-9_]*$",
-            "title": "Id"
-          },
-          "title": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Title"
-          },
-          "sections": {
-            "items": {
-              "$ref": "#/components/schemas/FormSection"
-            },
-            "type": "array",
-            "minItems": 1,
-            "title": "Sections"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "format",
-          "id",
-          "title",
-          "sections"
-        ],
-        "title": "Form"
-      },
-      "FormCheckbox": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "maxLength": 60,
-            "pattern": "^[a-z][a-z0-9_]*$",
-            "title": "Id"
-          },
-          "label": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Label"
-          },
-          "help": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Help"
-          },
-          "required": {
-            "type": "boolean",
-            "title": "Required",
-            "default": false
-          },
-          "show_if": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FormShowIf"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "type": {
-            "type": "string",
-            "const": "checkbox",
-            "title": "Type"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "id",
-          "label",
-          "help",
-          "required",
-          "show_if",
-          "type"
-        ],
-        "title": "FormCheckbox",
-        "description": "Answered when ticked. An empty box is kept as no answer, so `required` means it must be ticked."
-      },
-      "FormChoice": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "maxLength": 60,
-            "pattern": "^[a-z][a-z0-9_]*$",
-            "title": "Id"
-          },
-          "label": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Label"
-          },
-          "help": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Help"
-          },
-          "required": {
-            "type": "boolean",
-            "title": "Required",
-            "default": false
-          },
-          "show_if": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FormShowIf"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "type": {
-            "type": "string",
-            "const": "choice",
-            "title": "Type"
-          },
-          "multiple": {
-            "type": "boolean",
-            "title": "Multiple",
-            "default": false
-          },
-          "options": {
-            "items": {
-              "$ref": "#/components/schemas/FormOption"
-            },
-            "type": "array",
-            "minItems": 1,
-            "title": "Options"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "id",
-          "label",
-          "help",
-          "required",
-          "show_if",
-          "type",
-          "multiple",
-          "options"
-        ],
-        "title": "FormChoice"
-      },
-      "FormDate": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "maxLength": 60,
-            "pattern": "^[a-z][a-z0-9_]*$",
-            "title": "Id"
-          },
-          "label": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Label"
-          },
-          "help": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Help"
-          },
-          "required": {
-            "type": "boolean",
-            "title": "Required",
-            "default": false
-          },
-          "show_if": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FormShowIf"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "type": {
-            "type": "string",
-            "const": "date",
-            "title": "Type"
-          },
-          "min": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Min"
-          },
-          "max": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Max"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "id",
-          "label",
-          "help",
-          "required",
-          "show_if",
-          "type",
-          "min",
-          "max"
-        ],
-        "title": "FormDate"
-      },
-      "FormInfo": {
-        "properties": {
-          "type": {
-            "type": "string",
-            "const": "info",
-            "title": "Type"
-          },
-          "text": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Text"
-          },
-          "show_if": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FormShowIf"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "type",
-          "text",
-          "show_if"
-        ],
-        "title": "FormInfo",
-        "description": "Text to read, with nothing to answer."
-      },
-      "FormLongText": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "maxLength": 60,
-            "pattern": "^[a-z][a-z0-9_]*$",
-            "title": "Id"
-          },
-          "label": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Label"
-          },
-          "help": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Help"
-          },
-          "required": {
-            "type": "boolean",
-            "title": "Required",
-            "default": false
-          },
-          "show_if": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FormShowIf"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "type": {
-            "type": "string",
-            "const": "long_text",
-            "title": "Type"
-          },
-          "max_length": {
-            "type": "integer",
-            "maximum": 10000.0,
-            "exclusiveMinimum": 0.0,
-            "title": "Max Length",
-            "default": 2000
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "id",
-          "label",
-          "help",
-          "required",
-          "show_if",
-          "type",
-          "max_length"
-        ],
-        "title": "FormLongText"
-      },
-      "FormNumber": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "maxLength": 60,
-            "pattern": "^[a-z][a-z0-9_]*$",
-            "title": "Id"
-          },
-          "label": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Label"
-          },
-          "help": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Help"
-          },
-          "required": {
-            "type": "boolean",
-            "title": "Required",
-            "default": false
-          },
-          "show_if": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FormShowIf"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "type": {
-            "type": "string",
-            "const": "number",
-            "title": "Type"
-          },
-          "min": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Min"
-          },
-          "max": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Max"
-          },
-          "integer": {
-            "type": "boolean",
-            "title": "Integer",
-            "default": false
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "id",
-          "label",
-          "help",
-          "required",
-          "show_if",
-          "type",
-          "min",
-          "max",
-          "integer"
-        ],
-        "title": "FormNumber"
-      },
-      "FormOption": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "maxLength": 60,
-            "pattern": "^[a-z][a-z0-9_]*$",
-            "title": "Id"
-          },
-          "label": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Label"
-          },
-          "help": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Help"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "id",
-          "label",
-          "help"
-        ],
-        "title": "FormOption"
-      },
-      "FormSection": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "maxLength": 60,
-            "pattern": "^[a-z][a-z0-9_]*$",
-            "title": "Id"
-          },
-          "title": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Title"
-          },
-          "help": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Help"
-          },
-          "items": {
-            "items": {
-              "oneOf": [
-                {
-                  "$ref": "#/components/schemas/FormInfo"
-                },
-                {
-                  "$ref": "#/components/schemas/FormText"
-                },
-                {
-                  "$ref": "#/components/schemas/FormLongText"
-                },
-                {
-                  "$ref": "#/components/schemas/FormNumber"
-                },
-                {
-                  "$ref": "#/components/schemas/FormCheckbox"
-                },
-                {
-                  "$ref": "#/components/schemas/FormChoice"
-                },
-                {
-                  "$ref": "#/components/schemas/FormDate"
-                }
-              ],
-              "discriminator": {
-                "propertyName": "type",
-                "mapping": {
-                  "checkbox": "#/components/schemas/FormCheckbox",
-                  "choice": "#/components/schemas/FormChoice",
-                  "date": "#/components/schemas/FormDate",
-                  "info": "#/components/schemas/FormInfo",
-                  "long_text": "#/components/schemas/FormLongText",
-                  "number": "#/components/schemas/FormNumber",
-                  "text": "#/components/schemas/FormText"
-                }
-              }
-            },
-            "type": "array",
-            "minItems": 1,
-            "title": "Items"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "id",
-          "title",
-          "help",
-          "items"
-        ],
-        "title": "FormSection"
-      },
-      "FormShowIf": {
-        "properties": {
-          "question": {
-            "type": "string",
-            "maxLength": 60,
-            "pattern": "^[a-z][a-z0-9_]*$",
-            "title": "Question"
-          },
-          "is": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "boolean"
-              }
-            ],
-            "title": "Is"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "question",
-          "is"
-        ],
-        "title": "FormShowIf",
-        "description": "Show an item only when an earlier question has this answer. For a multiple choice, when it is among them."
-      },
-      "FormText": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "maxLength": 60,
-            "pattern": "^[a-z][a-z0-9_]*$",
-            "title": "Id"
-          },
-          "label": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Label"
-          },
-          "help": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Help"
-          },
-          "required": {
-            "type": "boolean",
-            "title": "Required",
-            "default": false
-          },
-          "show_if": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FormShowIf"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "type": {
-            "type": "string",
-            "const": "text",
-            "title": "Type"
-          },
-          "max_length": {
-            "type": "integer",
-            "maximum": 10000.0,
-            "exclusiveMinimum": 0.0,
-            "title": "Max Length",
-            "default": 200
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "id",
-          "label",
-          "help",
-          "required",
-          "show_if",
-          "type",
-          "max_length"
-        ],
-        "title": "FormText"
-      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1744,120 +406,6 @@
         ],
         "title": "Me"
       },
-      "MemberAnswer": {
-        "properties": {
-          "member_no": {
-            "type": "integer",
-            "title": "Member No"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "answer": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Answer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "type": "object",
-        "required": [
-          "member_no",
-          "name",
-          "answer"
-        ],
-        "title": "MemberAnswer"
-      },
-      "NewAnswer": {
-        "properties": {
-          "answers": {
-            "$ref": "#/components/schemas/Answers"
-          },
-          "based_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Based On"
-          }
-        },
-        "type": "object",
-        "required": [
-          "answers",
-          "based_on"
-        ],
-        "title": "NewAnswer",
-        "description": "What someone fills in, checked against the form. No answers at all is an answer too, if the form allows."
-      },
-      "NewCamp": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Name"
-          },
-          "starts_on": {
-            "type": "string",
-            "format": "date",
-            "title": "Starts On"
-          },
-          "ends_on": {
-            "type": "string",
-            "format": "date",
-            "title": "Ends On"
-          },
-          "source": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/SheetSource"
-              },
-              {
-                "$ref": "#/components/schemas/ProjectSource"
-              }
-            ],
-            "title": "Source",
-            "discriminator": {
-              "propertyName": "kind",
-              "mapping": {
-                "project": "#/components/schemas/ProjectSource",
-                "sheet": "#/components/schemas/SheetSource"
-              }
-            }
-          },
-          "key": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Key"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "starts_on",
-          "ends_on",
-          "source"
-        ],
-        "title": "NewCamp"
-      },
       "NewImpersonation": {
         "properties": {
           "member_no": {
@@ -1879,140 +427,6 @@
           "member_no"
         ],
         "title": "NewImpersonation"
-      },
-      "Participant": {
-        "properties": {
-          "member_no": {
-            "type": "integer",
-            "title": "Member No"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          }
-        },
-        "type": "object",
-        "required": [
-          "member_no",
-          "name"
-        ],
-        "title": "Participant"
-      },
-      "ProjectShown": {
-        "properties": {
-          "kind": {
-            "type": "string",
-            "const": "project",
-            "title": "Kind",
-            "default": "project"
-          },
-          "project_id": {
-            "type": "integer",
-            "title": "Project Id"
-          }
-        },
-        "type": "object",
-        "required": [
-          "project_id"
-        ],
-        "title": "ProjectShown",
-        "description": "Without the key, which is never shown again once saved."
-      },
-      "ProjectSource": {
-        "properties": {
-          "kind": {
-            "type": "string",
-            "const": "project",
-            "title": "Kind"
-          },
-          "project_id": {
-            "type": "integer",
-            "exclusiveMinimum": 0.0,
-            "title": "Project Id"
-          }
-        },
-        "type": "object",
-        "required": [
-          "kind",
-          "project_id"
-        ],
-        "title": "ProjectSource"
-      },
-      "Saved": {
-        "properties": {
-          "camp_id": {
-            "type": "integer",
-            "title": "Camp Id"
-          }
-        },
-        "type": "object",
-        "required": [
-          "camp_id"
-        ],
-        "title": "Saved"
-      },
-      "SheetShown": {
-        "properties": {
-          "kind": {
-            "type": "string",
-            "const": "sheet",
-            "title": "Kind",
-            "default": "sheet"
-          },
-          "sheet_id": {
-            "type": "string",
-            "title": "Sheet Id"
-          },
-          "tab": {
-            "type": "string",
-            "title": "Tab"
-          },
-          "column": {
-            "type": "string",
-            "title": "Column"
-          }
-        },
-        "type": "object",
-        "required": [
-          "sheet_id",
-          "tab",
-          "column"
-        ],
-        "title": "SheetShown"
-      },
-      "SheetSource": {
-        "properties": {
-          "kind": {
-            "type": "string",
-            "const": "sheet",
-            "title": "Kind"
-          },
-          "sheet_id": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_-]{20,}$",
-            "title": "Sheet Id"
-          },
-          "tab": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Tab"
-          },
-          "column": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Column"
-          }
-        },
-        "type": "object",
-        "required": [
-          "kind",
-          "sheet_id",
-          "tab",
-          "column"
-        ],
-        "title": "SheetSource"
       },
       "ShownModule": {
         "properties": {
@@ -2036,6 +450,34 @@
           "name"
         ],
         "title": "ShownModule"
+      },
+      "Station": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "place": {
+            "type": "string",
+            "title": "Place"
+          },
+          "starts": {
+            "type": "string",
+            "title": "Starts"
+          },
+          "leader": {
+            "type": "string",
+            "title": "Leader"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "place",
+          "starts",
+          "leader"
+        ],
+        "title": "Station"
       },
       "Target": {
         "properties": {
@@ -2074,45 +516,6 @@
           "roles_in"
         ],
         "title": "Target"
-      },
-      "Troop": {
-        "properties": {
-          "troop_id": {
-            "type": "integer",
-            "title": "Troop Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          }
-        },
-        "type": "object",
-        "required": [
-          "troop_id",
-          "name"
-        ],
-        "title": "Troop"
-      },
-      "TroopAnswers": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "scouts": {
-            "items": {
-              "$ref": "#/components/schemas/MemberAnswer"
-            },
-            "type": "array",
-            "title": "Scouts"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "scouts"
-        ],
-        "title": "TroopAnswers"
       },
       "ValidationError": {
         "properties": {
@@ -2154,6 +557,491 @@
         ],
         "title": "ValidationError"
       },
+      "Form": {
+        "additionalProperties": false,
+        "properties": {
+          "format": {
+            "const": 1,
+            "title": "Format",
+            "type": "integer"
+          },
+          "id": {
+            "maxLength": 60,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/FormSection"
+            },
+            "minItems": 1,
+            "title": "Sections",
+            "type": "array"
+          }
+        },
+        "required": [
+          "format",
+          "id",
+          "title",
+          "sections"
+        ],
+        "title": "Form",
+        "type": "object"
+      },
+      "FormCheckbox": {
+        "additionalProperties": false,
+        "description": "Answered when ticked. An empty box is kept as no answer, so `required` means it must be ticked.",
+        "properties": {
+          "id": {
+            "maxLength": 60,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "help": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Help"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "show_if": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FormShowIf"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "type": {
+            "const": "checkbox",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "help",
+          "required",
+          "show_if",
+          "type"
+        ],
+        "title": "FormCheckbox",
+        "type": "object"
+      },
+      "FormChoice": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 60,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "help": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Help"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "show_if": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FormShowIf"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "type": {
+            "const": "choice",
+            "title": "Type",
+            "type": "string"
+          },
+          "multiple": {
+            "default": false,
+            "title": "Multiple",
+            "type": "boolean"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/FormOption"
+            },
+            "minItems": 1,
+            "title": "Options",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "help",
+          "required",
+          "show_if",
+          "type",
+          "multiple",
+          "options"
+        ],
+        "title": "FormChoice",
+        "type": "object"
+      },
+      "FormDate": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 60,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "help": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Help"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "show_if": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FormShowIf"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "type": {
+            "const": "date",
+            "title": "Type",
+            "type": "string"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Min"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Max"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "help",
+          "required",
+          "show_if",
+          "type",
+          "min",
+          "max"
+        ],
+        "title": "FormDate",
+        "type": "object"
+      },
+      "FormInfo": {
+        "additionalProperties": false,
+        "description": "Text to read, with nothing to answer.",
+        "properties": {
+          "type": {
+            "const": "info",
+            "title": "Type",
+            "type": "string"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "show_if": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FormShowIf"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "type",
+          "text",
+          "show_if"
+        ],
+        "title": "FormInfo",
+        "type": "object"
+      },
+      "FormLongText": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 60,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "help": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Help"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "show_if": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FormShowIf"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "type": {
+            "const": "long_text",
+            "title": "Type",
+            "type": "string"
+          },
+          "max_length": {
+            "default": 2000,
+            "exclusiveMinimum": 0,
+            "maximum": 10000,
+            "title": "Max Length",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "help",
+          "required",
+          "show_if",
+          "type",
+          "max_length"
+        ],
+        "title": "FormLongText",
+        "type": "object"
+      },
+      "FormNumber": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 60,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "help": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Help"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "show_if": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FormShowIf"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "type": {
+            "const": "number",
+            "title": "Type",
+            "type": "string"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Min"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Max"
+          },
+          "integer": {
+            "default": false,
+            "title": "Integer",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "help",
+          "required",
+          "show_if",
+          "type",
+          "min",
+          "max",
+          "integer"
+        ],
+        "title": "FormNumber",
+        "type": "object"
+      },
+      "FormOption": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 60,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "help": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Help"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "help"
+        ],
+        "title": "FormOption",
+        "type": "object"
+      },
       "FormProblem": {
         "description": "Why one answer was refused, as a code the front-end puts into words.",
         "properties": {
@@ -2171,6 +1059,208 @@
           "problem"
         ],
         "title": "FormProblem",
+        "type": "object"
+      },
+      "FormSection": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 60,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "help": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Help"
+          },
+          "items": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "checkbox": "#/components/schemas/FormCheckbox",
+                  "choice": "#/components/schemas/FormChoice",
+                  "date": "#/components/schemas/FormDate",
+                  "info": "#/components/schemas/FormInfo",
+                  "long_text": "#/components/schemas/FormLongText",
+                  "number": "#/components/schemas/FormNumber",
+                  "text": "#/components/schemas/FormText"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/FormInfo"
+                },
+                {
+                  "$ref": "#/components/schemas/FormText"
+                },
+                {
+                  "$ref": "#/components/schemas/FormLongText"
+                },
+                {
+                  "$ref": "#/components/schemas/FormNumber"
+                },
+                {
+                  "$ref": "#/components/schemas/FormCheckbox"
+                },
+                {
+                  "$ref": "#/components/schemas/FormChoice"
+                },
+                {
+                  "$ref": "#/components/schemas/FormDate"
+                }
+              ]
+            },
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "help",
+          "items"
+        ],
+        "title": "FormSection",
+        "type": "object"
+      },
+      "FormShowIf": {
+        "additionalProperties": false,
+        "description": "Show an item only when an earlier question has this answer. For a multiple choice, when it is among them.",
+        "properties": {
+          "question": {
+            "maxLength": 60,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Question",
+            "type": "string"
+          },
+          "is": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "title": "Is"
+          }
+        },
+        "required": [
+          "question",
+          "is"
+        ],
+        "title": "FormShowIf",
+        "type": "object"
+      },
+      "FormText": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 60,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "help": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Help"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "show_if": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FormShowIf"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "type": {
+            "const": "text",
+            "title": "Type",
+            "type": "string"
+          },
+          "max_length": {
+            "default": 200,
+            "exclusiveMinimum": 0,
+            "maximum": 10000,
+            "title": "Max Length",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "help",
+          "required",
+          "show_if",
+          "type",
+          "max_length"
+        ],
+        "title": "FormText",
+        "type": "object"
+      },
+      "AnswerValue": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        ]
+      },
+      "Answers": {
+        "additionalProperties": {
+          "$ref": "#/components/schemas/AnswerValue"
+        },
         "type": "object"
       }
     }

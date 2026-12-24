@@ -22,8 +22,7 @@
     "dev": "scripts/dev",
     "check": "scripts/check",
     "build": "vite build --config config/web/vite.config.js",
-    "format": "biome check --config-path config/biome --write .",
-    "build:image": "podman build --file config/container/Containerfile --ignorefile config/container/.containerignore --tag food-and-health-app ."
+    "format": "biome check --config-path config/biome --write ."
   },
   "engines": {
     "node": ">=24"

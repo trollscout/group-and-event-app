@@ -16,9 +16,9 @@ class Settings(BaseSettings):
 
     PUBLIC_URL: str
     GROUP_NAME: str
-    # The group's logo, shown beside its name. Not in the image, so that one image serves every group.
+    # The group's logo, shown beside its name. An app can keep it beside its modules.
     LOGO_FILE: Path | None = None
-    # A folder with the group's own forms, named as the modules: food_health.yaml. Outside the image too.
+    # A folder with the group's own forms, each named as its module, such as sign_up.yaml.
     CONTENT_DIR: Path | None = None
     # NoDecode lets these be written as "a,b" instead of JSON. No default, so each installation names its own.
     MODULES: Annotated[list[str], NoDecode]

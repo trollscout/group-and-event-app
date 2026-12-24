@@ -1,6 +1,6 @@
 # How it is built
 
-One Python back-end (FastAPI, PostgreSQL) and one JavaScript front-end (React, TypeScript), shipped together as one container image. Each scout group runs its own copy with its own database.
+One Python back-end (FastAPI, PostgreSQL) and one JavaScript front-end (React, TypeScript). This is the core. A scout group or an event builds an app of its own on it, in a repository of its own, and runs it with its own database.
 
 ## The parts
 
@@ -16,10 +16,11 @@ modules/
     migrations/ its database tables
     web/        the module's pages
     tests/
+             here only an example, `stations`
 web/         starts the core's front-end, and holds the types of the whole back-end
 index.html   the page itself, with the app's title
 scripts/     pnpm dev, pnpm check and generate-api
-config/      the settings of Vite, TypeScript, Biome and the container image, and the logo for development (group/)
+config/      the settings of Vite, TypeScript and Biome
 ```
 
 The core's back-end is a few files, each about one thing:
@@ -40,13 +41,13 @@ A module's back-end is one file, `modules/<name>/server.py`, with its migrations
 
 A **module** is one feature, back-end and front-end together. The core knows no module, and no module knows another. A module uses only what `core/server/__init__.py` and `core/web/index.ts` offer. `tests/test_boundaries.py` fails when that is broken.
 
-The first module is food and health information, `modules/food_health`. Its decisions are at the end of this document. The second, `modules/camps`, is where Lägeransvarig says which camps there are and where to read who takes part. The camps themselves are kept by the core, because any module may need them.
+The group's camps are kept by the core (`core/server/camps.py`), because any module may need them. The page where someone edits them is a module's.
 
 The core holds no module's rules either. It says who someone is and which roles Scoutnet gives them, as Scoutnet gives them. What a role lets someone see is for each module to decide. The tests under `tests/` run the core with no module at all, so the core cannot come to depend on one.
 
 ## The core as a package
 
-The core can be installed from a Git tag of this repository by an app in a repository of its own, which holds that app's modules. This repository is itself such an app until its modules have moved out.
+The core can be installed from a Git tag of this repository by an app in a repository of its own, which holds that app's modules. This repository is itself such an app, with the example in `modules/stations`, which is what `pnpm dev` and `pnpm check` run here.
 
 - **Two halves, one version.** `pyproject.toml` makes `core.server` and `core.testing` a Python package. `package.json` offers `core/web` as source, with the settings and commands in `config/` and `scripts/`. An app names the same tag for both.
 - **One dependency.** An app gets React, FastAPI, Vite, pytest and the rest through the core, in the versions the core is tested with.
@@ -72,18 +73,7 @@ Both halves are found by their place in the folder, so nothing else needs to kno
 
 The front-end asks `/api/menu` what to show. The core asks each module's `menu` and leaves out the modules that answer with None. The front-end draws the menu from the answer, as a side menu on a wide screen and a tab bar on a phone. With a single entry a phone shows no tab bar, and the profile page leads back to the entry instead. A page of a module that is not shown answers as an address that does not exist. This only decides what is shown: each route still decides access for itself.
 
-## What happens when a leader opens their troop
-
-This is how the food and health module works.
-
-1. The session cookie says which member number signed in, and how. ScoutID, or a link sent to an address in Scoutnet, vouched for it.
-2. The core looks the member up in Scoutnet's member list, which it keeps in memory for 15 minutes, and finds their roles. Someone signed in by email gets no roles, so they reach only their own.
-3. The food and health module's access rules decide, from those roles, whose answers the leader may read.
-4. The answers are read and decrypted, and the read is recorded in the same transaction.
-
 ## Decisions
-
-### In the core
 
 | Decision | Why |
 |---|---|
@@ -113,30 +103,16 @@ This is how the food and health module works.
 | The front-end routes with TanStack Router | It is what Campfire and the J26 app use, so a volunteer from either feels at home, and it comes from the same makers as TanStack Query. A page's parameters are typed from its route. Links between modules are not checked, because the core finds the modules by their folder |
 | The look and the components are adapted from Campfire, in Scouterna's colors | Campfire is a Scouterna app that works well on a phone, and a member who knows one knows the other. The colors and the typefaces follow Scouterna's graphic guide. Plain CSS in layers, with no framework, as in Campfire |
 | The fonts, Inter and Season Mix, are loaded from Scouterna's CDN (`cdn.scouterna.net`) | It is there for scout groups' sites and apps, and Season Mix may not be copied. The Content-Security-Policy allows that address and no other. The browser then asks Scouterna's CDN for the fonts, so it sees the member's address |
-| A group's logo is a file the setting `LOGO_FILE` names, served at `/api/logo` | One image serves every group, as with `GROUP_NAME`. In Kubernetes the file is mounted, for example from a ConfigMap |
+| A group's logo is a file the setting `LOGO_FILE` names, served at `/api/logo` | The core belongs to no group |
 | Forms are YAML files, in a language of our own ([Forms](forms.md)) | A developer adds a question without writing a page, and every form looks and behaves the same. A form builder can write the same files one day. The language has a version and a JSON Schema, and the app checks a form when it starts |
-| Each group has its own forms, in a folder outside the image that `CONTENT_DIR` names. A module brings only an example | No two groups ask the same questions, while saving, encryption, access and logging are the same for all. A group then changes its questions without changing the code, and one image serves every group |
+| Each group has its own forms, in a folder that `CONTENT_DIR` names. A module brings only an example | No two groups ask the same questions, while saving, encryption, access and logging are the same for all. A group then changes its questions without changing the code, and one image serves every group |
 | The app refuses to start when `CONTENT_DIR` holds a form that no module in `MODULES` reads | A misspelt file name would otherwise give the example form unnoticed, and a save drops the answers to questions that are not in the form |
 | The back-end checks every answer against the form. The front-end's checks only help | A request can be made without the page. The back-end also drops answers to questions that are not shown |
 | A form file says nothing about who may see what | Access stays in each module's code, beside its other rules, and can be given by section id. The rules then stay the same whatever form a group uses. Once access is given by section, moving a question to another section does change who reads it |
 | Each module's back-end decides whether someone sees the module. A module has one menu entry | Someone who cannot use a module should not meet it. One entry each keeps the menu short enough for a phone's tab bar. The decision sits next to the module's access rules, and the front-end knows no rules. One request answers for all modules. `menu` is async because events will need the database to answer. The database is handed to it when that is built |
 
-### In the food and health module
-
-| Decision | Why |
-|---|---|
-| Only the roles avdelningsledare, vice avdelningsledare and ledare give access (`READER_ROLES`) | Troops have other roles too, such as medlemsregistrerare. Assisterande ledare are often under 18 and should not read about other children |
-| Lägeransvarig and Lägerkommitté read about those on a camp's list of participants, and only until 7 days after the camp | The roles are the group's, not a camp's, so without a list they would open everyone's answers, also those left from earlier camps. In the camps module, a camp that is over cannot be changed, since a later end would open it again |
-| Lägerkommitté gets the answers in the form's section with the id `food`, picked out by the back-end | Whoever plans the food does not need to know about illnesses. A group's form must use that id, or they see no answers |
-| Every answer is encrypted | Health information is the most sensitive thing the group holds |
-| A member's answers are kept as one encrypted JSON object, keyed by question id | The form can change without a migration. The database cannot search the answers, which it could not anyway once they are encrypted |
-| Whoever may not see a person gets "not found" | "Not allowed" would reveal who is a member |
-| A save over an answer that changed after the form was opened is refused (409) | Two guardians can change the same answer, and one must not silently undo the other |
-| Food and health are one module and one form. The health questions show only after the member consents to the group handling the answers | Every member answers the food questions, all year. The health questions matter for camps, and many members never go to one. Leaders read both, so one form keeps them together |
-| The member or a guardian can empty a section that may be left unanswered, which takes effect when saved, or remove all answers at once. Removing is refused like a save when the answer changed meanwhile, and the log records it as a change | The answers are the member's to control. They stay until removed, or until 3 months after the member leaves, and are not cleared after a camp |
-
 When one of these changes, change the table in the same commit.
 
 ## Not built yet
 
-Access for every leader at a camp, showing the board who has answered, deleting answers automatically 3 months after the member leaves the group, offline use, and a page for reading the access log.
+Offline use, a page for reading the access log, and people and roles that do not come from one group in Scoutnet, as an event needs.

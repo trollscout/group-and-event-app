@@ -7,7 +7,7 @@ The language is meant to outgrow this first version, and to be written one day b
 ## An example
 
 ```yaml
-# yaml-language-server: $schema=../../../docs/form-definition.schema.json
+# yaml-language-server: $schema=../../../node_modules/group-and-event-app/docs/form-definition.schema.json
 format: 1
 id: health
 title: Hälsa
@@ -35,7 +35,7 @@ The first line lets VS Code check the file and suggest fields as you write, with
 
 ## A group's own form
 
-1. Copy the module's example, such as `modules/food_health/forms/food_health.yaml`, to a folder of the group's own. Keep the file's name, which is the module's name.
+1. Copy the module's example, `modules/<name>/forms/<name>.yaml`, to a folder of the group's own. Keep the file's name, which is the module's name.
 2. Change the questions. Remove the first line, or change its path so that it leads to `docs/form-definition.schema.json`.
 3. Name the folder in `CONTENT_DIR`, and restart the app. It also has to be restarted after each later change.
 

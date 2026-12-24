@@ -1,8 +1,10 @@
 # group-and-event-app
 
-A web app where a scout group collects health information about its members, and where the leaders who need it can read it.
+The core of an app for a scout group or an event. It signs people in with ScoutID or a link sent by email, knows the members and their roles from Scoutnet, draws the page, and keeps forms, encryption and an access log ready for the modules to use.
 
-**Status:** under development, and not ready for real health information. You can sign in with ScoutID or a link sent by email. The first module, food and health, has a form that members fill in, and leaders can read the answers from the troops they lead. Lägeransvarig and Lägerkommitté can read about a camp's participants. Access for every leader at a camp is not built yet. [The project brief](docs/project-brief.md) says what the app will become and who may see what.
+What the app is for comes from its modules, and they live in a repository of their own together with the group's or event's settings. Trollbäckens Scoutkår's is the first. `modules/stations` here is a small example.
+
+**Status:** under development, and not ready for real health information. [The project brief](docs/project-brief.md) says what it is meant to be.
 
 ## Run it
 
@@ -19,7 +21,7 @@ pnpm dev
 
 The first time, it creates `.env` and asks you to fill in the keys. Then open <http://localhost:5173> and sign in with your own ScoutID.
 
-The app shows only the modules named in `MODULES` in `.env`. Set it to `food_health,camps` for food and health information and the camps.
+The app shows only the modules named in `MODULES` in `.env`.
 
 The member list is read once and kept in `.cache/`, which git ignores. Delete the file to read a fresh list. It holds your members' personal data: keep it on your own computer, and never let it into the repository, a test or an AI prompt.
 
@@ -41,9 +43,9 @@ pnpm check              # everything a change must pass
 - [How it is built](docs/architecture.md), and why. Read this first.
 - [`AGENTS.md`](AGENTS.md) has the rules for working in the code, for people and AI agents alike. You do not need an AI agent to contribute.
 
-## Install it for a scout group
+## Build an app on it
 
-The core of this app is being separated from the modules, so that each group or event builds an app of its own, as [How it is built](docs/architecture.md#the-core-as-a-package) describes. Until then, one image fits every group. GitHub builds it for each push to `main` and publishes it as `ghcr.io/trollscout/food-and-health-app`, with the first seven characters of the commit as its tag. `pnpm build:image` builds it on your own computer. [`.env.example`](.env.example) lists the settings. The modules come with example forms, and a group writes its own as [Forms](docs/forms.md#a-groups-own-form) describes. The database tables are created and updated when the app starts.
+An app is a repository with its own modules, which installs the core from a Git tag here. [The core as a package](docs/architecture.md#the-core-as-a-package) says how, and what a new version may change. [`.env.example`](.env.example) lists the settings. The database tables are created and updated when the app starts.
 
 ## License
 

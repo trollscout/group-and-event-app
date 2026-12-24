@@ -1,6 +1,0 @@
-@layer screen {
-  .row .form-answers {
-    font-size: var(--font-size-value);
-    margin-top: 2px;
-  }
-}

@@ -43,7 +43,7 @@ def settings(settings, monkeypatch, tmp_path):
 async def test_built_files_are_kept_but_the_start_page_is_asked_for_again(browser):
     client = await browser()
     assert "immutable" in (await client.get("/assets/index-NEW.js")).headers["Cache-Control"]
-    start = await client.get("/food_health/troops/101")
+    start = await client.get("/stations/1")
     assert start.text == "<!doctype html>"
     assert start.headers["Cache-Control"] == "no-cache"
 

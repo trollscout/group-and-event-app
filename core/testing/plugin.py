@@ -39,7 +39,7 @@ def settings() -> Settings:
         SESSION_SECRET="not-a-secret" * 4,
         ENCRYPTION_KEYS=Fernet.generate_key().decode(),
         SCOUTID_ISSUER=f"{HOME}/fake-scoutid",
-        SCOUTID_CLIENT_ID="food-and-health-app",
+        SCOUTID_CLIENT_ID="made-up-client",
         SCOUTID_CLIENT_SECRET="not-a-secret",
         SCOUTNET_URL="http://scoutnet",
         SCOUTNET_GROUP_ID="1",
