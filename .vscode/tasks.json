@@ -5,7 +5,8 @@
       // Keeps running when the debugger stops, so the next start is quick.
       "label": "Everything but the back-end",
       "type": "shell",
-      "command": "pnpm dev --no-backend",
+      // Not through pnpm, which does not pass on that VSCode ends the task.
+      "command": "scripts/dev --no-backend",
       "isBackground": true,
       "problemMatcher": {
         "owner": "dev",

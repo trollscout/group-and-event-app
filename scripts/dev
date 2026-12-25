@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Start everything for development on http://localhost:5173. Ctrl-C stops it, apart from the database.
+# Start everything for development on http://localhost:5173. Ctrl-C or closing the terminal stops it, apart from
+# the database.
 # With --no-backend it leaves out the back-end, for when VSCode runs that in its debugger. Goes with --example too.
 # With --ui it starts only what shows the components, on http://localhost:5173/ui. That needs no keys.
 # With --example it runs the app's own example.py, which starts it with made-up people. That needs no keys either.
@@ -21,7 +22,16 @@ if [ -n "$example" ] && [ ! -f example.py ]; then
   exit 1
 fi
 prepare
-if [ -n "$ui" ]; then exec node_modules/.bin/vite --config "$core/config/web/vite.config.js" --open /ui; fi
+
+trap 'kill $(jobs -p) 2>/dev/null || true; wait' EXIT
+# pnpm keeps to itself that its terminal was closed, so look for it here. Ends when the terminal is gone, and
+# `wait -n` below then ends the rest.
+if [ -t 1 ]; then while [ -t 1 ]; do sleep 1; done & fi
+if [ -n "$ui" ]; then
+  node_modules/.bin/vite --config "$core/config/web/vite.config.js" --open /ui &
+  wait -n
+  exit
+fi
 start_database
 backend=core.server.app:create_app
 if [ -n "$example" ]; then
@@ -43,7 +53,6 @@ if [ -n "$missing" ]; then
   exit 1
 fi
 
-trap 'kill $(jobs -p) 2>/dev/null || true; wait' EXIT
 # Answers on 8125 for SMTP, for those who point SMTP_PORT at it instead of a real mail relay.
 uv run uvicorn core.testing.mail_catcher:app --port 8101 --log-level warning &
 if [ -n "$run_backend" ]; then
