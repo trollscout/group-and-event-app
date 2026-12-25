@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { lina, openApp } from "./testing";
+import { lina, openApp, testkåren } from "./testing";
 
 afterEach(() => {
   cleanup();
@@ -21,10 +21,11 @@ const members = [
 ];
 
 /** Open the page, and collect who we asked to become. The back-end refuses, so the page stays. */
-function open() {
+function open({ email_login = false } = {}) {
   const sent: unknown[] = [];
   openApp("/impersonation", {
     me: { ...lina, may_impersonate: true },
+    installation: { ...testkåren, email_login },
     answer: async (request) => {
       if (request.method !== "POST") return Response.json(members);
       sent.push(await request.json());
@@ -47,9 +48,15 @@ test("search for a member and become them", async () => {
 });
 
 test("become someone as signed in by email", async () => {
-  const sent = open();
-  fireEvent.click(await screen.findByRole("checkbox", { name: /Som inloggad med e-post/ }));
+  const sent = open({ email_login: true });
+  fireEvent.click(await screen.findByRole("checkbox", { name: /^Visa som inloggad med e-post/ }));
   fireEvent.click(await screen.findByRole("button", { name: /^Lina Ledarsson/ }));
   await screen.findByRole("alert");
   expect(sent).toEqual([{ member_no: 9001, signed_in_with: "email" }]);
+});
+
+test("email is no choice where nobody can sign in with it", async () => {
+  open();
+  await screen.findByRole("button", { name: /^Lina Ledarsson/ });
+  expect(screen.queryByRole("checkbox")).toBeNull();
 });

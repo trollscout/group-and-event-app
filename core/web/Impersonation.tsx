@@ -2,7 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { api, read } from "./backend/client";
 import { NotFound } from "./Profile";
-import { useMe } from "./session";
+import { useInstallation, useMe } from "./session";
 import { Card, Choice, Initials, Loaded, Notice, Page, Row, SearchList } from "./ui/components";
 
 /** Choose a member to see the app as. Only in test versions, and the back-end decides where that is. */
@@ -13,6 +13,7 @@ export function Impersonation() {
 }
 
 function Choose() {
+  const installation = useInstallation();
   const [byEmail, setByEmail] = useState(false);
   const targets = useQuery({
     queryKey: ["impersonation"],
@@ -34,13 +35,15 @@ function Choose() {
       <p className="hint">
         Du ser och kan göra precis det som personen kan, tills du går tillbaka till dig själv.
       </p>
-      <Choice
-        type="checkbox"
-        label="Som inloggad med e-post"
-        description="För att se vad som finns kvar utan ScoutID."
-        checked={byEmail}
-        onChange={(event) => setByEmail(event.target.checked)}
-      />
+      {installation.data?.email_login && (
+        <Choice
+          type="checkbox"
+          label="Visa som inloggad med e-post i stället för med ScoutID"
+          description="Detta kan ge lägre behörighet."
+          checked={byEmail}
+          onChange={(event) => setByEmail(event.target.checked)}
+        />
+      )}
       {become.isError && (
         <Notice tone="danger" alert>
           Det gick inte att byta. Försök igen.
