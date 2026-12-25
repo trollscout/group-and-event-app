@@ -10,7 +10,7 @@ from typing import Annotated
 
 from cryptography.fernet import Fernet, MultiFernet
 from fastapi import Depends, Request
-from psycopg import AsyncConnection
+from psycopg import AsyncConnection, sql
 from psycopg_pool import AsyncConnectionPool
 
 log = logging.getLogger(__name__)
@@ -20,8 +20,18 @@ CORE_MIGRATIONS = Path(__file__).parent / "migrations"
 _LOCK = 7261
 
 
-async def migrate(db: AsyncConnection, folders: dict[str, Path]) -> None:
+def connect(url: str, schema: str) -> AsyncConnectionPool:
+    """Connections, not opened yet, that find and create tables in `schema` alone.
+
+    The SQL can then name its tables without saying where they are. Another app's are not found by mistake.
+    """
+    return AsyncConnectionPool(url, kwargs={"options": f"-c search_path={schema}"}, open=False)
+
+
+async def migrate(db: AsyncConnection, folders: dict[str, Path], schema: str = "public") -> None:
     """Run every migration that has not run yet, all or nothing. `folders` maps an owner to its files.
+
+    Makes `schema` if it is missing. The connection must already use it, as those from `connect` do.
 
     An owner's files run in the order of their names: `001_tables.sql`, then `002_…`. The `migration` table
     records what has run, so a database gets only the files that are new to it.
@@ -31,6 +41,9 @@ async def migrate(db: AsyncConnection, folders: dict[str, Path]) -> None:
     """
     async with db.transaction():
         await db.execute("SELECT pg_advisory_xact_lock(%s)", (_LOCK,))
+        # Not CREATE SCHEMA IF NOT EXISTS, which demands the right to create one even when it is there.
+        if not await (await db.execute("SELECT 1 FROM pg_namespace WHERE nspname = %s", (schema,))).fetchone():
+            await db.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
         await db.execute("CREATE TABLE IF NOT EXISTS migration (owner text, name text, PRIMARY KEY (owner, name))")
         rows = await db.execute("SELECT owner, name FROM migration")
         done = set(await rows.fetchall())

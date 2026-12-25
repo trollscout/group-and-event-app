@@ -19,23 +19,31 @@ from core.server.app import create_app
 from core.server.camps import NewCamp
 from core.server.config import Settings
 from core.server.members import today
+from core.testing.database import development_database
 from core.testing.fakes import services
 from core.testing.fakes.services import app as fakes
 from core.testing.mail_catcher import FakeSmtp
 
 HOME = "http://localhost:5173"
-DATABASE = os.environ.get("TEST_DATABASE_URL", "postgresql://app:app@localhost:5433/test")
+
+
+@pytest.fixture(scope="session")
+def database_url(pytestconfig) -> str:
+    if url := os.environ.get("TEST_DATABASE_URL"):
+        return url
+    _, port = development_database(pytestconfig.rootpath)
+    return f"postgresql://app:app@localhost:{port}/test"
 
 
 @pytest.fixture
-def settings() -> Settings:
+def settings(database_url) -> Settings:
     return Settings(
         _env_file=None,
         PUBLIC_URL=HOME,
         GROUP_NAME="Testkåren",
         # The core is tested alone. A module's own tests, in modules/<name>/tests, add the module.
         MODULES=[],
-        DATABASE_URL=DATABASE,
+        DATABASE_URL=database_url,
         SESSION_SECRET="not-a-secret" * 4,
         ENCRYPTION_KEYS=Fernet.generate_key().decode(),
         SCOUTID_ISSUER=f"{HOME}/fake-scoutid",
@@ -48,15 +56,15 @@ def settings() -> Settings:
 
 
 @pytest.fixture
-async def db():
+async def db(database_url):
     """A connection to an emptied test database."""
-    server, name = DATABASE.rsplit("/", 1)
+    server, name = database_url.rsplit("/", 1)
     # The whole schema is dropped below, so refuse to touch anything that is not plainly a test database.
     assert "test" in name, "TEST_DATABASE_URL must name a test database"
     async with await psycopg.AsyncConnection.connect(f"{server}/postgres", autocommit=True) as admin:
         if not await (await admin.execute("SELECT 1 FROM pg_database WHERE datname = %s", (name,))).fetchone():
             await admin.execute(f'CREATE DATABASE "{name}"')
-    async with await psycopg.AsyncConnection.connect(DATABASE, autocommit=True) as connection:
+    async with await psycopg.AsyncConnection.connect(database_url, autocommit=True) as connection:
         await connection.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public")
         yield connection
 

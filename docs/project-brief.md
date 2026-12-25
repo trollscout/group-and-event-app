@@ -18,7 +18,7 @@ It began as Trollbäckens Scoutkår's app for food and health information. That 
 
 - The core is called `group-and-event-app` and has the MIT license. One team looks after it, and each app's own team after that app (2026-12-24).
 - Modules are copied and changed between apps, not shared (2026-12-24).
-- Each app runs its own instance, with its own database.
+- Each app runs its own instance, with its own database, or its own schema in a database that a group's apps share (2026-12-25).
 - Modules run in the app's own page, not in iframes.
 - The user interface builds on Campfire's: a small set of components with its names and look, which a module is put together from (2026-12-24).
 - The code lives in the `trollscout` GitHub organization. A move to Scouterna's organization is considered when the architecture is stable.

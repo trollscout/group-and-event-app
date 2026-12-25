@@ -1,6 +1,6 @@
 # How it is built
 
-One Python back-end (FastAPI, PostgreSQL) and one JavaScript front-end (React, TypeScript). This is the core. A scout group or an event builds an app of its own on it, in a repository of its own, and runs it with its own database.
+One Python back-end (FastAPI, PostgreSQL) and one JavaScript front-end (React, TypeScript). This is the core. A scout group or an event builds an app of its own on it, in a repository of its own, and runs it with its own database, or its own schema in a shared one.
 
 ## The parts
 
@@ -54,6 +54,7 @@ The core can be installed from a Git tag of this repository by an app in a repos
 - **One dependency.** An app gets React, FastAPI, Vite, pytest and the rest through the core, in the versions the core is tested with.
 - **Two settings an app must have.** `publicHoistPattern: ["*"]` in its `pnpm-workspace.yaml`, or the commands and the modules cannot find the tools and libraries that come through the core. The `[tool.ruff]` and `[tool.pytest.ini_options]` parts of the core's `pyproject.toml`, since those tools read only the app's own.
 - **The current folder is the app.** The core looks there for `modules/`, `dist/`, `index.html`, `web/` and the logo, `logo.png` or `.svg`, `.jpg`, `.jpeg` or `.webp`, and so do the commands `app-dev`, `app-check` and `app-generate-api`.
+- **An app can have a development database of its own.** `[tool.group-and-event-app.database]` in its `pyproject.toml` names a `container` and a `port`, which `app-dev`, `app-check` and the tests use. The port in the app's `.env.example` and `.env` must be the same. Without it the app shares the core's container, on port 5433.
 - **The app names itself in its `index.html`.** `<title>` is its name and `<meta name="description">` is what the sign-in page says it is for. The group's or event's own name is `GROUP_NAME`.
 - **Two API descriptions.** `core/web/backend/` describes the core's own routes. `web/` describes them with the modules' routes, and `web/api.d.ts` gives those types to `api` from `@core`.
 
@@ -103,6 +104,7 @@ The start page shows a card from each of those modules that has one, in the orde
 | Mail goes through an SMTP relay, with Python's own `smtplib`, after the page has answered | No new dependency. The answer comes as quickly whether or not anything matched. Nothing is queued, so a lost mail is asked for again |
 | While `DEMO` is on, mail goes only to `DEMO_MAIL_TO` | A test version that reads the real member list cannot mail real guardians |
 | Plain SQL, in queries and in numbered migration files | There are few tables, and nobody needs to learn an ORM. Each module carries its own files |
+| An app's tables are in a PostgreSQL schema of its own where it shares a database (`DATABASE_SCHEMA`, 2026-12-25) | A group can have one database for several apps. The core points every connection at the schema, so no query or migration names it, and a module cannot reach another app's table by leaving something out. A prefix on every table would have to be written into all of them. A schema keeps names apart, not readers: apps that sign in to the database as the same role can read each other's tables |
 | The front-end's types are generated from the back-end | A changed route breaks the build instead of the app |
 | The front-end routes with TanStack Router | It is what Campfire and the J26 app use, so a volunteer from either feels at home, and it comes from the same makers as TanStack Query. A page's parameters are typed from its route. Links between modules are not checked, because the core finds the modules by their folder |
 | The look and the components are adapted from Campfire, in Scouterna's colors | Campfire is a Scouterna app that works well on a phone, and a member who knows one knows the other. The colors and the typefaces follow Scouterna's graphic guide. Plain CSS in layers, with no framework, as in Campfire |

@@ -16,7 +16,6 @@ from pathlib import Path
 import httpx2
 from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
-from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel
 from starlette.middleware.sessions import SessionMiddleware
 
@@ -25,7 +24,7 @@ from .auth import AccessLogger, CurrentSession, MayImpersonate, Method, Viewer, 
 from .camps import CampRegister
 from .config import Settings
 from .members import AddressField, Member, MemberList, Members, ScoutnetReader
-from .storage import CORE_MIGRATIONS, Encrypter, migrate
+from .storage import CORE_MIGRATIONS, Encrypter, connect, migrate
 
 log = logging.getLogger(__name__)
 
@@ -206,13 +205,12 @@ def create_app(settings: Settings | None = None, transport: httpx2.AsyncBaseTran
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         async with (
-            AsyncConnectionPool(settings.DATABASE_URL, open=False) as database,
+            connect(settings.DATABASE_URL, settings.DATABASE_SCHEMA) as database,
             httpx2.AsyncClient(transport=transport) as http,
         ):
             async with database.connection() as db:
-                await migrate(
-                    db, {"core": CORE_MIGRATIONS} | {m.name: m.migrations for m in modules if m.migrations}
-                )
+                folders = {"core": CORE_MIGRATIONS} | {m.name: m.migrations for m in modules if m.migrations}
+                await migrate(db, folders, settings.DATABASE_SCHEMA)
             app.state.database = database
             app.state.scoutnet = ScoutnetReader(
                 http,

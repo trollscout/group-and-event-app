@@ -6,6 +6,7 @@ the fake ScoutID has a page to choose who to be. Nothing is read from `.env`, wh
 """
 
 from html import escape
+from pathlib import Path
 
 from cryptography.fernet import Fernet
 from fastapi import Request
@@ -14,6 +15,7 @@ from httpx2 import ASGITransport
 
 from core.server.app import create_app
 from core.server.config import Settings
+from core.testing.database import development_database
 from core.testing.fakes.people import OUTSIDER, PEOPLE
 from core.testing.fakes.services import app as fakes
 from modules.stations.camp import PEOPLE as CAMP
@@ -23,13 +25,14 @@ FAKE_SCOUTID = "/fake-scoutid"
 
 
 def create():
+    _, port = development_database(Path.cwd())
     settings = Settings(
         _env_file=None,
         PUBLIC_URL=HOME,
         GROUP_NAME="Distriktslägret",
         MODULES=["stations"],
         # A database of its own, beside the one `pnpm dev` keeps real members' answers in.
-        DATABASE_URL="postgresql://app:app@localhost:5433/example",
+        DATABASE_URL=f"postgresql://app:app@localhost:{port}/example",
         # Always the same, so that a restart signs nobody out. They protect nothing: everyone here is made up.
         SESSION_SECRET="made-up-secret" * 3,  # noqa: S106
         ENCRYPTION_KEYS=Fernet.generate_key().decode(),

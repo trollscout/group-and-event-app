@@ -1,5 +1,6 @@
 """Settings, read from the environment. `.env.example` describes each one."""
 
+import re
 from pathlib import Path
 from typing import Annotated
 from urllib.parse import urlsplit
@@ -23,6 +24,8 @@ class Settings(BaseSettings):
     IMPERSONATOR_ROLES: Annotated[list[str], NoDecode] = []
 
     DATABASE_URL: str
+    # The PostgreSQL schema the app's tables are in, so that several apps can share one database.
+    DATABASE_SCHEMA: str = "public"
     SESSION_SECRET: str
     ENCRYPTION_KEYS: Annotated[list[str], NoDecode]
 
@@ -63,6 +66,14 @@ class Settings(BaseSettings):
         if url.scheme != "https" and url.hostname != "localhost":
             raise ValueError("must be https, because the session cookie would otherwise travel in clear text")
         return value.rstrip("/")
+
+    @field_validator("DATABASE_SCHEMA")
+    @classmethod
+    def _plain_name(cls, value: str) -> str:
+        # Never needs quoting. PostgreSQL cuts longer names, and keeps those that start with pg_ for itself.
+        if not re.fullmatch(r"(?!pg_)[a-z_][a-z0-9_]{0,62}", value):
+            raise ValueError("must be a-z, 0-9 and _, at most 63 of them, not starting with a digit or pg_")
+        return value
 
     @field_validator("SCOUTID_ISSUER", "SCOUTNET_URL")
     @classmethod

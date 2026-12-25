@@ -35,17 +35,28 @@ prepare() {
   fi
 }
 
-# A throwaway PostgreSQL on port 5433. Remove it with: podman rm -f -v food-and-health-app-db
+# A throwaway PostgreSQL, in the container and on the port the app names, see core/testing/database.py.
+# Remove it with podman rm -f -v and the container's name.
 start_database() {
-  "$engine" start food-and-health-app-db >/dev/null 2>&1 ||
-    "$engine" run -d --name food-and-health-app-db -p 127.0.0.1:5433:5432 \
+  local named port
+  named=$(uv run python -m core.testing.database) || exit 1
+  read -r database port <<<"$named"
+  "$engine" start "$database" >/dev/null 2>&1 ||
+    "$engine" run -d --name "$database" -p "127.0.0.1:$port:5432" \
       -e POSTGRES_USER=app -e POSTGRES_PASSWORD=app docker.io/library/postgres:17-alpine >/dev/null
+  # A container keeps the port it was made with, and the check below runs inside it, so it would not notice.
+  if ! "$engine" port "$database" 5432/tcp | grep -q ":$port\$"; then
+    echo "The container $database does not answer on port $port, which pyproject.toml names. It has:" >&2
+    "$engine" port "$database" >&2
+    echo "Name that port instead, or another container. Removing the container deletes what is in it." >&2
+    exit 1
+  fi
   for _ in $(seq 60); do
     # Over TCP, because the image answers on its socket before it is done setting up.
-    "$engine" exec food-and-health-app-db pg_isready -q -h 127.0.0.1 -U app && return
+    "$engine" exec "$database" pg_isready -q -h 127.0.0.1 -U app && return
     sleep 0.5
   done
-  echo "The database did not start. See: $engine logs food-and-health-app-db" >&2
+  echo "The database did not start. See: $engine logs $database" >&2
   exit 1
 }
 

@@ -17,7 +17,7 @@ backend=core.server.app:create_app
 if [ "${1:-}" = --example ]; then
   backend=scripts.example:create
   # Left as it is if it is there already.
-  "$engine" exec food-and-health-app-db createdb -U app example 2>/dev/null || true
+  "$engine" exec "$database" createdb -U app example 2>/dev/null || true
 elif [ ! -f .env ]; then
   cp .env.example .env
   uv run python - >>.env <<'PY'
