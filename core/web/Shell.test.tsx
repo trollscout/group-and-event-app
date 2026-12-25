@@ -66,6 +66,19 @@ test("someone signed out is asked to sign in", async () => {
   expect(screen.queryByLabelText("E-postadress")).toBeNull();
 });
 
+test("signing in leads back to the page one was on its way to", async () => {
+  const installation = { ...testkåren, email_login: true };
+  const sent = open("/packing/days/1?login=failed&show=all#top", { me: signedOut, installation });
+  const scoutid = await screen.findByRole("link", { name: "Logga in med ScoutID" });
+  const wanted = "/packing/days/1?show=all#top";
+  expect(scoutid.getAttribute("href")).toBe(`/auth/login?to=${encodeURIComponent(wanted)}`);
+  await userEvent.type(screen.getByLabelText(/personnummer eller medlemsnummer/), "9011");
+  await userEvent.type(screen.getByLabelText("E-postadress"), "maria.ek@example.org");
+  await userEvent.click(screen.getByRole("button", { name: "Skicka länk" }));
+  await screen.findByRole("status");
+  expect(sent[0]?.body).toMatchObject({ to: wanted });
+});
+
 test("a failed sign-in says so", async () => {
   open("/?login=failed", { me: signedOut });
   expect((await screen.findByRole("alert")).textContent).toContain("Inloggningen gick inte igenom");
@@ -80,7 +93,7 @@ test("where email sign-in is on, a link can be asked for", async () => {
   expect((await screen.findByRole("status")).textContent).toContain("Om uppgifterna stämmer");
   expect(screen.getByText(/Kontakta it@example.org/)).toBeTruthy();
   expect(sent).toEqual([
-    { url: "/api/email-login", body: { number: "20150517-7898", email: "maria.ek@example.org" } },
+    { url: "/api/email-login", body: { number: "20150517-7898", email: "maria.ek@example.org", to: "/" } },
   ]);
 });
 
@@ -91,8 +104,17 @@ test("a sign-in link signs in only when its button is pressed", async () => {
   const button = await screen.findByRole("button", { name: "Logga in" });
   expect(sent).toEqual([]);
   await userEvent.click(button);
-  await vi.waitFor(() => expect(assign).toHaveBeenCalledWith("/"));
+  await vi.waitFor(() => expect(assign).toHaveBeenCalledWith(`${window.location.origin}/`));
   expect(sent).toEqual([{ url: "/api/email-login/redeem", body: { secret: "the-secret-from-the-mail" } }]);
+});
+
+test.each(["/packing/days/1?show=all#top", "//example.org"])("a sign-in link opens %s here", async (to) => {
+  const assign = vi.fn();
+  vi.stubGlobal("location", { ...window.location, assign, hash: `#the-secret${to}` });
+  const sent = open("/email-link", { me: signedOut });
+  await userEvent.click(await screen.findByRole("button", { name: "Logga in" }));
+  await vi.waitFor(() => expect(assign).toHaveBeenCalledWith(window.location.origin + to));
+  expect(sent[0]?.body).toEqual({ secret: "the-secret" });
 });
 
 test("a used or old link says so", async () => {

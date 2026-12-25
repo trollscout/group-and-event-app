@@ -14,7 +14,7 @@ from pydantic import ValidationError
 from core.server.config import Settings
 from core.server.email_login import Mailer
 from core.testing.fakes.people import PERSONAL, personal_number
-from core.testing.plugin import secret_in, with_email_login
+from core.testing.plugin import HOME, secret_in, with_email_login
 
 ALVA = personal_number(*PERSONAL[9011][:2])  # 20150517-789x
 ASTA = personal_number(*PERSONAL[9006][:2])
@@ -50,6 +50,19 @@ async def test_a_guardian_signs_in_as_the_child(browser, mail_relay):
     assert (await redeem(client, mail)).status_code == 204
     me = (await client.get("/api/me")).json()
     assert (me["member_no"], me["signed_in_with"], me["address_field"]) == (9011, "email", "guardian_2")
+
+
+@pytest.mark.parametrize(
+    ("to", "ending"),
+    [("/packing?show=all#top", "/packing?show=all#top"), ("/", ""), ("https://example.org/", ""), ("/a b", "")],
+)
+async def test_the_link_leads_to_the_page_one_wanted(browser, mail_relay, to, ending):
+    client = await browser()
+    wanted = {"number": "9011", "email": "johan.ek@example.org", "to": to}
+    assert (await client.post("/api/email-login", json=wanted)).status_code == 202
+    (mail,) = mail_relay.inbox
+    assert f"{HOME}/email-link#{secret_in(mail)}{ending}" in mail.get_content().split()
+    assert (await redeem(client, mail)).status_code == 204
 
 
 @pytest.mark.parametrize(

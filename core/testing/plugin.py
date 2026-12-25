@@ -94,9 +94,9 @@ async def browser(app):
         await client.aclose()
 
 
-async def pick_person(client: httpx2.AsyncClient, member_no: int) -> str:
+async def pick_person(client: httpx2.AsyncClient, member_no: int, login: str = "/auth/login") -> str:
     """Go to ScoutID and choose a person there. Returns the address ScoutID sends the browser back to."""
-    to_scoutid = (await client.get("/auth/login")).headers["location"]
+    to_scoutid = (await client.get(login)).headers["location"]
     asked = dict(httpx2.QueryParams(urlsplit(to_scoutid).query))
     assert asked["code_challenge_method"] == "S256"
     wanted = {name: asked[name] for name in ("redirect_uri", "state", "nonce", "code_challenge")}
@@ -189,4 +189,4 @@ def by_email(browser, mail_relay):
 
 def secret_in(mail) -> str:
     """The secret in a sign-in link."""
-    return re.search(r"/email-link#(\S+)", mail.get_content())[1]
+    return re.search(r"/email-link#([^\s/]+)", mail.get_content())[1]

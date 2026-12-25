@@ -24,7 +24,7 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, FastAPI, HTTPException, Request
 from pydantic import BaseModel, StringConstraints
 
-from .auth import Session, address_tag, start_session
+from .auth import Session, address_tag, page_after_sign_in, start_session
 from .config import Settings
 from .members import AddressField, Member, MemberList, Members
 from .storage import Database
@@ -53,6 +53,8 @@ class LinkRequest(BaseModel):
             pattern=r"^[^@\s,;<>()\"]+@[^@\s,;<>()\"]+$",
         ),
     ]
+    # The page to open once signed in.
+    to: str = "/"
 
 
 class Link(BaseModel):
@@ -136,9 +138,11 @@ async def _send_link_or_refusal(app: FastAPI, members: MemberList, wanted: LinkR
     except Exception as error:  # nobody waits for this, so the log is the only trace
         log.error("Could not store a sign-in link: %s", type(error).__name__)
         return
-    await app.state.mailer.send(
-        wanted.email, *link_mail(settings, member, f"{settings.PUBLIC_URL}/email-link#{secret}")
-    )
+    # In the link, since it may be opened in another browser than the one that asked. The secret has no slash,
+    # so the page's address begins at the first one.
+    to = page_after_sign_in(wanted.to)
+    link = f"{settings.PUBLIC_URL}/email-link#{secret}{'' if to == '/' else to}"
+    await app.state.mailer.send(wanted.email, *link_mail(settings, member, link))
 
 
 @router.post("/redeem", status_code=204)

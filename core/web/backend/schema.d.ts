@@ -162,6 +162,11 @@ export interface components {
             number: string;
             /** Email */
             email: string;
+            /**
+             * To
+             * @default /
+             */
+            to: string;
         };
         /** Me */
         Me: {

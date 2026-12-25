@@ -1,12 +1,15 @@
 import { useMutation } from "@tanstack/react-query";
 import type { FormEvent } from "react";
 import { ApiError, api, read } from "./backend/client";
+import { useThisPage } from "./session";
 import { Button, Notice } from "./ui/components";
 
 /** Ask for a sign-in link. The answer is the same whether or not the number and address matched. */
 export function EmailLogin({ contact }: { contact: string | null }) {
+  const to = useThisPage();
   const send = useMutation({
-    mutationFn: (body: { number: string; email: string }) => read(api.POST("/api/email-login", { body })),
+    mutationFn: (body: { number: string; email: string }) =>
+      read(api.POST("/api/email-login", { body: { ...body, to } })),
   });
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -66,10 +69,13 @@ export function EmailLogin({ contact }: { contact: string | null }) {
 /** Where a sign-in link leads. A button, since some mail filters open links and would use them up. */
 export function EmailLink() {
   // The secret is in the fragment, which the browser never sends to a server.
-  const secret = window.location.hash.slice(1);
+  // After it comes the page to open, if someone was on their way to one.
+  const [, secret = "", to = "/"] = window.location.hash.match(/^#([^/]*)(\/.*)?$/) ?? [];
+  // With the origin, since a browser reads `//example.org` as another site.
+  const wanted = window.location.origin + to;
   const use = useMutation({
     mutationFn: () => read(api.POST("/api/email-login/redeem", { body: { secret } })),
-    onSuccess: () => window.location.assign("/"),
+    onSuccess: () => window.location.assign(wanted),
   });
   if (use.isError) {
     const used = use.error instanceof ApiError && use.error.status === 400;
@@ -84,7 +90,7 @@ export function EmailLink() {
               ? "Länken fungerar inte. Den gäller i 15 minuter och kan bara användas en gång."
               : "Något gick fel. Försök igen om en stund."}
           </Notice>
-          <Button href="/" label="Be om en ny länk" />
+          <Button href={wanted} label="Be om en ny länk" />
         </div>
       </>
     );

@@ -313,6 +313,11 @@
             "minLength": 3,
             "pattern": "^[^@\\s,;<>()\\\"]+@[^@\\s,;<>()\\\"]+$",
             "title": "Email"
+          },
+          "to": {
+            "type": "string",
+            "title": "To",
+            "default": "/"
           }
         },
         "type": "object",

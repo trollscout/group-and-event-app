@@ -1,4 +1,5 @@
 import time
+from urllib.parse import quote
 
 import httpx2
 import pytest
@@ -51,6 +52,41 @@ async def test_sign_in_started_by_someone_else_is_refused(browser):
     response = await victim.get(await pick_person(attacker, 9001))
     assert response.headers["location"].endswith("?login=failed")
     assert (await victim.get("/api/me")).status_code == 401
+
+
+WANTED = "/packing/days/1?show=all#top"
+
+
+async def test_sign_in_leads_to_the_page_one_wanted(browser):
+    client = await browser()
+    back = await pick_person(client, 9001, f"/auth/login?to={quote(WANTED, safe='')}")
+    assert (await client.get(back)).headers["location"] == HOME + WANTED
+    assert (await client.get("/api/me")).status_code == 200
+
+
+async def test_a_failed_sign_in_keeps_the_page_one_wanted(browser):
+    client = await browser()
+    await client.get("/auth/login", params={"to": WANTED})
+    response = await client.get("/auth/callback?error=access_denied")
+    assert response.headers["location"] == f"{HOME}/packing/days/1?show=all&login=failed#top"
+
+
+@pytest.mark.parametrize(
+    ("to", "leads_to"),
+    [
+        ("https://example.org/", "/"),
+        ("@example.org", "/"),
+        (".example.org", "/"),
+        ("/a\r\nSet-Cookie: a=b", "/"),
+        ("/" + "a" * 1000, "/"),
+        # Another site if it stood alone, but not after our own address.
+        ("//example.org", "//example.org"),
+    ],
+)
+async def test_sign_in_never_leads_to_another_site(browser, to, leads_to):
+    client = await browser()
+    back = await pick_person(client, 9001, f"/auth/login?to={quote(to, safe='')}")
+    assert (await client.get(back)).headers["location"] == HOME + leads_to
 
 
 async def test_sign_out_ends_the_session_here_and_at_scoutid(browser):

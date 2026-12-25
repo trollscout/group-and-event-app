@@ -12,6 +12,7 @@ Routes ask for the signed-in member as `Viewer`. It is looked up in the member l
 import hashlib
 import hmac
 import logging
+import re
 import time
 from collections.abc import Iterable
 from dataclasses import dataclass, field, fields, replace
@@ -220,24 +221,33 @@ def create_oauth(settings: Settings, **client_options) -> OAuth:
     return oauth
 
 
+def page_after_sign_in(to: str) -> str:
+    """The page someone wanted when they were asked to sign in, or the start page if `to` is not an address.
+    Always put it after `PUBLIC_URL`, never alone: a browser reads `//example.org` as another site.
+    """
+    # A limit, because it is kept in the session cookie, which browsers drop when it grows past 4 kB.
+    return to if re.fullmatch(r"/[!-~]{0,999}", to) else "/"
+
+
 @scoutid_router.get("/login")
-async def login(request: Request):
+async def login(request: Request, to: str = "/"):
+    request.session["to"] = page_after_sign_in(to)
     callback = f"{request.app.state.settings.PUBLIC_URL}/auth/callback"
     return await request.app.state.oauth.scoutid.authorize_redirect(request, callback)
 
 
 @scoutid_router.get("/callback")
 async def callback(request: Request):
-    home = f"{request.app.state.settings.PUBLIC_URL}/"
+    wanted = f"{request.app.state.settings.PUBLIC_URL}{request.session.get('to', '/')}"
     try:
         token = await request.app.state.oauth.scoutid.authorize_access_token(request)
         member_no = int(token["userinfo"]["scoutnet_member_no"])
     except (OAuthError, JoseError, KeyError, ValueError) as error:
         log.warning("Sign-in failed: %s", type(error).__name__)
         request.session.clear()
-        return RedirectResponse(f"{home}?login=failed", 303)
+        return RedirectResponse(str(httpx2.URL(wanted).copy_merge_params({"login": "failed"})), 303)
     start_session(request, Session(member_no, "scoutid"))
-    return RedirectResponse(home, 303)
+    return RedirectResponse(wanted, 303)
 
 
 @scoutid_router.post("/logout")

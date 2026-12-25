@@ -7,7 +7,14 @@ import { type Entry, useMenu } from "./menu";
 import type { WebModule } from "./module";
 import { NotFound, SignOut, signedInWith } from "./Profile";
 import type { RouterContext } from "./routes";
-import { type Installation, type Me, MeContext, useInstallation, useSignedIn } from "./session";
+import {
+  type Installation,
+  type Me,
+  MeContext,
+  useInstallation,
+  useScoutIdLink,
+  useSignedIn,
+} from "./session";
 import { Button, Notice } from "./ui/components";
 import { appDescription, appName, usePageTitle } from "./ui/title";
 
@@ -156,6 +163,7 @@ const MenuLink = ({ entry, current }: { entry: Entry; current: string | undefine
 
 /** What a signed-in member should keep in mind on every page. */
 function Banners({ me }: { me: Me }) {
+  const scoutIdLink = useScoutIdLink();
   if (!me.impersonated && !me.more_with_scoutid) return null;
   return (
     <div className="banners">
@@ -164,7 +172,7 @@ function Banners({ me }: { me: Me }) {
         <Notice>
           <p>
             Du har loggat in med e-post och ser bara dina egna uppgifter.{" "}
-            <a className="text-link" href="/auth/login">
+            <a className="text-link" href={scoutIdLink}>
               Logga in med ScoutID
             </a>{" "}
             för att se allt du har tillgång till, till exempel en avdelning du leder.
@@ -284,6 +292,7 @@ const isNotMember = (error: Error | null) => error instanceof ApiError && error.
 
 function NotSignedIn({ error, installation }: { error: Error | null; installation: Installation }) {
   const search = useLocation({ select: (location) => location.search as Record<string, unknown> });
+  const scoutIdLink = useScoutIdLink();
   if (isNotMember(error))
     return (
       <div className="sign-in-text">
@@ -312,7 +321,7 @@ function NotSignedIn({ error, installation }: { error: Error | null; installatio
             Inloggningen gick inte igenom. Försök igen.
           </Notice>
         )}
-        <Button href="/auth/login" label="Logga in med ScoutID" />
+        <Button href={scoutIdLink} label="Logga in med ScoutID" />
         <p className="hint">Samma inloggning som till Scoutnet.</p>
       </div>
       {installation.email_login && <EmailLogin contact={installation.contact_email} />}
