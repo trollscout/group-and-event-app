@@ -127,53 +127,16 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/stations": {
+    "/api/smoke": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Programme */
-        get: operations["programme_api_stations_get"];
+        /** Count Rows */
+        get: operations["count_rows_api_smoke_get"];
         put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/stations/arrivals": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Read Arrivals
-         * @description Every round at the stations the viewer may open.
-         */
-        get: operations["read_arrivals_api_stations_arrivals_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/stations/arrivals/{turn}/{member_no}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Change Arrival */
-        put: operations["change_arrival_api_stations_arrivals__turn___member_no__put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -185,27 +148,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** Arrival */
-        Arrival: {
-            /** Here */
-            here: boolean;
-        };
-        /**
-         * Arrivals
-         * @description One village at one station.
-         */
-        Arrivals: {
-            /** Turn */
-            turn: number;
-            /** Station */
-            station: string;
-            /** Leader */
-            leader: string;
-            /** Village */
-            village: string;
-            /** Participants */
-            participants: components["schemas"]["Participant"][];
-        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -269,29 +211,10 @@ export interface components {
              */
             signed_in_with: "scoutid" | "email";
         };
-        /** Participant */
-        Participant: {
-            /** Member No */
-            member_no: number;
-            /** Name */
-            name: string;
-            /** Group */
-            group: string;
-            /** Here */
-            here: boolean;
-        };
-        /** Programme */
-        Programme: {
-            /** Stations */
-            stations: components["schemas"]["StationInfo"][];
-            /** Rounds */
-            rounds: string[];
-            /** Village */
-            village: string | null;
-            /** Visits */
-            visits: components["schemas"]["Visit"][];
-            /** Leads A Station */
-            leads_a_station: boolean;
+        /** Rows */
+        Rows: {
+            /** Rows */
+            rows: number;
         };
         /** ShownModule */
         ShownModule: {
@@ -301,13 +224,6 @@ export interface components {
             label: string;
             /** Name */
             name: string;
-        };
-        /** StationInfo */
-        StationInfo: {
-            /** Name */
-            name: string;
-            /** Place */
-            place: string;
         };
         /** Target */
         Target: {
@@ -332,12 +248,6 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
-        };
-        /** Visit */
-        Visit: {
-            /** Starts */
-            starts: string;
-            station: components["schemas"]["StationInfo"];
         };
         /** Form */
         Form: {
@@ -829,7 +739,7 @@ export interface operations {
             };
         };
     };
-    programme_api_stations_get: {
+    count_rows_api_smoke_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -844,61 +754,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Programme"];
-                };
-            };
-        };
-    };
-    read_arrivals_api_stations_arrivals_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Arrivals"][];
-                };
-            };
-        };
-    };
-    change_arrival_api_stations_arrivals__turn___member_no__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                turn: number;
-                member_no: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Arrival"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["Rows"];
                 };
             };
         };
