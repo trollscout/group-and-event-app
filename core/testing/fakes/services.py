@@ -1,7 +1,7 @@
 """Stand-ins for ScoutID, Scoutnet and Google Sheets, so the tests run the same code as production.
 
-Only the tests use them, and `pnpm dev --example` in the core's repository. Any other running app, in development
-too, always talks to the real services.
+Only the tests use them, and an app whose own example.py hands them over, as the demo's does. Any other running
+app, in development too, always talks to the real services.
 The fake ScoutID has no passwords: a test posts the member number it wants to be.
 """
 

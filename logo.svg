@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Distriktslägret</title>
-  <circle cx="32" cy="32" r="32" fill="#a9ccd5"/>
-  <path d="M8 49 32 13l24 36z" fill="#ff641a"/>
-  <path d="M32 13l24 36H40z" fill="#c9480c"/>
-  <path d="M23 49l9-19 8 19z" fill="#003946"/>
-  <path d="M28 10l4 5 4-5" fill="none" stroke="#003946" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>

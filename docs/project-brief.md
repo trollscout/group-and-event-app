@@ -18,6 +18,7 @@ It began as Trollbäckens Scoutkår's app for food and health information. That 
 
 - The core is called `group-and-event-app` and has the MIT license. One team looks after it, and each app's own team after that app (2026-12-24).
 - Modules are copied and changed between apps, not shared (2026-12-24).
+- The core's repository holds the core and what an app needs to build on it. What demonstrates something is in a repository of its own, `group-and-event-app-demo` (2026-12-25).
 - Each app runs its own instance, with its own database, or its own schema in a database that a group's apps share (2026-12-25).
 - Modules run in the app's own page, not in iframes.
 - The user interface builds on Campfire's: a small set of components with its names and look, which a module is put together from (2026-12-24).
@@ -50,15 +51,15 @@ A test version can have `ALLOW_IMPERSONATION` on. Those who have one of the `IMP
 - **The back-end decides who sees what.** The front-end shows what it is given and holds no access rules of its own.
 - **What is sensitive is encrypted by the app**, so it is not readable in the database or its backups.
 - **Every read and change of someone's information is logged**, with who and when, unless the app turns the log off (`ACCESS_LOG`).
-- **No real personal data** in the repository, in tests or in anything an AI agent reads. Tests use made-up members. A running app, in development too, uses real members from ScoutID and Scoutnet (decided 2026-12-15). Only the core's own example runs with made-up people, by `pnpm dev --example` (2026-12-24). A test version keeps `DEMO` on so that it mails only chosen addresses.
+- **No real personal data** in the repository, in tests or in anything an AI agent reads. Tests use made-up members. A running app, in development too, uses real members from ScoutID and Scoutnet (decided 2026-12-15). Only [the demo](https://github.com/trollscout/group-and-event-app-demo) runs with made-up people (2026-12-25). A test version keeps `DEMO` on so that it mails only chosen addresses.
 - **Contributing never requires a paid AI tool.**
 
 ## Open questions
 
-1. How does the core learn about people and roles that do not come from one group in Scoutnet, as at an event? The example, `modules/stations`, shows what is missing:
+1. How does the core learn about people and roles that do not come from one group in Scoutnet, as at an event? [The demo](https://github.com/trollscout/group-and-event-app-demo), an app for a made-up camp, shows what is missing:
    - **People from several groups cannot sign in.** The core reads one group's member list and refuses everyone else, and guardians only get a link if their child is on it.
    - **Someone who is no member does not exist**, such as a helper in the kitchen. The access log cannot say that someone read about them either, since it knows people by member number.
-   - **An event's own roles and villages are unknown.** The module keeps them in a file. The core takes away Scoutnet's roles when someone signs in by email, but it cannot do so for these, so each module has to check it (`may_open` in `modules/stations/server.py`). One that forgets gives away more than it should.
+   - **An event's own roles and villages are unknown.** The module keeps them in a file. The core takes away Scoutnet's roles when someone signs in by email, but it cannot do so for these, so each module has to check it (`may_open` in the demo's `modules/stations/server.py`). One that forgets gives away more than it should.
    - **Two modules cannot share an event's people**, since no module may know another. The camp register is shared, but shows people from other groups only as unknown numbers.
    - **The app as a whole has no beginning or end.** Only the camps in the register have dates.
    - **Some texts in the core fit only a scout group**, such as "avdelning" and "inte medlem i".

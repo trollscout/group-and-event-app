@@ -1,4 +1,5 @@
-"""The made-up scout group the tests and the core's example use. Nobody here exists, and an app never sees them.
+"""The made-up scout group the tests and the demo use. Nobody here exists, and an
+app for real members never sees them.
 
 A person is (member number, first name, last name, troop id, {troop id: [role ids]}).
 Role ids are Scoutnet's: 2 avdelningsledare, 3 ledare, 4 vice, 5 assisterande, 96 medlemsregistrerare.

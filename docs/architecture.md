@@ -16,11 +16,10 @@ modules/
     migrations/ its database tables
     web/        the module's pages
     tests/
-             here only an example, `stations`
+             here only `smoke`, for the core's own checks
 web/         starts the core's front-end, and holds the types of the whole back-end
 index.html   the page itself, with the app's name and what it is for
-logo.svg     the group's logo, or logo.png and the like
-scripts/     pnpm dev, pnpm check and generate-api, and the example's start (example.py)
+scripts/     pnpm dev, pnpm check and generate-api
 config/      the settings of Vite, TypeScript and Biome
 ```
 
@@ -48,7 +47,7 @@ The core holds no module's rules either. It says who someone is and which roles 
 
 ## The core as a package
 
-The core can be installed from a Git tag of this repository by an app in a repository of its own, which holds that app's modules. This repository is itself such an app, with the example in `modules/stations`, which is what `pnpm dev` and `pnpm check` run here.
+The core can be installed from a Git tag of this repository by an app in a repository of its own, which holds that app's modules. [The demo](https://github.com/trollscout/group-and-event-app-demo) is a small one, and shows the files an app has. This repository runs as an app too, for `pnpm dev` and `pnpm check`. Its only module, `modules/smoke`, is there to check that a module is found by its folder. It shows nothing and is not installed with the core: what demonstrates something belongs in the demo.
 
 - **Two halves, one version.** `pyproject.toml` makes `core.server` and `core.testing` a Python package. `package.json` offers `core/web` as source, with the settings and commands in `config/` and `scripts/`. An app names the same tag for both.
 - **One dependency.** An app gets React, FastAPI, Vite, pytest and the rest through the core, in the versions the core is tested with.
@@ -94,7 +93,7 @@ The start page shows a card from each of those modules that has one, in the orde
 | Members are not stored in our database | There is no second copy of personal data to keep correct and delete |
 | The core offers encryption with a key only the app has (`Encryption`) | Whoever can read the database or its backups cannot read what a module encrypts. Losing the key loses it. A new key is added in front of the old one, and nothing encrypts the old answers again yet, so removing the old key loses them too |
 | The session is a signed cookie for 12 hours | Nothing to store or clean up. The cost is that one session cannot be ended from the server. Changing `SESSION_SECRET` ends all of them |
-| The app always uses the real ScoutID and the group's real member list, development included | There is no bypass or made-up member to leave switched on, and what a developer sees is what members will see. The one exception is this repository's example, `pnpm dev --example` (2026-12-24): nobody is on a made-up camp's list, and a volunteer without keys can start it. `scripts/example.py` hands the stand-ins to the application, so no setting can turn them on, and it is not part of the installed core. The tests use stand-ins in `core/testing/fakes` that speak the same protocols, so they run the same sign-in code |
+| The app always uses the real ScoutID and the group's real member list, development included | There is no bypass or made-up member to leave switched on, and what a developer sees is what members will see. The one exception is an app with an `example.py` of its own, as the demo has, started with `app-dev --example` (2026-12-25): nobody is on a made-up camp's list, and a volunteer without keys can start it. That file hands the stand-ins to the application, so no setting can turn them on, and an app without the file refuses to start so. The tests use stand-ins in `core/testing/fakes` that speak the same protocols, so they run the same sign-in code |
 | Development can keep the member list in a file (`SCOUTNET_CACHE_FILE`) | A restart then does not ask Scoutnet again. The file holds personal data, so git ignores it and only its owner may read it. The app refuses it unless `DEMO` is on |
 | In a test version those with a chosen role in the group can become another member (`core/server/auth.py`) | It is the quickest way to see what each person sees. The app refuses to start with it unless `DEMO` is on. Without a role, every scout who signed in could see the names of the whole group. The role is checked on every request, for the person really signed in. The access log records who switched to whom, and what follows is logged as the other member |
 | Members can sign in by a link sent to their own address, or a guardian's while under 18 (`core/server/email_login.py`) | ScoutID is hard for guardians, and allows one address per member. [Signing in by email](email-login.md) has the rules and the details |

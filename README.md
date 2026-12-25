@@ -2,24 +2,29 @@
 
 The core of an app for a scout group or an event. It signs people in with ScoutID or a link sent by email, knows the members and their roles from Scoutnet, draws the page, and keeps forms, encryption and an access log ready for the modules to use.
 
-What the app is for comes from its modules, and they live in a repository of their own together with the group's or event's settings. Trollbäckens Scoutkår's is the first. `modules/stations` here is a small example.
+What the app is for comes from its modules, and they live in a repository of their own together with the group's or event's settings. Trollbäckens Scoutkår's is the first. [The demo](https://github.com/trollscout/group-and-event-app-demo) is a small one for a made-up camp. `modules/smoke` here is only for the core's own checks.
 
 **Status:** under development, and not ready for real health information. [The project brief](docs/project-brief.md) says what it is meant to be.
 
 ## Run it
 
-You need [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) 24, [pnpm](https://pnpm.io/installation), and [Podman](https://podman.io/) or Docker. Then try the example, a made-up camp with made-up people:
+You need [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) 24, [pnpm](https://pnpm.io/installation), and [Podman](https://podman.io/) or Docker.
+
+### With made-up people
+
+This is the quickest way to see an app, and needs no keys. Get [the demo](https://github.com/trollscout/group-and-event-app-demo) and put it beside this folder. Then run it on the core you have here:
 
 ```sh
+cd ../group-and-event-app-demo
 pnpm install
-pnpm dev --example
+../group-and-event-app/scripts/dev --example
 ```
 
-Open <http://localhost:5173>, sign in with ScoutID, and choose who to be. A stand-in answers instead of ScoutID and Scoutnet, so it needs no keys. Sign-in mails show up at <http://localhost:5173/fake-inbox>.
+Open <http://localhost:5173>, sign in with ScoutID, and choose who to be. A stand-in answers instead of ScoutID and Scoutnet. Sign-in mails show up at <http://localhost:5173/fake-inbox>.
 
 ### With real members
 
-Otherwise the app always uses the real ScoutID and your group's real member list, also when you develop it. So you need your scout group's own keys:
+Every other app always uses the real ScoutID and your group's real member list, also when you develop it. So you need your scout group's own keys:
 
 - a ScoutID client in the dev realm, from Scouterna, and
 - the group's id and the API key for the detailed member list, from Webbkoppling in Scoutnet.
@@ -27,6 +32,7 @@ Otherwise the app always uses the real ScoutID and your group's real member list
 Then:
 
 ```sh
+pnpm install
 pnpm dev
 ```
 
@@ -58,7 +64,7 @@ pnpm check              # everything a change must pass
 
 ## Build an app on it
 
-An app is a repository with its own modules, which installs the core from a Git tag here. [The core as a package](docs/architecture.md#the-core-as-a-package) says how, and what a new version may change. [`.env.example`](.env.example) lists the settings. The database tables are created and updated when the app starts.
+An app is a repository with its own modules, which installs the core from a Git tag here. [The core as a package](docs/architecture.md#the-core-as-a-package) says how, and what a new version may change. [The demo](https://github.com/trollscout/group-and-event-app-demo) shows the files an app has. [`.env.example`](.env.example) lists the settings. The database tables are created and updated when the app starts.
 
 ## License
 

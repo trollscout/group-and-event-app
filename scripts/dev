@@ -1,23 +1,31 @@
 #!/usr/bin/env bash
 # Start everything for development on http://localhost:5173. Ctrl-C stops it, apart from the database.
-# With --no-backend it leaves out the back-end, for when VSCode runs that in its debugger.
+# With --no-backend it leaves out the back-end, for when VSCode runs that in its debugger. Goes with --example too.
 # With --ui it starts only what shows the components, on http://localhost:5173/ui. That needs no keys.
-# With --example it runs the core's example with made-up people, see scripts/example.py. That needs no keys either.
+# With --example it runs the app's own example.py, which starts it with made-up people. That needs no keys either.
 set -euo pipefail
 source "$(dirname "$(readlink -f "$0")")/common.sh"
 
-if [ "${1:-}" = --example ] && ! is_core; then
-  echo "--example is only for the core's own repository. An app runs with real members." >&2
+ui='' example='' run_backend=yes
+for option in "$@"; do
+  case $option in
+    --ui) ui=yes ;;
+    --example) example=yes ;;
+    --no-backend) run_backend='' ;;
+    *) echo "Unknown option: $option. There are --ui, --example and --no-backend." >&2; exit 1 ;;
+  esac
+done
+# Only an app that has the file can run with made-up people, so no app for real members does so by mistake.
+if [ -n "$example" ] && [ ! -f example.py ]; then
+  echo "--example needs an example.py, and this app has none. See https://github.com/trollscout/group-and-event-app-demo" >&2
   exit 1
 fi
 prepare
-if [ "${1:-}" = --ui ]; then exec node_modules/.bin/vite --config "$core/config/web/vite.config.js" --open /ui; fi
+if [ -n "$ui" ]; then exec node_modules/.bin/vite --config "$core/config/web/vite.config.js" --open /ui; fi
 start_database
 backend=core.server.app:create_app
-if [ "${1:-}" = --example ]; then
-  backend=scripts.example:create
-  # Left as it is if it is there already.
-  "$engine" exec "$database" createdb -U app example 2>/dev/null || true
+if [ -n "$example" ]; then
+  backend=example:create
 elif [ ! -f .env ]; then
   cp .env.example .env
   uv run python - >>.env <<'PY'
@@ -29,7 +37,7 @@ PY
   echo "Created .env with fresh secrets."
 fi
 # The app always uses the real ScoutID and Scoutnet, so it needs the group's own keys.
-missing=$([ "${1:-}" = --example ] || grep -oE '^(GROUP_NAME|SCOUTID_CLIENT_ID|SCOUTID_CLIENT_SECRET|SCOUTNET_GROUP_ID|SCOUTNET_MEMBERLIST_KEY)=$' .env | tr -d = || true)
+missing=$([ -n "$example" ] || grep -oE '^(GROUP_NAME|SCOUTID_CLIENT_ID|SCOUTID_CLIENT_SECRET|SCOUTNET_GROUP_ID|SCOUTNET_MEMBERLIST_KEY)=$' .env | tr -d = || true)
 if [ -n "$missing" ]; then
   echo "Fill in these in .env, then run pnpm dev again:" $missing >&2
   exit 1
@@ -38,7 +46,7 @@ fi
 trap 'kill $(jobs -p) 2>/dev/null || true; wait' EXIT
 # Answers on 8125 for SMTP, for those who point SMTP_PORT at it instead of a real mail relay.
 uv run uvicorn core.testing.mail_catcher:app --port 8101 --log-level warning &
-if [ "${1:-}" != --no-backend ]; then
+if [ -n "$run_backend" ]; then
   watch=(--reload-dir modules)
   if is_core || is_checkout; then watch+=(--reload-dir "$core/core"); fi
   uv run uvicorn --factory "$backend" --port 8100 --reload "${watch[@]}" &
