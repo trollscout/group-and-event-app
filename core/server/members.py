@@ -125,12 +125,8 @@ class MemberList:
         return [member for member in self.everyone() if member.troop_id == troop_id]
 
 
-class ReadingError(ValueError):
-    """What was read is not usable. The message is a code, which is safe to log and to show."""
-
-
 class NothingToRead(Exception):
-    """The service does not answer and there is no recent enough reading to fall back on."""
+    """Scoutnet does not answer and there is no recent enough list to fall back on."""
 
 
 def _value(fields: dict[str, Any], name: str) -> str:
@@ -181,58 +177,12 @@ def parse_members(payload: dict[str, Any], group_id: str) -> MemberList:
     return MemberList(members, troop_names)
 
 
-class KeptReading[T]:
-    """Something read from another service and kept in memory, read again when it is no longer fresh."""
-
-    # What is read and from where, for the log.
-    what: str
-
-    def __init__(self):
-        self._kept_reading: T | None = None
-        # Why the last try failed, as a code, or None if it did not.
-        self.problem: str | None = None
-        self._read_at = 0.0
-        self._next_read = 0.0
-        self._lock = asyncio.Lock()
-
-    async def _fetch(self) -> T:
-        raise NotImplementedError
-
-    async def current(self) -> T:
-        # Known: the lock is held while the service is asked, so if it is slow every request waits, up to the
-        # 30 s timeout, once every FRESH_SECONDS, although there is a reading to use. Keep serving the old one
-        # while one task reads the new one, if this turns out to be a problem.
-        async with self._lock:
-            if time.monotonic() >= self._next_read:
-                await self._read()
-            if self._kept_reading is None or time.monotonic() - self._read_at > MAX_AGE_SECONDS:
-                raise NothingToRead
-            return self._kept_reading
-
-    async def _read(self) -> None:
-        try:
-            self._kept_reading = await self._fetch()
-        # Known to be broad: an odd answer must not stop the app, but a bug in how it is read is then hidden
-        # too, and shows only as this line in the log.
-        except (httpx2.HTTPError, OSError, ValueError, KeyError, TypeError, AttributeError) as error:
-            # Otherwise only the type, because the message can quote the answer and that is personal data.
-            self.problem = str(error) if isinstance(error, ReadingError) else "unavailable"
-            log.error("Could not read %s: %s", self.what, f"{type(error).__name__} {self.problem}")
-            self._next_read = time.monotonic() + RETRY_SECONDS
-        else:
-            self.problem = None
-            self._read_at = time.monotonic()
-            self._next_read = self._read_at + FRESH_SECONDS
-
-
-class ScoutnetReader(KeptReading[MemberList]):
-    """The member list.
+class ScoutnetReader:
+    """The member list, kept in memory and read again when it is no longer fresh.
 
     With a `cache_file`, the list is read from Scoutnet once and kept in that file, so that development does
     not ask Scoutnet at every start. Delete the file to read the list again.
     """
-
-    what = "the member list from Scoutnet"
 
     def __init__(
         self,
@@ -244,13 +194,40 @@ class ScoutnetReader(KeptReading[MemberList]):
         *,
         waiting_list: bool = False,
     ):
-        super().__init__()
         self._http = http
         self._url = f"{url}/api/group/memberlist"
         self._group_id = group_id
         self._auth = (group_id, key)
         self._cache_file = cache_file
         self._waiting_list = waiting_list
+        self._members: MemberList | None = None
+        self._read_at = 0.0
+        self._next_read = 0.0
+        self._lock = asyncio.Lock()
+
+    async def current(self) -> MemberList:
+        # Known: the lock is held while Scoutnet is asked, so if it is slow every request waits, up to the
+        # 30 s timeout, once every FRESH_SECONDS, although there is a list to use. Keep serving the old one
+        # while one task reads the new one, if this turns out to be a problem.
+        async with self._lock:
+            if time.monotonic() >= self._next_read:
+                await self._read()
+            if self._members is None or time.monotonic() - self._read_at > MAX_AGE_SECONDS:
+                raise NothingToRead
+            return self._members
+
+    async def _read(self) -> None:
+        try:
+            self._members = await self._fetch()
+        # Known to be broad: an odd answer must not stop the app, but a bug in how it is read is then hidden
+        # too, and shows only as this line in the log.
+        except (httpx2.HTTPError, OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+            # Only the type, because the message can quote the answer and that is personal data.
+            log.error("Could not read the member list from Scoutnet: %s", type(error).__name__)
+            self._next_read = time.monotonic() + RETRY_SECONDS
+        else:
+            self._read_at = time.monotonic()
+            self._next_read = self._read_at + FRESH_SECONDS
 
     async def _fetch(self) -> MemberList:
         payload = self._kept()

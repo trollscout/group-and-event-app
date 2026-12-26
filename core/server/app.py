@@ -21,7 +21,6 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from . import MenuEntry, Module, auth, email_login, forms
 from .auth import AccessLogger, CurrentSession, MayImpersonate, Method, Viewer, could_impersonate
-from .camps import CampRegister
 from .config import Settings
 from .members import AddressField, Member, MemberList, Members, ScoutnetReader
 from .storage import CORE_MIGRATIONS, Encrypter, connect, migrate
@@ -220,7 +219,6 @@ def create_app(settings: Settings | None = None, transport: httpx2.AsyncBaseTran
                 settings.SCOUTNET_CACHE_FILE,
                 waiting_list=settings.SCOUTNET_WAITING_LIST,
             )
-            app.state.camps = CampRegister(http, settings, app.state.encryption)
             yield
 
     app = create_api(

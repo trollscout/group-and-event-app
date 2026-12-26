@@ -429,7 +429,7 @@ export function ConfirmDialog({
 
 /** What a query fetched, or that it is on its way, or that it failed with a way to try again. For every page
  * that shows something from the back-end:
- * `<Loaded query={camps} failed="Lägren gick inte att hämta.">{(camps) => …}</Loaded>` */
+ * `<Loaded query={lists} failed="Listorna gick inte att hämta.">{(lists) => …}</Loaded>` */
 export function Loaded<T>({
   query,
   failed,

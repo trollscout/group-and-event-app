@@ -42,11 +42,12 @@ async def test_two_apps_can_share_a_database(db, settings):
     async with first.router.lifespan_context(first), second.router.lifespan_context(second):
         async with first.state.database.connection() as connection:
             await connection.execute(
-                "INSERT INTO camp (name, starts_on, ends_on, source) VALUES ('Påhittat', now(), now(), '{}')"
+                "INSERT INTO access_log (actor, action, module, subject, signed_in_with)"
+                " VALUES (9001, 'read', 'made_up', 9011, 'scoutid')"
             )
         async with second.state.database.connection() as connection:
-            assert await (await connection.execute("SELECT name FROM camp")).fetchall() == []
-    assert await (await db.execute("SELECT name FROM made_up_first.camp")).fetchall() == [("Påhittat",)]
+            assert await (await connection.execute("SELECT subject FROM access_log")).fetchall() == []
+    assert await (await db.execute("SELECT subject FROM made_up_first.access_log")).fetchall() == [(9011,)]
     # Nothing ends up where an app without a schema of its own would look.
     tables = await db.execute("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")
     assert await tables.fetchall() == []

@@ -41,9 +41,6 @@ class Settings(BaseSettings):
     # Keeps the member list in this file and reads it from there instead of from Scoutnet. Only for development.
     SCOUTNET_CACHE_FILE: Path | None = None
 
-    # The key file of a Google service account, for camps whose sign-up is a Google sheet. None leaves sheets out.
-    GOOGLE_SERVICE_ACCOUNT_FILE: Path | None = None
-
     # Off until someone turns it on, so a group chooses email sign-in on purpose.
     EMAIL_LOGIN: bool = False
     SMTP_HOST: str = ""
@@ -79,19 +76,6 @@ class Settings(BaseSettings):
     @classmethod
     def _no_trailing_slash(cls, value: str) -> str:
         return value.rstrip("/")
-
-    @field_validator("GOOGLE_SERVICE_ACCOUNT_FILE", mode="before")
-    @classmethod
-    def _empty_is_none(cls, value: object) -> object:
-        # `.env.example` leaves it empty, which would otherwise mean the current folder.
-        return value or None
-
-    @field_validator("GOOGLE_SERVICE_ACCOUNT_FILE")
-    @classmethod
-    def _file(cls, value: Path | None) -> Path | None:
-        if value is not None and not value.is_file():
-            raise ValueError(f"there is no file {value}")
-        return value
 
     @field_validator("SESSION_SECRET")
     @classmethod

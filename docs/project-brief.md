@@ -60,7 +60,7 @@ A test version can have `ALLOW_IMPERSONATION` on. Those who have one of the `IMP
    - **People from several groups cannot sign in.** The core reads one group's member list and refuses everyone else, and guardians only get a link if their child is on it.
    - **Someone who is no member does not exist**, such as a helper in the kitchen. The access log cannot say that someone read about them either, since it knows people by member number.
    - **An event's own roles and villages are unknown.** The module keeps them in a file. The core takes away Scoutnet's roles when someone signs in by email, but it cannot do so for these, so each module has to check it (`may_open` in the demo's `modules/stations/server.py`). One that forgets gives away more than it should.
-   - **Two modules cannot share an event's people**, since no module may know another. The camp register is shared, but shows people from other groups only as unknown numbers.
-   - **The app as a whole has no beginning or end.** Only the camps in the register have dates.
+   - **Two modules cannot share an event's people**, since no module may know another.
+   - **The app as a whole has no beginning or end.**
    - **Some texts in the core fit only a scout group**, such as "avdelning" and "inte medlem i".
-2. Should someone be able to belong to a troop without being a paying member? It might be useful later, for a troop's weekly meetings (2026-12-23). It would be a change in the core, which says who belongs to which troop, and has nothing to do with camps. Today the core ignores any troop or role Scoutnet gives someone on the waiting list (`parse_members` in `core/server/members.py`), so that no leader reads their answers. Allowing it changes who may see what.
+2. Should someone be able to belong to a troop without being a paying member? It might be useful later, for a troop's weekly meetings (2026-12-23). It would be a change in the core, which says who belongs to which troop. Today the core ignores any troop or role Scoutnet gives someone on the waiting list (`parse_members` in `core/server/members.py`), so that no leader reads their answers. Allowing it changes who may see what.

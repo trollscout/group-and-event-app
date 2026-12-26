@@ -31,7 +31,6 @@ The core's back-end is a few files, each about one thing:
 | `core/server/app.py` | Puts the core and the modules together: loading modules, the core's own routes, headers, serving the front-end |
 | `core/server/config.py` | The settings, read from the environment |
 | `core/server/members.py` | Scoutnet's member list, and who holds which role |
-| `core/server/camps.py` | The group's camps, and reading who takes part from a Google sheet or a project in Scoutnet |
 | `core/server/auth.py` | Who is signed in: the session, ScoutID, the access log and impersonation |
 | `core/server/email_login.py` | Signing in by a link sent by email, and sending mail |
 | `core/server/storage.py` | The database, its migrations, and encryption |
@@ -40,8 +39,6 @@ The core's back-end is a few files, each about one thing:
 A module's back-end is one file, `modules/<name>/server.py`, with its migrations, if it keeps anything in the database, in `modules/<name>/migrations/`.
 
 A **module** is one feature, back-end and front-end together. The core knows no module, and no module knows another. A module uses only what `core/server/__init__.py` and `core/web/index.ts` offer. `tests/test_boundaries.py` fails when that is broken.
-
-The group's camps are kept by the core (`core/server/camps.py`), because any module may need them. The page where someone edits them is a module's.
 
 The core holds no module's rules either. It says who someone is and which roles Scoutnet gives them, as Scoutnet gives them. What a role lets someone see is for each module to decide. The tests under `tests/` run the core with no module at all, so the core cannot come to depend on one.
 
@@ -87,9 +84,6 @@ The start page shows a card from each of those modules that has one, in the orde
 | The core passes roles on as they are, and each module decides what they allow | Modules need different things: one that tracks attendance may want assisterande ledare, the food and health module must not |
 | The last member list is used for up to 24 hours if Scoutnet is down | Leaders need the information during a hike. Roles may be out of date that long |
 | The waiting list is a list of its own in Scoutnet, read only if `SCOUTNET_WAITING_LIST` is on | Not every group wants information from those who have no place yet. They become members like any other here, but with no troop and no roles. If either list cannot be read, the last reading of both is kept |
-| Who takes part in a camp is read from the sign-up, a Google sheet or a project in Scoutnet, and cannot be edited here. Each camp says which (`core/server/camps.py`) | There is one list to look after, and the app follows it within 15 minutes, cancellations too. Many groups start with a form and a sheet. A project lets Scouterna handle the invoices. The participants are not stored in our database. The last reading is used for up to 24 hours if the source is down |
-| From a sheet the app reads the headings and the one column with numbers, by a Google service account that can only read | A sign-up holds much that the app has no use for. Rows that match nobody are told by row, since the number can be a personal number |
-| A project's API key is kept encrypted, and never shown again | It opens every participant's details in Scoutnet |
 | Members are not stored in our database | There is no second copy of personal data to keep correct and delete |
 | The core offers encryption with a key only the app has (`Encryption`) | Whoever can read the database or its backups cannot read what a module encrypts. Losing the key loses it. A new key is added in front of the old one, and nothing encrypts the old answers again yet, so removing the old key loses them too |
 | The session is a signed cookie for 12 hours | Nothing to store or clean up. The cost is that one session cannot be ended from the server. Changing `SESSION_SECRET` ends all of them |
