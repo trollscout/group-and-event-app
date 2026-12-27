@@ -54,6 +54,11 @@
     --color-tone-positive-ink: var(--color-scoutbla);
     --color-tone-positive-wash: color-mix(in srgb, var(--color-gron-light) 70%, var(--color-sno));
 
+    /* The warning tape of a test version. Not Scouterna's colors, so that it never passes for a part of the
+       page. */
+    --color-hazard: #ff0;
+    --color-hazard-stripe: #000;
+
     --border-radius-control: 12px;
     --border-radius-default: 16px;
     --border-radius-round: 999px;

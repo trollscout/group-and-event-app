@@ -2,13 +2,38 @@
    phone's layout, with a top bar and a tab bar; from 768px a side menu instead. */
 
 @layer component {
+  /* On a phone the banner stays while the page scrolls, and the top bar sticks right below it. That needs a
+     height known beforehand: two lines of text, which is what a narrow phone takes. */
+  .app:has(.demo) {
+    --demo-height: calc(2 * (1.45 * var(--font-size-value) + var(--spacing-inline) + var(--spacing-group)));
+  }
+
   .demo {
-    background: var(--color-tone-caution-wash);
-    color: var(--color-tone-caution-ink);
-    font-size: var(--font-size-footnote);
+    align-items: center;
+    background: repeating-linear-gradient(
+      135deg,
+      var(--color-hazard) 0 16px,
+      var(--color-hazard-stripe) 16px 32px
+    );
+    display: flex;
+    flex: none;
+    justify-content: center;
+    min-height: var(--demo-height);
+    padding: var(--spacing-group) 40px;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
+
+  /* A plain plate behind the words, which could not be read on the stripes. */
+  .demo span {
+    background: var(--color-hazard);
+    color: var(--color-hazard-stripe);
+    font-size: var(--font-size-value);
     font-weight: var(--font-weight-strong);
-    padding: 6px var(--spacing-container);
+    padding: var(--spacing-inline) var(--spacing-container);
     text-align: center;
+    text-wrap: balance;
   }
 
   main {
@@ -172,7 +197,7 @@
     min-height: calc(44px + 2 * var(--spacing-stack) + 1px);
     padding: var(--spacing-stack) var(--spacing-container);
     position: sticky;
-    top: 0;
+    top: var(--demo-height, 0);
     z-index: 2;
   }
 
@@ -303,6 +328,10 @@
   /* --- From tablet width: the side menu replaces the bars --- */
 
   @media (min-width: 768px) {
+    .demo {
+      min-height: 0;
+    }
+
     /* The window does not scroll; the page column does, so the side menu holds still. */
     .app:has(.shell) {
       display: flex;

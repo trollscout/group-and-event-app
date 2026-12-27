@@ -75,7 +75,11 @@ function App({ pathname }: { pathname: string }) {
   return (
     <div className="app">
       {installation.data.logo && <link rel="icon" href={LOGO} />}
-      {demo && <p className="demo">Testversion. Skriv inga riktiga uppgifter här.</p>}
+      {demo && (
+        <p className="demo">
+          <span>Testversion. Skriv inga riktiga uppgifter här.</span>
+        </p>
+      )}
       {page}
     </div>
   );
