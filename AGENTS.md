@@ -23,6 +23,7 @@ For people and AI agents. [`README.md`](README.md) says how to run it, [`docs/ar
 ## Style
 
 - Code, comments and documents are in English. Everything a user reads is in Swedish.
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), in English, such as `feat(scope): what it does now`. Mark what breaks an app with `!` or a `BREAKING CHANGE:` footer.
 - `pnpm check` settles formatting. `uv run ruff format .` and `pnpm run format` fix it.
 - A comment says why, when the code cannot. It does not repeat what the code does.
 - Prefer the simple solution that the next volunteer understands. Build for what is needed now.
