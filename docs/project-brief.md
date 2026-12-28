@@ -11,7 +11,7 @@ It began as Trollbäckens Scoutkår's app for food and health information. That 
 ## Goals
 
 1. **Useful:** people have the right information when they need it, also without mobile coverage.
-2. **Safe:** nobody sees more than they need, and every read is logged unless the app turns the log off.
+2. **Safe:** nobody sees more than they need, and an access log can say who read or changed what is sensitive.
 3. **Maintainable by others:** a new developer can run it in 15 minutes, and a volunteer without special skills in user interfaces can build a module.
 
 ## Decided
@@ -50,7 +50,7 @@ A test version can have `ALLOW_IMPERSONATION` on. Those who have one of the `IMP
 - **One model for troops and events:** a set of participants, a set of leaders and a time period. A person can be a leader in one and a participant in another.
 - **The back-end decides who sees what.** The front-end shows what it is given and holds no access rules of its own.
 - **What is sensitive is encrypted by the app**, so it is not readable in the database or its backups.
-- **Every read and change of someone's information is logged**, with who and when, unless the app turns the log off (`ACCESS_LOG`).
+- **Each app decides what its modules record in the access log** (2026-12-28), and its own project brief says what: both reads and changes, only changes, or nothing. The more sensitive the information, the more reason to record who reads it. The log says who and when, never what the information was. An app can turn it off (`ACCESS_LOG`).
 - **No real personal data** in the repository, in tests or in anything an AI agent reads. Tests use made-up members. A running app, in development too, uses real members from ScoutID and Scoutnet (decided 2026-12-15). Only [the demo](https://github.com/trollscout/group-and-event-app-demo) runs with made-up people (2026-12-25). A test version keeps `DEMO` on so that it mails only chosen addresses.
 - **Contributing never requires a paid AI tool.**
 

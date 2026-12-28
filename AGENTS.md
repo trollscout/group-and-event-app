@@ -6,7 +6,8 @@ For people and AI agents. [`README.md`](README.md) says how to run it, [`docs/ar
 
 - **Never put real personal data** in the repository, a test, a log, an issue or a prompt. Tests use the made-up people in `core/testing/fakes/people.py`; add to them when you need a new case. A running app uses the real member list, so never read the member list cache (`SCOUTNET_CACHE_FILE`), the development database or what the app shows into a prompt.
 - **Never log what someone answered**, or an error message that may quote it.
-- **Never hand out what a module keeps about a person without `access_log.record`**, on the same database connection as the read. Call it even though a group can turn the log off with `ACCESS_LOG`.
+- **Never leave out `access_log.record` where the app's project brief says that a module records**, on the same database connection as the read or the change. Call it even though a group can turn the log off with `ACCESS_LOG`.
+- **Never decide what a module records, or change it,** without a person agreeing to it and the app's project brief saying so.
 - **Never decide access in the front-end.** It may hide a menu entry, but the back-end decides.
 - **Never change who can sign in, or what the core says about someone's roles,** without a person agreeing to it and the project brief changing with it. Every app's access rules rest on that. Who may see what a module keeps is decided in the app that has the module.
 - **Never let the core know a group, an event or a module.** Their names, words and rules belong in their app.

@@ -180,9 +180,9 @@ class AccessLogger:
         module: str,
         subjects: Iterable[int],
     ) -> None:
-        """Record an access on the same connection as the access itself.
+        """Record an access on the same connection as the access itself. Each app decides which ones to record.
 
-        Sharing the connection means sharing the transaction, so data cannot be handed out unrecorded.
+        Sharing the connection means sharing the transaction, so if this fails, the access fails too.
         """
         if not self.on:
             return
