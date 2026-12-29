@@ -35,12 +35,20 @@ halves_match() {
 # 5 means that there are no tests, as in a new app.
 python_tests() { uv run pytest -q || [ $? -eq 5 ]; }
 
+# By a relative path, since Biome looks for .gitignore beside its settings when they are given by an absolute path
+# outside the app's folder, as when an app uses a checkout of the core.
+web_style() {
+  local settings
+  settings=$(node -p 'require("path").relative("", process.argv[1])' "$core/config/biome") || return
+  node_modules/.bin/biome check --config-path "$settings" .
+}
+
 is_core || step "Core version" halves_match
 step "Python style" uv run ruff check .
 step "Python format" uv run ruff format --check .
 step "Tests" python_tests
 step "API description" api_description_is_current
-step "Web style" node_modules/.bin/biome check --config-path "$core/config/biome" .
+step "Web style" web_style
 step "Web types" node_modules/.bin/tsc --noEmit
 step "Web tests" node_modules/.bin/vitest run --config "$core/config/web/vite.config.js" --reporter=dot --passWithNoTests
 step "Web build" node_modules/.bin/vite build --config "$core/config/web/vite.config.js" --logLevel warn
