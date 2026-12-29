@@ -63,4 +63,3 @@ A test version can have `ALLOW_IMPERSONATION` on. Those who have one of the `IMP
    - **Two modules cannot share an event's people**, since no module may know another.
    - **The app as a whole has no beginning or end.**
    - **Some texts in the core fit only a scout group**, such as "avdelning" and "inte medlem i".
-2. Should someone be able to belong to a troop without being a paying member? It might be useful later, for a troop's weekly meetings (2026-12-23). It would be a change in the core, which says who belongs to which troop. Today the core ignores any troop or role Scoutnet gives someone on the waiting list (`parse_members` in `core/server/members.py`), so that no leader reads their answers. Allowing it changes who may see what.
