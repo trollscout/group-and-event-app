@@ -46,8 +46,13 @@ print(f"ENCRYPTION_KEYS={Fernet.generate_key().decode()}")
 PY
   echo "Created .env with fresh secrets."
 fi
-# The app always uses the real ScoutID and Scoutnet, so it needs the group's own keys.
-missing=$([ -n "$example" ] || grep -oE '^(GROUP_NAME|SCOUTID_CLIENT_ID|SCOUTID_CLIENT_SECRET|SCOUTNET_GROUP_ID|SCOUTNET_MEMBERLIST_KEY)=$' .env | tr -d = || true)
+# The app always uses the real ScoutID and Scoutnet, so it needs the group's or the event's own keys.
+# The people come from a group or from an event's project, and only the keys of the one in use must be there.
+source_keys='SCOUTNET_GROUP_ID|SCOUTNET_MEMBERLIST_KEY'
+if [ -z "$example" ] && grep -q '^SCOUTNET_PROJECT_ID=' .env && ! grep -q '^SCOUTNET_GROUP_ID=.' .env; then
+  source_keys='SCOUTNET_PROJECT_ID|SCOUTNET_PARTICIPANTS_KEY|SCOUTNET_QUESTIONS_KEY'
+fi
+missing=$([ -n "$example" ] || grep -oE "^(GROUP_NAME|SCOUTID_CLIENT_ID|SCOUTID_CLIENT_SECRET|$source_keys)=\$" .env | tr -d = || true)
 if [ -n "$missing" ]; then
   echo "Fill in these in .env, then run pnpm dev again:" $missing >&2
   exit 1

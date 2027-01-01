@@ -1,9 +1,17 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { api, read } from "./backend/client";
+import type { components } from "./backend/schema";
 import { NotFound } from "./Profile";
 import { useInstallation, useMe } from "./session";
 import { Card, Choice, Initials, Loaded, Notice, Page, Row, SearchList } from "./ui/components";
+
+type Target = components["schemas"]["Target"];
+
+const inTheGroup = ({ roles_in, troop }: Target) =>
+  roles_in.length > 0 ? `Har en roll i ${roles_in.join(", ")}` : (troop ?? "Ingen avdelning");
+
+const atTheEvent = ({ home_group, roles }: Target) => [home_group ?? "Ingen kår", ...roles].join(", ");
 
 /** Choose a member to see the app as. Only in test versions, and the back-end decides where that is. */
 export function Impersonation() {
@@ -14,6 +22,7 @@ export function Impersonation() {
 
 function Choose() {
   const installation = useInstallation();
+  const atEvent = installation.data?.people_from === "project";
   const [byEmail, setByEmail] = useState(false);
   const targets = useQuery({
     queryKey: ["impersonation"],
@@ -49,15 +58,17 @@ function Choose() {
           Det gick inte att byta. Försök igen.
         </Notice>
       )}
-      <Loaded query={targets} failed="Medlemmarna gick inte att hämta.">
+      <Loaded query={targets} failed="Listan gick inte att hämta.">
         {(members) => (
           <SearchList
-            label="Sök på namn, medlemsnummer eller avdelning"
+            label={`Sök på namn, medlemsnummer${atEvent ? ", kår eller roll" : " eller avdelning"}`}
             items={members}
-            textOf={({ name, member_no, troop, roles_in }) => [name, member_no, troop, ...roles_in].join(" ")}
+            textOf={({ name, member_no, troop, roles_in, home_group, roles }) =>
+              [name, member_no, troop, ...roles_in, home_group, ...roles].join(" ")
+            }
           >
             {(found) => (
-              <Card title="Medlemmar" aside={found.length}>
+              <Card title={atEvent ? "Deltagare" : "Medlemmar"} aside={found.length}>
                 {found.map((target) => (
                   <Row
                     key={target.member_no}
@@ -66,11 +77,7 @@ function Choose() {
                     onPress={() => become.mutate(target.member_no)}
                   >
                     <strong>{target.name}</strong>
-                    <small>
-                      {target.roles_in.length > 0
-                        ? `Har en roll i ${target.roles_in.join(", ")}`
-                        : (target.troop ?? "Ingen avdelning")}
-                    </small>
+                    <small>{atEvent ? atTheEvent(target) : inTheGroup(target)}</small>
                   </Row>
                 ))}
               </Card>

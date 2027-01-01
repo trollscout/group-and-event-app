@@ -130,6 +130,12 @@ test("a member of another group is told so and can sign out", async () => {
   expect(screen.getByRole("button", { name: "Logga ut" })).toBeTruthy();
 });
 
+test("someone who is not registered on the event is told so", async () => {
+  const installation = { ...testkåren, people_from: "project" as const };
+  open("/", { me: refuse(403, "not_a_member"), installation });
+  expect(await screen.findByText(/ingen bekräftad anmälan till Testkåren/)).toBeTruthy();
+});
+
 test("trouble in the back-end is not mistaken for being signed out, and one can still sign out", async () => {
   open("/", { me: refuse(503, "members_unavailable") });
   expect(await screen.findByText(/Något gick fel/)).toBeTruthy();

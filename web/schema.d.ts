@@ -70,7 +70,7 @@ export interface paths {
         };
         /**
          * Impersonation Targets
-         * @description Everyone in the group.
+         * @description Everyone in the group, or at the event.
          */
         get: operations["impersonation_targets_api_impersonation_get"];
         put?: never;
@@ -161,6 +161,11 @@ export interface components {
             logo: boolean;
             /** Modules */
             modules: string[];
+            /**
+             * People From
+             * @enum {string}
+             */
+            people_from: "group" | "project";
             /** Demo */
             demo: boolean;
             /** Email Login */
@@ -240,6 +245,10 @@ export interface components {
             troop: string | null;
             /** Roles In */
             roles_in: string[];
+            /** Home Group */
+            home_group: string | null;
+            /** Roles */
+            roles: string[];
         };
         /** ValidationError */
         ValidationError: {

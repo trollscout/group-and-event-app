@@ -17,6 +17,7 @@ from fastapi.responses import RedirectResponse
 from joserfc import jwt
 from joserfc.jwk import KeySet, RSAKey
 
+from . import project
 from .people import member_list
 
 ISSUER = "http://localhost:5173/fake-scoutid"
@@ -29,6 +30,16 @@ codes: dict[str, dict] = {}
 @app.get("/api/group/memberlist")
 def memberlist(waiting: bool = False) -> dict:
     return member_list(waiting=waiting)
+
+
+@app.get("/api/project/get/participants")
+def participants() -> dict:
+    return project.participants()
+
+
+@app.get("/api/project/get/questions")
+def questions(form_id: str | None = None) -> dict:
+    return project.questions(form_id)
 
 
 @app.get("/fake-scoutid/.well-known/openid-configuration")

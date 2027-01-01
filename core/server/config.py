@@ -10,7 +10,8 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # An error would otherwise show what was set, keys included, in the log.
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
 
     PUBLIC_URL: str
     GROUP_NAME: str
@@ -34,8 +35,12 @@ class Settings(BaseSettings):
     SCOUTID_CLIENT_SECRET: str
 
     SCOUTNET_URL: str = "https://www.scoutnet.se"
-    SCOUTNET_GROUP_ID: str
-    SCOUTNET_MEMBERLIST_KEY: str
+    # Where the people come from: a scout group's member list, or an event's project. One of them, never both.
+    SCOUTNET_GROUP_ID: str = ""
+    SCOUTNET_MEMBERLIST_KEY: str = ""
+    SCOUTNET_PROJECT_ID: str = ""
+    SCOUTNET_PARTICIPANTS_KEY: str = ""
+    SCOUTNET_QUESTIONS_KEY: str = ""
     # Lets those on the group's waiting list sign in too. Off until someone turns it on.
     SCOUTNET_WAITING_LIST: bool = False
     # Keeps the member list in this file and reads it from there instead of from Scoutnet. Only for development.
@@ -85,6 +90,24 @@ class Settings(BaseSettings):
         return value
 
     @model_validator(mode="after")
+    def _one_source_of_people(self) -> "Settings":
+        group = (self.SCOUTNET_GROUP_ID, self.SCOUTNET_MEMBERLIST_KEY)
+        project = (self.SCOUTNET_PROJECT_ID, self.SCOUTNET_PARTICIPANTS_KEY, self.SCOUTNET_QUESTIONS_KEY)
+        if any(group) and any(project):
+            raise ValueError("The people come from a group or from a project, so set only the one or the other")
+        if any(project) and not all(project):
+            raise ValueError(
+                "A project needs SCOUTNET_PROJECT_ID, SCOUTNET_PARTICIPANTS_KEY and SCOUTNET_QUESTIONS_KEY"
+            )
+        if not any(project) and not all(group):
+            raise ValueError("SCOUTNET_GROUP_ID and SCOUTNET_MEMBERLIST_KEY are needed, or those of a project")
+        if any(project) and self.SCOUTNET_WAITING_LIST:
+            raise ValueError("SCOUTNET_WAITING_LIST is for a group, and a project has no such list")
+        if any(project) and self.EMAIL_LOGIN:
+            raise ValueError("EMAIL_LOGIN does not work with a project yet, only with a group")
+        return self
+
+    @model_validator(mode="after")
     def _impersonation_is_safe(self) -> "Settings":
         if self.ALLOW_IMPERSONATION and not self.DEMO:
             raise ValueError("ALLOW_IMPERSONATION needs DEMO, because it goes around every access rule")
@@ -95,6 +118,10 @@ class Settings(BaseSettings):
         if self.EMAIL_LOGIN and not (self.SMTP_HOST and self.MAIL_FROM and self.CONTACT_EMAIL):
             raise ValueError("EMAIL_LOGIN needs SMTP_HOST, MAIL_FROM and CONTACT_EMAIL")
         return self
+
+    @property
+    def from_project(self) -> bool:
+        return bool(self.SCOUTNET_PROJECT_ID)
 
     @property
     def secure_cookies(self) -> bool:

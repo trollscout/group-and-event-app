@@ -108,7 +108,7 @@ def signed_in(member: Member, method: Method, address_field: AddressField | None
     if method == "email":
         # Roles are what let someone see others, and seeing others needs ScoutID. Without roles, every
         # module's rules leave someone signed in by email with only their own.
-        member = replace(member, troop_roles={}, group_roles=frozenset())
+        member = replace(member, troop_roles={}, group_roles=frozenset(), roles=frozenset())
     return SignedInMember(
         **{f.name: getattr(member, f.name) for f in fields(Member)},
         signed_in_with=method,
@@ -127,7 +127,10 @@ def address_still_valid(request: Request, member: Member, session: Session) -> b
 
 def could_impersonate(request: Request, member: Member) -> bool:
     settings = request.app.state.settings
-    return settings.ALLOW_IMPERSONATION and not member.group_roles.isdisjoint(settings.IMPERSONATOR_ROLES)
+    # A member has roles of the one kind or the other, by where the app's people come from.
+    return settings.ALLOW_IMPERSONATION and any(
+        role in member.group_roles or member.has_role(role) for role in settings.IMPERSONATOR_ROLES
+    )
 
 
 async def _may_impersonate(request: Request, session: CurrentSession, members: Members) -> bool:
@@ -277,7 +280,7 @@ async def logout(request: Request):
 # ---- Impersonation: become another member, to see the app as they see it. Only for test installations ----
 #
 # The routes exist only where `ALLOW_IMPERSONATION` is set, which `Settings` refuses outside a test version,
-# and answer only those with one of the `IMPERSONATOR_ROLES` in the group.
+# and answer only those with one of the `IMPERSONATOR_ROLES` in the group, or at the event.
 # The session then holds the other member's number, so every access rule treats the two alike. It also
 # remembers who is really signed in, which is the way back. The impersonator can choose to be the member as
 # signed in by email, to see what is left without ScoutID. They must themselves have signed in through ScoutID.
@@ -298,6 +301,9 @@ class Target(BaseModel):
     troop: str | None
     # The troops where they hold a role, which tells leaders apart from scouts.
     roles_in: list[str]
+    # At an event, which has no troops: their scout group, and the roles the app's people.py gives them.
+    home_group: str | None
+    roles: list[str]
 
 
 class NewImpersonation(BaseModel):
@@ -307,13 +313,15 @@ class NewImpersonation(BaseModel):
 
 @impersonation_router.get("")
 async def impersonation_targets(viewer: AllowedViewer, members: Members) -> list[Target]:
-    """Everyone in the group."""
+    """Everyone in the group, or at the event."""
     return [
         Target(
             member_no=member.member_no,
             name=member.name,
             troop=None if member.troop_id is None else members.troop_name(member.troop_id),
             roles_in=sorted(members.troop_name(troop) for troop in member.troop_roles),
+            home_group=member.home_group,
+            roles=sorted(member.roles),
         )
         for member in members.everyone()
     ]

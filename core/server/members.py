@@ -3,6 +3,8 @@
 Scoutnet decides who holds which role. Nothing about members is stored in our database, so a role
 removed in Scoutnet is gone here within `FRESH_SECONDS`. The roles are passed on as Scoutnet gives them:
 what a role lets someone do is for each module to decide.
+
+An event's app has those registered on a project in Scoutnet as its members instead, see `project`.
 """
 
 import asyncio
@@ -11,6 +13,7 @@ import json
 import logging
 import re
 import time
+from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
@@ -35,6 +38,10 @@ ADDRESS_FIELDS: dict[AddressField, str] = {
     "guardian_2": "contact_email_dad",
     "own": "email",
 }
+
+
+# An answer in a registration: a text, or several where several choices can be made.
+Answered = str | list[str] | None
 
 
 def _birth_date(personal_number: str) -> date:
@@ -67,20 +74,31 @@ class Member:
     troop_roles: dict[int, frozenset[str]]
     # Scoutnet's keys, such as "it_manager", for roles in the group itself.
     group_roles: frozenset[str]
+    born: date = field(repr=False)
     # Twelve digits, YYYYMMDDNNNN. Scoutnet requires one of every member and lets no two share it, so a
     # member who comes back gets their old member number. Kept out of repr, as are the addresses, so that a
-    # logged member does not leak them.
-    personal_number: str = field(repr=False)
+    # logged member does not leak them. None when the people come from a project.
+    personal_number: str | None = field(default=None, repr=False)
     # Lowercased, and only the fields that hold an address.
     addresses: dict[AddressField, str] = field(default_factory=dict, repr=False)
+
+    # The rest is for an app whose people come from a project, and empty in a group's app. There the troop and
+    # the two kinds of roles above are empty instead.
+
+    # What the app's own people.py makes of the registration, such as "cmt:support". Ask with `has_role`.
+    roles: frozenset[str] = frozenset()
+    # The answers to the questions that people.py names, by those names. None for a question not answered.
+    answers: dict[str, Answered] = field(default_factory=dict, repr=False)
+    # The name of the scout group they are a member of.
+    home_group: str | None = None
 
     @property
     def name(self) -> str:
         return f"{self.first_name} {self.last_name}"
 
-    @property
-    def born(self) -> date:
-        return _birth_date(self.personal_number)
+    def has_role(self, role: str) -> bool:
+        """Whether they hold `role` or one beneath it: with "cmt:support:health", both "cmt:support" and "cmt"."""
+        return any(held == role or held.startswith(f"{role}:") for held in self.roles)
 
     def under_18(self) -> bool:
         try:
@@ -116,7 +134,7 @@ class MemberList:
         if len(digits) <= 8:
             return self.get(int(digits))
         if len(digits) in (10, 12):
-            found = [m for m in self._by_no.values() if m.personal_number.endswith(digits)]
+            found = [m for m in self._by_no.values() if (m.personal_number or "").endswith(digits)]
             return found[0] if len(found) == 1 else None
         return None
 
@@ -168,6 +186,7 @@ def parse_members(payload: dict[str, Any], group_id: str) -> MemberList:
                 troop_id=troop_id,
                 troop_roles={int(troop): frozenset(held) for troop, held in troop_roles.items()},
                 group_roles=frozenset(role["role_key"] for role in group_roles.values()),
+                born=_birth_date(personal_number),
                 personal_number=personal_number,
                 addresses={name: address for name, address in addresses.items() if "@" in address},
             )
@@ -177,33 +196,33 @@ def parse_members(payload: dict[str, Any], group_id: str) -> MemberList:
     return MemberList(members, troop_names)
 
 
-class ScoutnetReader:
-    """The member list, kept in memory and read again when it is no longer fresh.
+class KeptReading(ABC):
+    """Who the members are, read from Scoutnet, kept in memory and read again when it is no longer fresh.
 
-    With a `cache_file`, the list is read from Scoutnet once and kept in that file, so that development does
-    not ask Scoutnet at every start. Delete the file to read the list again.
+    With a `cache_file`, Scoutnet is asked once and its answer kept in that file, so that development does not
+    ask Scoutnet at every start. Delete the file to ask again.
     """
 
-    def __init__(
-        self,
-        http: httpx2.AsyncClient,
-        url: str,
-        group_id: str,
-        key: str,
-        cache_file: Path | None = None,
-        *,
-        waiting_list: bool = False,
-    ):
-        self._http = http
-        self._url = f"{url}/api/group/memberlist"
-        self._group_id = group_id
-        self._auth = (group_id, key)
+    # What is read, for the log.
+    what: str
+
+    def __init__(self, cache_file: Path | None):
         self._cache_file = cache_file
-        self._waiting_list = waiting_list
         self._members: MemberList | None = None
         self._read_at = 0.0
         self._next_read = 0.0
         self._lock = asyncio.Lock()
+
+    @abstractmethod
+    async def _ask_scoutnet(self) -> dict[str, Any]:
+        """What Scoutnet answers, as it may be kept in the cache file."""
+
+    @abstractmethod
+    def _parse(self, payload: dict[str, Any]) -> MemberList: ...
+
+    @abstractmethod
+    def _can_use(self, kept: dict[str, Any]) -> bool:
+        """Whether what the cache file holds was kept with the settings there are now."""
 
     async def current(self) -> MemberList:
         # Known: the lock is held while Scoutnet is asked, so if it is slow every request waits, up to the
@@ -223,7 +242,7 @@ class ScoutnetReader:
         # too, and shows only as this line in the log.
         except (httpx2.HTTPError, OSError, ValueError, KeyError, TypeError, AttributeError) as error:
             # Only the type, because the message can quote the answer and that is personal data.
-            log.error("Could not read the member list from Scoutnet: %s", type(error).__name__)
+            log.error("Could not read %s from Scoutnet: %s", self.what, type(error).__name__)
             self._next_read = time.monotonic() + RETRY_SECONDS
         else:
             self._read_at = time.monotonic()
@@ -232,33 +251,20 @@ class ScoutnetReader:
     async def _fetch(self) -> MemberList:
         payload = self._kept()
         if payload is not None:
-            return parse_members(payload, self._group_id)
+            return self._parse(payload)
         payload = await self._ask_scoutnet()
-        members = parse_members(payload, self._group_id)
+        members = self._parse(payload)
         if self._cache_file:
             self._keep(self._cache_file, json.dumps(payload))
         return members
 
-    async def _ask_scoutnet(self) -> dict[str, Any]:
-        """If either list fails, both count as unread, so that nobody seems to have left the group."""
-        # The waiting list first: someone who gets their place in between is then in both lists, not in neither.
-        waiting = {"waiting": (await self._get({"waiting": 1}))["data"]} if self._waiting_list else {}
-        return await self._get() | waiting
-
-    async def _get(self, params: dict[str, int] | None = None) -> dict[str, Any]:
-        response = await self._http.get(self._url, params=params, auth=self._auth, timeout=30)
-        response.raise_for_status()
-        return response.json()
-
     def _kept(self) -> dict[str, Any] | None:
-        """What the cache file holds, unless it was written with the waiting list setting the other way."""
         if not self._cache_file or not self._cache_file.exists():
             return None
         payload = json.loads(self._cache_file.read_text())
-        return payload if ("waiting" in payload) == self._waiting_list else None
+        return payload if self._can_use(payload) else None
 
-    @staticmethod
-    def _keep(cache_file: Path, text: str) -> None:
+    def _keep(self, cache_file: Path, text: str) -> None:
         """The file holds every member's personal data, so only its owner may read it.
 
         A list that could not be kept is still a good list, so a failure here is only logged. The file is written
@@ -272,9 +278,49 @@ class ScoutnetReader:
             part.write_text(text)
             part.replace(cache_file)
         except OSError as error:
-            log.error("Could not keep the member list in the cache file: %s", type(error).__name__)
+            log.error("Could not keep %s in the cache file: %s", self.what, type(error).__name__)
             with contextlib.suppress(OSError):
                 part.unlink(missing_ok=True)
+
+
+class ScoutnetReader(KeptReading):
+    """A scout group's member list."""
+
+    what = "the member list"
+
+    def __init__(
+        self,
+        http: httpx2.AsyncClient,
+        url: str,
+        group_id: str,
+        key: str,
+        cache_file: Path | None = None,
+        *,
+        waiting_list: bool = False,
+    ):
+        super().__init__(cache_file)
+        self._http = http
+        self._url = f"{url}/api/group/memberlist"
+        self._group_id = group_id
+        self._auth = (group_id, key)
+        self._waiting_list = waiting_list
+
+    async def _ask_scoutnet(self) -> dict[str, Any]:
+        """If either list fails, both count as unread, so that nobody seems to have left the group."""
+        # The waiting list first: someone who gets their place in between is then in both lists, not in neither.
+        waiting = {"waiting": (await self._get({"waiting": 1}))["data"]} if self._waiting_list else {}
+        return await self._get() | waiting
+
+    async def _get(self, params: dict[str, int] | None = None) -> dict[str, Any]:
+        response = await self._http.get(self._url, params=params, auth=self._auth, timeout=30)
+        response.raise_for_status()
+        return response.json()
+
+    def _parse(self, payload: dict[str, Any]) -> MemberList:
+        return parse_members(payload, self._group_id)
+
+    def _can_use(self, kept: dict[str, Any]) -> bool:
+        return "data" in kept and ("waiting" in kept) == self._waiting_list
 
 
 async def _current_members(request: Request) -> MemberList:

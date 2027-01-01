@@ -122,6 +122,21 @@ def with_email_login(settings: Settings, relay: FakeSmtp) -> Settings:
     )
 
 
+def with_project(settings: Settings) -> Settings:
+    """The same settings, for an app whose people come from the made-up project in core/testing/fakes/project.py.
+    The app still needs a `people.py`, its own or that file.
+    """
+    return settings.model_copy(
+        update={
+            "SCOUTNET_GROUP_ID": "",
+            "SCOUTNET_MEMBERLIST_KEY": "",
+            "SCOUTNET_PROJECT_ID": "1",
+            "SCOUTNET_PARTICIPANTS_KEY": "not-a-secret",
+            "SCOUTNET_QUESTIONS_KEY": "not-a-secret",
+        }
+    )
+
+
 @pytest.fixture
 def by_email(browser, mail_relay):
     """`await by_email(number, address)` asks for a link, uses it, and returns the browser signed in."""

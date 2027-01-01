@@ -78,6 +78,8 @@ async def test_the_list_says_who_people_are(browser):
         "name": "Omar Skogsmo",
         "troop": "Uggleflocken",
         "roles_in": ["Uggleflocken", "Vargflocken"],
+        "home_group": None,
+        "roles": [],
     }
     assert targets[9041]["troop"] is None
 

@@ -11,6 +11,7 @@ export const testkåren = {
   logo: false,
   demo: true,
   modules: [] as string[],
+  people_from: "group" as "group" | "project",
   email_login: false,
   contact_email: null as string | null,
 };

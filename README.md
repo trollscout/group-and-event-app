@@ -1,6 +1,6 @@
 # group-and-event-app
 
-The core of an app for a scout group or an event. It signs people in with ScoutID or a link sent by email, knows the members and their roles from Scoutnet, draws the page, and keeps forms, encryption and an access log ready for the modules to use.
+The core of an app for a scout group or an event. It signs people in with ScoutID or a link sent by email, knows the members and their roles from Scoutnet, for a scout group or an event, draws the page, and keeps forms, encryption and an access log ready for the modules to use.
 
 What the app is for comes from its modules, and they live in a repository of their own together with the group's or event's settings. Trollbäckens Scoutkår's is the first. [The demo](https://github.com/trollscout/group-and-event-app-demo) is a small one for a made-up camp. `modules/smoke` here is only for the core's own checks.
 
@@ -27,7 +27,7 @@ Open <http://localhost:5173>, sign in with ScoutID, and choose who to be. A stan
 Every other app always uses the real ScoutID and your group's real member list, also when you develop it. So you need your scout group's own keys:
 
 - a ScoutID client in the dev realm, from Scouterna, and
-- the group's id and the API key for the detailed member list, from Webbkoppling in Scoutnet.
+- the group's id and the API key for the detailed member list, from Webbkoppling in Scoutnet. An event's app instead needs its project's id, its API keys for participants and for questions, and [a file that says what the registration means](docs/architecture.md#an-events-people).
 
 Then:
 

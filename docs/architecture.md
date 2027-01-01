@@ -30,7 +30,8 @@ The core's back-end is a few files, each about one thing:
 | `core/server/__init__.py` | What a module may use, and what a module is (`Module`, `MenuEntry`) |
 | `core/server/app.py` | Puts the core and the modules together: loading modules, the core's own routes, headers, serving the front-end |
 | `core/server/config.py` | The settings, read from the environment |
-| `core/server/members.py` | Scoutnet's member list, and who holds which role |
+| `core/server/members.py` | Who the members are and which roles they hold, and reading a scout group's member list |
+| `core/server/project.py` | Reading an event's people from a project in Scoutnet instead |
 | `core/server/auth.py` | Who is signed in: the session, ScoutID, the access log and impersonation |
 | `core/server/email_login.py` | Signing in by a link sent by email, and sending mail |
 | `core/server/storage.py` | The database, its migrations, and encryption |
@@ -40,7 +41,7 @@ A module's back-end is one file, `modules/<name>/server.py`, with its migrations
 
 A **module** is one feature, back-end and front-end together. The core knows no module, and no module knows another. A module uses only what `core/server/__init__.py` and `core/web/index.ts` offer. `tests/test_boundaries.py` fails when that is broken.
 
-The core holds no module's rules either. It says who someone is and which roles Scoutnet gives them, as Scoutnet gives them. What a role lets someone see is for each module to decide. The tests under `tests/` run the core with no module at all, so the core cannot come to depend on one.
+The core holds no module's rules either. It says who someone is and which roles they have, as Scoutnet or [the event's own `people.py`](#an-events-people) gives them. What a role lets someone see is for each module to decide. The tests under `tests/` run the core with no module at all, so the core cannot come to depend on one.
 
 ## The core as a package
 
@@ -57,6 +58,38 @@ The core can be installed from a Git tag of this repository by an app in a repos
 A module may depend on what `core/server/__init__.py` and `core/web/index.ts` offer, the form language, and the CSS classes the modules use. A version that breaks one of them says so, and what a module must do.
 
 To change the core and an app's module together, run the core's own script from the app's folder: `../group-and-event-app/scripts/dev`. It uses that checkout instead of the installed core. The type check still uses the installed one, so release the core before the app's change.
+
+## An event's people
+
+An app for an event reads its people from a project in Scoutnet. It sets `SCOUTNET_PROJECT_ID` and the project's two keys instead of the group's, and has a file `people.py` beside its `index.html`:
+
+```python
+from core.server import Registration, slug
+
+# The questions the app uses, by names of its own. Every other answer is dropped as it is read.
+QUESTIONS = {"village": "1002", "patrol": "1003", "duty": "2001", "leads": "2002", "function": "2003"}
+
+
+def roles(registration: Registration) -> set[str]:
+    if "42" in registration.chosen["duty"]:  # Byledare
+        return {f"leader:{slug(registration.answers['leads'])}"}
+    if "43" in registration.chosen["duty"]:  # Lägerledning
+        return {"management", f"management:{slug(registration.answers['function'])}"}
+    return set()
+```
+
+`roles` is called for each person with what their registration says: the answers as text (`answers`), the ids of the choices they made (`chosen`), the fee and their own scout group. It gives the roles the event has, in words of its own. Go by a choice's id rather than its text, since someone may reword it. Put an answer through `slug` before it becomes a part of a role. Two names that differ only in accents, case or punctuation, such as Åby and Aby, become the same there, so go by the choices' ids if the event has such names.
+
+A module then asks the core, as in a group's app:
+
+- `viewer.has_role("management")` is true for that role and every one beneath it, such as `management:kitchen`.
+- `viewer.has_role(f"leader:{slug(member.answers['village'])}")` is true for those who lead the village that `member` lives in. A role with an empty part is never given, so a leader without a village does not match a participant without one.
+- `member.answers["patrol"]` is an answer. They can be sensitive, so a module treats them like anything else it keeps about someone.
+- `member.home_group` is their own scout group. The troop and the roles from Scoutnet's member list are empty.
+
+To see that the questions are the right ones, run `uv run python -m core.testing.check_project` in the app's folder. It asks the real project and prints how many have answered each question and how many have each kind of role, but no names and no answers.
+
+An app's tests get the settings for a project from `with_project` in `core.testing.plugin`. The made-up project is in `core/testing/fakes/project.py`.
 
 ## Adding a module
 
@@ -82,6 +115,10 @@ The start page shows a card from each of those modules that has one, in the orde
 | Modules in one codebase, not separate apps in iframes | Iframes on the same address would let any add-on read health information as the signed-in leader |
 | Roles come from Scoutnet's member list, not from ScoutID's token | The token drops troop roles when it gets too large. A role removed in Scoutnet also takes effect within 15 minutes rather than at the next sign-in |
 | The core passes roles on as they are, and each module decides what they allow | Modules need different things: one that tracks attendance may want assisterande ledare, the food and health module must not |
+| An app's people come from a member list or from a project, never both (2027-01-01) | An event and a scout group are different apps. One source each keeps every rule about who someone is in one place |
+| An event's roles are made by the app's own `people.py`, as texts such as `management:kitchen` (2027-01-01) | No two events have the same roles or the same form. A few lines of Python can say any of it, and need no rule language and no sync to ScoutID. Modules are copied and not shared, so they need not work with both a group's roles and an event's |
+| Only the answers that `people.py` names are kept, in memory and in the cache file (2027-01-01) | Scoutnet sends all of them at once, health included. What was dropped cannot be shown by mistake |
+| One registration that cannot be read is left out. More than ten, or all of them, and the last reading is kept. So it is if most lack a birth date | One odd answer must not lock everyone out. Many at once have a cause in common, such as a changed form, and the old list is then better |
 | The last member list is used for up to 24 hours if Scoutnet is down | Leaders need the information during a hike. Roles may be out of date that long |
 | The waiting list is a list of its own in Scoutnet, read only if `SCOUTNET_WAITING_LIST` is on | Not every group wants information from those who have no place yet. They become members like any other here, but with no troop and no roles. If either list cannot be read, the last reading of both is kept |
 | Members are not stored in our database | There is no second copy of personal data to keep correct and delete |
@@ -115,4 +152,4 @@ When one of these changes, change the table in the same commit.
 
 ## Not built yet
 
-Offline use, a page for reading the access log, and people and roles that do not come from one group in Scoutnet, as an event needs.
+Offline use, a page for reading the access log, and [what an event's app still lacks](project-brief.md#open-questions).

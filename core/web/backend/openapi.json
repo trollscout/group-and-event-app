@@ -80,7 +80,7 @@
           "impersonation"
         ],
         "summary": "Impersonation Targets",
-        "description": "Everyone in the group.",
+        "description": "Everyone in the group, or at the event.",
         "operationId": "impersonation_targets_api_impersonation_get",
         "responses": {
           "200": {
@@ -253,6 +253,14 @@
             "type": "array",
             "title": "Modules"
           },
+          "people_from": {
+            "type": "string",
+            "enum": [
+              "group",
+              "project"
+            ],
+            "title": "People From"
+          },
           "demo": {
             "type": "boolean",
             "title": "Demo"
@@ -278,6 +286,7 @@
           "group_name",
           "logo",
           "modules",
+          "people_from",
           "demo",
           "email_login",
           "contact_email"
@@ -458,6 +467,24 @@
             },
             "type": "array",
             "title": "Roles In"
+          },
+          "home_group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home Group"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Roles"
           }
         },
         "type": "object",
@@ -465,7 +492,9 @@
           "member_no",
           "name",
           "troop",
-          "roles_in"
+          "roles_in",
+          "home_group",
+          "roles"
         ],
         "title": "Target"
       },

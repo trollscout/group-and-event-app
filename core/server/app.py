@@ -12,6 +12,7 @@ import sys
 from contextlib import asynccontextmanager
 from importlib import import_module
 from pathlib import Path
+from typing import Literal
 
 import httpx2
 from fastapi import APIRouter, FastAPI, HTTPException, Request
@@ -23,6 +24,7 @@ from . import MenuEntry, Module, auth, email_login, forms
 from .auth import AccessLogger, CurrentSession, MayImpersonate, Method, Viewer, could_impersonate
 from .config import Settings
 from .members import AddressField, Member, MemberList, Members, ScoutnetReader
+from .project import ProjectReader, load_people
 from .storage import CORE_MIGRATIONS, Encrypter, connect, migrate
 
 log = logging.getLogger(__name__)
@@ -66,6 +68,8 @@ class Installation(BaseModel):
     group_name: str
     logo: bool
     modules: list[str]
+    # Whether the members are a scout group's or those registered on an event's project.
+    people_from: Literal["group", "project"]
     demo: bool
     email_login: bool
     # Whom to ask for help with signing in.
@@ -95,6 +99,7 @@ async def installation(request: Request) -> Installation:
         group_name=settings.GROUP_NAME,
         logo=request.app.state.logo is not None,
         modules=settings.MODULES,
+        people_from="project" if settings.from_project else "group",
         demo=settings.DEMO,
         email_login=settings.EMAIL_LOGIN,
         contact_email=settings.CONTACT_EMAIL or None,
@@ -199,6 +204,7 @@ def create_app(settings: Settings | None = None, transport: httpx2.AsyncBaseTran
     if settings.SCOUTNET_CACHE_FILE:
         log.warning("SCOUTNET_CACHE_FILE is set: the member list is read from %s", settings.SCOUTNET_CACHE_FILE)
     modules = [load_module(name) for name in settings.MODULES]
+    people = load_people() if settings.from_project else None
     forms_in_use = {module.name: forms.load_form(module.form) for module in modules if module.form}
 
     @asynccontextmanager
@@ -211,14 +217,17 @@ def create_app(settings: Settings | None = None, transport: httpx2.AsyncBaseTran
                 folders = {"core": CORE_MIGRATIONS} | {m.name: m.migrations for m in modules if m.migrations}
                 await migrate(db, folders, settings.DATABASE_SCHEMA)
             app.state.database = database
-            app.state.scoutnet = ScoutnetReader(
-                http,
-                settings.SCOUTNET_URL,
-                settings.SCOUTNET_GROUP_ID,
-                settings.SCOUTNET_MEMBERLIST_KEY,
-                settings.SCOUTNET_CACHE_FILE,
-                waiting_list=settings.SCOUTNET_WAITING_LIST,
-            )
+            if people:
+                app.state.scoutnet = ProjectReader(http, settings, people)
+            else:
+                app.state.scoutnet = ScoutnetReader(
+                    http,
+                    settings.SCOUTNET_URL,
+                    settings.SCOUTNET_GROUP_ID,
+                    settings.SCOUTNET_MEMBERLIST_KEY,
+                    settings.SCOUTNET_CACHE_FILE,
+                    waiting_list=settings.SCOUTNET_WAITING_LIST,
+                )
             yield
 
     app = create_api(

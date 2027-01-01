@@ -13,6 +13,7 @@ from pydantic import BaseModel
 from .auth import AccessLog, Method, SignedInMember, Viewer
 from .forms import Answers, AnswerValue, Form, FormError, FormProblem, module_form
 from .members import AddressField, Member, MemberList, Members, today
+from .project import Registration, slug
 from .storage import Database, Encryption
 
 
@@ -58,7 +59,9 @@ __all__ = [
     "MenuEntry",
     "Method",
     "Module",
+    "Registration",
     "SignedInMember",
+    "slug",
     "today",
     "Viewer",
 ]
