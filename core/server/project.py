@@ -5,6 +5,9 @@ registration, and only the app knows what its questions mean. So the app has a f
 its `index.html`, which names the questions it uses (`QUESTIONS`) and makes roles of the answers (`roles`).
 docs/architecture.md shows one.
 
+Those with a role of Scoutnet's own on the project get in too, but they are not among these members, see
+`auth.RoleHolder`.
+
 Scoutnet sends every answer there is, health included. Those to other questions than the ones `people.py` names are
 dropped here, before anything is kept.
 """

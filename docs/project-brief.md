@@ -42,17 +42,22 @@ A link signs in as one member, so a guardian with several children signs in once
 
 To an event's app (2027-01-01):
 
-| Who                                                                      | How     |
-| ------------------------------------------------------------------------ | ------- |
-| Anyone whose registration on the project is confirmed, and not cancelled | ScoutID |
+| Who                                                                                                                   | How     |
+| --------------------------------------------------------------------------------------------------------------------- | ------- |
+| Anyone whose registration on the project is confirmed, and not cancelled                                              | ScoutID |
+| Anyone who holds a role on the project in Scoutnet, such as `project_admin`, also without a registration (2027-01-02) | ScoutID |
 
 It does not matter which scout group they belong to. Nobody else gets in, and being a leader at home gives nothing at the event.
+
+A role on the project only lets someone in. It shows them nothing about others until the app's own brief says what it opens.
 
 ## Roles and access
 
 The core says who someone is, and which roles they have. In a scout group's app Scoutnet gives the roles. Each module decides what a role lets someone see, and its app writes that down.
 
 In an event's app, the app itself makes roles of what people's registrations say, since no two events have the same (2027-01-01). Roles that open anything about others should come from a question that only the project's administrators can see and edit. So **whoever administers the project decides who sees what**, also those who were made administrators to handle payments. The roles do not end by themselves after the event. A module can have an end date, and the app should be shut down when it is no longer needed.
+
+Scoutnet's own roles on the project come from ScoutID when someone signs in, and only for that person. The app cannot list who holds them. One that is taken away in Scoutnet works here until the session ends, at most 12 hours, plus the up to one hour that ScoutID's data may be old. That must be shortened before such a role opens anything about others.
 
 A project's key opens every answer there is, health included. The app names the questions it uses, and the core drops the other answers as they are read (2027-01-01). Modules can read the named ones, so an app names no more than it needs, and its brief says who may see them.
 
@@ -72,7 +77,7 @@ A test version can have `ALLOW_IMPERSONATION` on. Those who have one of the `IMP
 ## Open questions
 
 1. What an event's app still lacks:
-   - **Scoutnet's own roles on a project**, such as `project_admin` and `leader`. They are wanted. Scoutnet's description of the project's API does not have them, and ScoutID leaves them out of its token because it would grow too large. The app's `people.py` is where they would be used.
+   - **What Scoutnet's own roles on a project open**, such as `project_admin`, `api_admin` and `leader`. They let someone in (2027-01-02), and no more.
    - **Sign-in by email.** A project has each person's own address, but no certain address to a guardian. An address typed in a registration is weaker proof than one in the member list.
    - **Someone who is no member does not exist**, such as a helper in the kitchen. The access log cannot say that someone read about them either, since it knows people by member number.
    - **Giving roles in the app.** They are changed in Scoutnet, and take up to 15 minutes to reach the app.

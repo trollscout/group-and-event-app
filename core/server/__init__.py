@@ -31,7 +31,7 @@ class Module:
     # The module's one entry in the menu, or None to hide it from the signed-in member. Pages a module has
     # beyond its entry are reached from its own pages, so the menu stays short enough for a phone's tab bar.
     # It only decides what is shown: each route still decides access for itself.
-    menu: Callable[[Member, MemberList], Awaitable[MenuEntry | None]]
+    menu: Callable[[SignedInMember, MemberList], Awaitable[MenuEntry | None]]
     # None for a module that keeps nothing in the database.
     migrations: Path | None = None
     # The form, for a module that asks questions. It is read and checked at start, and a route asks for it with

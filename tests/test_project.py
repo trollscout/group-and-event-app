@@ -40,6 +40,16 @@ def read(answer: dict | None = None, people: EventPeople = PEOPLE, project_forms
 router = APIRouter()
 
 
+@router.get("/about/viewer")
+async def about_viewer(viewer: Viewer) -> dict:
+    return {
+        "project_roles": sorted(viewer.project_roles),
+        "roles": sorted(viewer.roles),
+        "answers": viewer.answers,
+        "under_18": viewer.under_18(),
+    }
+
+
 @router.get("/{village}")
 async def village(village: str, viewer: Viewer, members: Members) -> list[str]:
     """What a module does: those who lead a village, or are in the camp management, see who lives there."""
@@ -49,7 +59,7 @@ async def village(village: str, viewer: Viewer, members: Members) -> list[str]:
 
 
 async def menu(viewer, members):
-    return MenuEntry(path="/villages", label="Byar")
+    return MenuEntry(path="/villages", label="Projektet" if "project_admin" in viewer.project_roles else "Byar")
 
 
 @pytest.fixture
@@ -106,6 +116,81 @@ async def test_the_page_is_told_where_people_come_from(browser):
     assert (await (await browser()).get("/api/installation")).json()["people_from"] == "project"
 
 
+def says(monkeypatch, member_no: int, roles: object, **claims) -> None:
+    """What ScoutID says about someone at their next sign-in."""
+    about = {"given_name": "Någon", "family_name": "Annan", "birthdate": "1980-01-02", "project_roles": roles}
+    monkeypatch.setitem(camp.SCOUTID_CLAIMS, member_no, about | claims)
+
+
+async def test_a_role_on_the_project_lets_someone_in_without_a_registration(browser):
+    siri = await browser(9301)
+    me = (await siri.get("/api/me")).json()
+    assert (me["member_no"], me["name"], me["may_impersonate"]) == (9301, "Siri Skenberg", False)
+    assert [entry["label"] for entry in (await siri.get("/api/menu")).json()] == ["Projektet"]
+    about = (await siri.get("/api/villages/about/viewer")).json()
+    # Only the role on this project, and every question is there, as for someone who did not answer.
+    assert about == {
+        "project_roles": ["project_admin"],
+        "roles": [],
+        "answers": dict.fromkeys(camp.QUESTIONS),
+        "under_18": False,
+    }
+
+
+async def test_a_role_on_the_project_opens_nothing_about_others(browser):
+    siri = await browser(9301)
+    for village in ("norrbyn", "soderbyn"):
+        assert (await siri.get(f"/api/villages/{village}")).status_code == 404
+
+
+@pytest.mark.parametrize("member_no", [camp.NOT_CONFIRMED[0], camp.CANCELLED[0]])
+async def test_a_role_lets_in_those_whose_registration_does_not_count(browser, monkeypatch, member_no):
+    says(monkeypatch, member_no, ["1:api_admin"])
+    client = await browser(member_no)
+    # Their registration says management, which it does not give them.
+    about = (await client.get("/api/villages/about/viewer")).json()
+    assert (about["project_roles"], about["roles"]) == (["api_admin"], [])
+    assert [entry["label"] for entry in (await client.get("/api/menu")).json()] == ["Byar"]
+
+
+@pytest.mark.parametrize(
+    "roles", [[], ["10:project_admin"], ["1:"], ["1"], [None, 1], "1:project_admin", {"1:leader": 1}, None]
+)
+async def test_what_is_no_role_on_this_project_lets_nobody_in(browser, monkeypatch, roles):
+    says(monkeypatch, 9301, roles)
+    response = await (await browser(9301)).get("/api/me")
+    assert (response.status_code, response.json()["detail"]) == (403, "not_a_member")
+
+
+async def test_a_role_on_another_project_is_not_enough(browser):
+    assert (await (await browser(9302)).get("/api/me")).status_code == 403
+
+
+@pytest.mark.parametrize("born", [None, "", "okänt"])
+async def test_without_a_birth_date_a_role_only_helps_those_registered(browser, monkeypatch, caplog, born):
+    for member_no in (9301, 9999):
+        says(monkeypatch, member_no, ["1:leader"], birthdate=born)
+    assert (await (await browser(9301)).get("/api/me")).status_code == 403
+    assert (await (await browser(9999)).get("/api/villages/about/viewer")).json()["project_roles"] == ["leader"]
+    assert "okänt" not in caplog.text
+
+
+async def test_someone_registered_keeps_what_the_registration_gives(browser, monkeypatch):
+    says(monkeypatch, 9999, ["1:project_admin"])
+    ture = await browser(9999)
+    assert (await ture.get("/api/me")).json()["name"] == "Ture Främling"
+    about = (await ture.get("/api/villages/about/viewer")).json()
+    assert (about["project_roles"], about["roles"]) == (["project_admin"], ["leader:norrbyn"])
+    assert (await ture.get("/api/villages/soderbyn")).status_code == 404
+
+
+async def test_a_role_does_not_outlive_a_change_of_project(browser, app):
+    siri = await browser(9301)
+    assert (await siri.get("/api/me")).status_code == 200
+    app.state.settings.SCOUTNET_PROJECT_ID = "10"
+    assert (await siri.get("/api/me")).status_code == 403
+
+
 def test_signed_in_by_email_there_would_be_no_roles():
     kaj = read().get(9007)
     assert signed_in(kaj, "scoutid").has_role("management")
@@ -124,7 +209,24 @@ class TestImpersonation:
         assert (await kaj.post("/api/impersonation", json={"member_no": 9999})).status_code == 204
         assert (await kaj.get("/api/villages/soderbyn")).status_code == 404
 
-    @pytest.mark.parametrize("member_no", [9005, 9999, 9101])
+    async def test_a_role_on_the_project_stays_with_the_one_who_holds_it(self, browser, monkeypatch):
+        says(monkeypatch, 9007, ["1:project_admin"])
+        kaj = await browser(9007)
+
+        async def project_roles() -> list[str]:
+            return (await kaj.get("/api/villages/about/viewer")).json()["project_roles"]
+
+        for other in (9999, 9101):
+            assert (await kaj.post("/api/impersonation", json={"member_no": other})).status_code == 204
+            assert await project_roles() == []
+        assert (await kaj.delete("/api/impersonation")).status_code == 204
+        assert await project_roles() == ["project_admin"]
+
+    async def test_nobody_can_become_someone_the_registrations_do_not_have(self, browser):
+        kaj = await browser(9007)
+        assert (await kaj.post("/api/impersonation", json={"member_no": 9301})).status_code == 404
+
+    @pytest.mark.parametrize("member_no", [9005, 9999, 9101, 9301])
     async def test_others_may_not(self, browser, member_no):
         assert (await (await browser(member_no)).get("/api/impersonation")).status_code == 403
 

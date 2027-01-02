@@ -87,6 +87,11 @@ A module then asks the core, as in a group's app:
 - `member.answers["patrol"]` is an answer. They can be sensitive, so a module treats them like anything else it keeps about someone.
 - `member.home_group` is their own scout group. The troop and the roles from Scoutnet's member list are empty.
 
+Those with a role of Scoutnet's own on the project, such as `project_admin`, get in also without a registration. ScoutID tells the app which roles the person has on its project when they sign in, in the claim `project_roles`. For the app to get it, add the scope `scoutnet-projects` as a _default_ scope on its client in ScoutID. The app does not ask for the scope, since ScoutID refuses every sign-in that asks for one the client lacks. Without the claim, only those registered get in.
+
+- `viewer.project_roles` holds them, for the person who is signed in. `Member` does not have it, since the app cannot know it of anyone else.
+- Someone who gets in this way is not in `members`, so `members.get(viewer.member_no)` is None. They have no roles from `people.py`, and every answer is None.
+
 To see that the questions are the right ones, run `uv run python -m core.testing.check_project` in the app's folder. It asks the real project and prints how many have answered each question and how many have each kind of role, but no names and no answers.
 
 An app's tests get the settings for a project from `with_project` in `core.testing.plugin`. The made-up project is in `core/testing/fakes/project.py`.
@@ -116,6 +121,7 @@ The start page shows a card from each of those modules that has one, in the orde
 | Roles come from Scoutnet's member list, not from ScoutID's token | The token drops troop roles when it gets too large. A role removed in Scoutnet also takes effect within 15 minutes rather than at the next sign-in |
 | The core passes roles on as they are, and each module decides what they allow | Modules need different things: one that tracks attendance may want assisterande ledare, the food and health module must not |
 | An app's people come from a member list or from a project, never both (2027-01-01) | An event and a scout group are different apps. One source each keeps every rule about who someone is in one place |
+| A role of Scoutnet's own on the project is kept in the session, with the person's name and birth date (2027-01-02) | It is known only from ScoutID at sign-in, and the core keeps no members in the database. So it works until the session ends, also if it is taken away in Scoutnet. That is fine while it only lets someone in. The cookie is signed but not encrypted, so whoever can read the browser's files can read it |
 | An event's roles are made by the app's own `people.py`, as texts such as `management:kitchen` (2027-01-01) | No two events have the same roles or the same form. A few lines of Python can say any of it, and need no rule language and no sync to ScoutID. Modules are copied and not shared, so they need not work with both a group's roles and an event's |
 | Only the answers that `people.py` names are kept, in memory and in the cache file (2027-01-01) | Scoutnet sends all of them at once, health included. What was dropped cannot be shown by mistake |
 | One registration that cannot be read is left out. More than ten, or all of them, and the last reading is kept. So it is if most lack a birth date | One odd answer must not lock everyone out. Many at once have a cause in common, such as a changed form, and the old list is then better |

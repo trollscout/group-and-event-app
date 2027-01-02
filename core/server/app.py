@@ -21,9 +21,18 @@ from pydantic import BaseModel
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import MenuEntry, Module, auth, email_login, forms
-from .auth import AccessLogger, CurrentSession, MayImpersonate, Method, Viewer, could_impersonate
+from .auth import (
+    AccessLogger,
+    CurrentSession,
+    MayImpersonate,
+    Method,
+    SignedInMember,
+    Viewer,
+    could_impersonate,
+    signed_in,
+)
 from .config import Settings
-from .members import AddressField, Member, MemberList, Members, ScoutnetReader
+from .members import AddressField, MemberList, Members, ScoutnetReader
 from .project import ProjectReader, load_people
 from .storage import CORE_MIGRATIONS, Encrypter, connect, migrate
 
@@ -122,7 +131,7 @@ async def me(
     more = False
     if viewer.signed_in_with == "email":
         # The same member with their roles, as they would be after signing in through ScoutID.
-        with_roles = members.get(viewer.member_no)
+        with_roles = signed_in(members.get(viewer.member_no), "scoutid")
         modules = request.app.state.modules
         more = (
             could_impersonate(request, with_roles)
@@ -146,7 +155,7 @@ async def menu(request: Request, viewer: Viewer, members: Members) -> list[Shown
     return await _menu(request, viewer, members)
 
 
-async def _menu(request: Request, viewer: Member, members: MemberList) -> list[ShownModule]:
+async def _menu(request: Request, viewer: SignedInMember, members: MemberList) -> list[ShownModule]:
     shown = []
     for module in request.app.state.modules:
         entry = await module.menu(viewer, members)
@@ -237,6 +246,7 @@ def create_app(settings: Settings | None = None, transport: httpx2.AsyncBaseTran
         lifespan=lifespan,
     )
     app.state.settings = settings
+    app.state.people = people
     app.state.forms = forms_in_use
     app.state.logo = find_logo(APP_FOLDER)
     app.state.mailer = email_login.Mailer(settings)

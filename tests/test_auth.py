@@ -1,12 +1,14 @@
 import time
+from types import SimpleNamespace
 from urllib.parse import quote
 
 import httpx2
 import pytest
 from pydantic import ValidationError
 
-from core.server.auth import SESSION_SECONDS
+from core.server.auth import SESSION_SECONDS, current_session
 from core.server.config import Settings
+from core.testing.fakes import project
 from core.testing.plugin import HOME, pick_person, with_email_login
 
 
@@ -23,6 +25,14 @@ async def test_signed_in_member_sees_who_they_are(browser):
 async def test_member_of_another_group_is_refused(browser):
     response = await (await browser(9999)).get("/api/me")
     assert (response.status_code, response.json()["detail"]) == (403, "not_a_member")
+
+
+async def test_a_role_on_a_project_does_not_help_in_a_groups_app(browser, monkeypatch):
+    for member_no in (9999, 9001):
+        claims = {"birthdate": "1990-02-03", "project_roles": [":leader", "1:project_admin"]}
+        monkeypatch.setitem(project.SCOUTID_CLAIMS, member_no, claims)
+    assert (await (await browser(9999)).get("/api/me")).status_code == 403
+    assert (await (await browser(9001)).get("/api/me")).json()["name"] == "Lina Ledarsson"
 
 
 async def test_someone_on_the_waiting_list_is_not_a_member(browser):
@@ -121,6 +131,14 @@ async def test_old_session_ends(browser, monkeypatch):
     later = time.time() + SESSION_SECONDS + 1
     monkeypatch.setattr("core.server.auth.time.time", lambda: later)
     assert (await client.get("/api/me")).status_code == 401
+
+
+def test_a_session_from_before_project_roles_still_works():
+    before = {"member_no": 9001, "method": "scoutid", "address_field": None, "address_tag": None}
+    session = current_session(
+        SimpleNamespace(session=before | {"impersonator": None, "signed_in_at": time.time()})
+    )
+    assert (session.member_no, session.role_holder) == (9001, None)
 
 
 async def test_session_cookie_is_out_of_reach_for_scripts_and_other_sites(browser):

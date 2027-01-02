@@ -4,6 +4,7 @@ ScoutID, or a link sent by email (see `email_login`), only tells us who someone 
 from the member list, see `members`. The session is a signed cookie holding the member number, the time and
 the way of sign-in, and for email which address field the link went to, with a tag that tells whether the
 address is still there. In a test version it can also hold who is really signed in, see "Impersonation" below.
+For someone with a role on an event's project it also holds what ScoutID said about them, see `RoleHolder`.
 All of it is read and written through `Session`.
 
 Routes ask for the signed-in member as `Viewer`. It is looked up in the member list on every request.
@@ -15,8 +16,9 @@ import logging
 import re
 import time
 from collections.abc import Iterable
-from dataclasses import dataclass, field, fields, replace
-from typing import Annotated, Literal
+from dataclasses import asdict, dataclass, field, fields, replace
+from datetime import date
+from typing import Annotated, Any, Literal
 from urllib.parse import urlencode
 
 import httpx2
@@ -46,6 +48,44 @@ impersonation_router = APIRouter(prefix="/api/impersonation", tags=["impersonati
 
 
 @dataclass(frozen=True)
+class RoleHolder:
+    """Someone with a role in Scoutnet on the event's project, as ScoutID described them when they signed in.
+
+    They get in also without a registration, and the app then knows them from nowhere else. Kept in the session, so
+    a role taken away in Scoutnet works here until the session ends.
+    """
+
+    project_id: str
+    # Scoutnet's keys, such as "project_admin".
+    roles: list[str]
+    first_name: str
+    last_name: str
+    # YYYY-MM-DD, since the session is JSON. None if ScoutID did not say.
+    born: str | None = field(repr=False)
+
+
+def role_holder(claims: dict[str, Any], project_id: str) -> RoleHolder | None:
+    """What ScoutID's token says, if it names a role on this project. `project_roles` holds texts such as
+    "54321:project_admin", for all projects.
+    """
+    held = claims.get("project_roles")
+    if not project_id or not isinstance(held, list):
+        return None
+    parts = [role.partition(":") for role in held if isinstance(role, str)]
+    roles = sorted({key for project, _, key in parts if project == project_id and key})
+    if not roles:
+        return None
+    try:
+        born = date.fromisoformat(claims["birthdate"]).isoformat()
+    except (KeyError, TypeError, ValueError):
+        log.warning("ScoutID gave no birth date for someone with a role on the project")
+        born = None
+    return RoleHolder(
+        project_id, roles, str(claims.get("given_name") or ""), str(claims.get("family_name") or ""), born
+    )
+
+
+@dataclass(frozen=True)
 class Session:
     member_no: int
     method: Method
@@ -54,6 +94,8 @@ class Session:
     address_tag: str | None = None
     # Who is really signed in, while they are being `member_no`. Always signed in through ScoutID.
     impersonator: int | None = None
+    # Always about who is really signed in, never about the one they have become.
+    role_holder: RoleHolder | None = None
     signed_in_at: int = field(default_factory=lambda: int(time.time()))
 
 
@@ -71,6 +113,7 @@ def start_session(request: Request, session: Session) -> None:
         address_field=session.address_field,
         address_tag=session.address_tag,
         impersonator=session.impersonator,
+        role_holder=asdict(session.role_holder) if session.role_holder else None,
         signed_in_at=session.signed_in_at,
     )
 
@@ -79,6 +122,8 @@ def current_session(request: Request) -> Session:
     session = request.session
     if "method" not in session or time.time() - session["signed_in_at"] > SESSION_SECONDS:
         raise HTTPException(401, "not_signed_in")
+    # `get`, since sessions started before 0.14.0 lack it.
+    holder = session.get("role_holder")
     return Session(
         member_no=session["member_no"],
         method=session["method"],
@@ -86,6 +131,7 @@ def current_session(request: Request) -> Session:
         address_tag=session["address_tag"],
         # `get`, since sessions started before impersonation moved into `Session` lack it.
         impersonator=session.get("impersonator"),
+        role_holder=RoleHolder(**holder) if holder else None,
         signed_in_at=session["signed_in_at"],
     )
 
@@ -102,9 +148,17 @@ class SignedInMember(Member):
 
     signed_in_with: Method = "scoutid"
     address_field: AddressField | None = None
+    # Scoutnet's own roles on the event's project, such as "project_admin", as they were at sign-in. Not on
+    # `Member`, since they are known only of the person who is signed in.
+    project_roles: frozenset[str] = frozenset()
 
 
-def signed_in(member: Member, method: Method, address_field: AddressField | None = None) -> SignedInMember:
+def signed_in(
+    member: Member,
+    method: Method,
+    address_field: AddressField | None = None,
+    project_roles: Iterable[str] = (),
+) -> SignedInMember:
     if method == "email":
         # Roles are what let someone see others, and seeing others needs ScoutID. Without roles, every
         # module's rules leave someone signed in by email with only their own.
@@ -113,6 +167,7 @@ def signed_in(member: Member, method: Method, address_field: AddressField | None
         **{f.name: getattr(member, f.name) for f in fields(Member)},
         signed_in_with=method,
         address_field=address_field,
+        project_roles=frozenset(project_roles),
     )
 
 
@@ -146,6 +201,24 @@ async def _may_impersonate(request: Request, session: CurrentSession, members: M
 MayImpersonate = Annotated[bool, Depends(_may_impersonate)]
 
 
+def _without_registration(request: Request, member_no: int, holder: RoleHolder) -> Member | None:
+    """Someone who gets in by their role on the project alone. They have answered nothing and have none of the
+    event's roles, so every module's rules leave them with only their own.
+    """
+    if holder.born is None:
+        return None  # as a participant without one: leaving them out is safer than guessing their age
+    return Member(
+        member_no=member_no,
+        first_name=holder.first_name,
+        last_name=holder.last_name,
+        troop_id=None,
+        troop_roles={},
+        group_roles=frozenset(),
+        born=date.fromisoformat(holder.born),
+        answers=dict.fromkeys(request.app.state.people.questions),
+    )
+
+
 async def _viewer(
     request: Request, session: CurrentSession, members: Members, may_impersonate: MayImpersonate
 ) -> SignedInMember:
@@ -155,11 +228,19 @@ async def _viewer(
     if session.impersonator is not None and not may_impersonate:
         raise HTTPException(401, "not_signed_in")
     member = members.get(session.member_no)
+    holder = session.role_holder
+    # Not while being someone else, and not after the app was given another project.
+    if session.impersonator is not None or (
+        holder and holder.project_id != request.app.state.settings.SCOUTNET_PROJECT_ID
+    ):
+        holder = None
+    if member is None and holder:
+        member = _without_registration(request, session.member_no, holder)
     if member is None:
         raise HTTPException(403, "not_a_member")
     if session.address_field is not None and not address_still_valid(request, member, session):
         raise HTTPException(401, "not_signed_in")
-    return signed_in(member, session.method, session.address_field)
+    return signed_in(member, session.method, session.address_field, holder.roles if holder else ())
 
 
 Viewer = Annotated[SignedInMember, Depends(_viewer)]
@@ -241,15 +322,18 @@ async def login(request: Request, to: str = "/"):
 
 @scoutid_router.get("/callback")
 async def callback(request: Request):
-    wanted = f"{request.app.state.settings.PUBLIC_URL}{request.session.get('to', '/')}"
+    settings = request.app.state.settings
+    wanted = f"{settings.PUBLIC_URL}{request.session.get('to', '/')}"
     try:
         token = await request.app.state.oauth.scoutid.authorize_access_token(request)
-        member_no = int(token["userinfo"]["scoutnet_member_no"])
+        claims = token["userinfo"]
+        member_no = int(claims["scoutnet_member_no"])
     except (OAuthError, JoseError, KeyError, ValueError) as error:
         log.warning("Sign-in failed: %s", type(error).__name__)
         request.session.clear()
         return RedirectResponse(str(httpx2.URL(wanted).copy_merge_params({"login": "failed"})), 303)
-    start_session(request, Session(member_no, "scoutid"))
+    holder = role_holder(claims, settings.SCOUTNET_PROJECT_ID)
+    start_session(request, Session(member_no, "scoutid", role_holder=holder))
     return RedirectResponse(wanted, 303)
 
 
@@ -348,7 +432,14 @@ async def impersonate(
         await access_log.record(db, viewer=by, action="impersonate", module="core", subjects=[new.member_no])
     # The same `signed_in_at`, so switching does not make the session last longer.
     start_session(
-        request, Session(new.member_no, new.signed_in_with, impersonator=real, signed_in_at=session.signed_in_at)
+        request,
+        Session(
+            new.member_no,
+            new.signed_in_with,
+            impersonator=real,
+            role_holder=session.role_holder,
+            signed_in_at=session.signed_in_at,
+        ),
     )
 
 
@@ -356,4 +447,9 @@ async def impersonate(
 async def stop_impersonating(request: Request, session: CurrentSession) -> None:
     """Does not ask for `viewer`, so that the way back works even if the other member has left the group."""
     if session.impersonator is not None:
-        start_session(request, Session(session.impersonator, "scoutid", signed_in_at=session.signed_in_at))
+        start_session(
+            request,
+            Session(
+                session.impersonator, "scoutid", role_holder=session.role_holder, signed_in_at=session.signed_in_at
+            ),
+        )

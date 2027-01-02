@@ -90,6 +90,8 @@ def token(request: Request, code: Annotated[str, Form()], code_verifier: Annotat
         "exp": now + 300,
         "nonce": chosen["nonce"],
         "scoutnet_member_no": str(chosen["member_no"]),
+        # An app's own made-up project, in its example.py, may have none.
+        **getattr(project, "SCOUTID_CLAIMS", {}).get(chosen["member_no"], {}),
     }
     return {
         "access_token": "unused",

@@ -85,6 +85,22 @@ TAKING_PART = [
 ]
 NOT_CONFIRMED = (9204, "Liv", "Uddén", "Påhittskåren", "2012-12-13", {"2001": "43"})
 CANCELLED = (9205, "Otto", "Skiss", "Påhittskåren", "2011-01-15", {"2001": "43"})
+# What ScoutID says about those with a role of Scoutnet's own on a project. This one is number 1. Neither has a
+# registration, and Rut's role is on project 10.
+SCOUTID_CLAIMS = {
+    9301: {
+        "given_name": "Siri",
+        "family_name": "Skenberg",
+        "birthdate": "1975-05-06",
+        "project_roles": ["1:project_admin", "10:leader"],
+    },
+    9302: {
+        "given_name": "Rut",
+        "family_name": "Attrapp",
+        "birthdate": "1971-09-08",
+        "project_roles": ["10:project_admin"],
+    },
+}
 GROUPS = {"Testkåren": 1, "Exempelkåren": 2, "Påhittskåren": 3}
 
 

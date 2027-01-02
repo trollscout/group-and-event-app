@@ -303,7 +303,7 @@ function NotSignedIn({ error, installation }: { error: Error | null; installatio
         <h1 className="sign-in-title">Du är inte med här</h1>
         <p className="sign-in-pitch">
           {installation.people_from === "project"
-            ? `Du är inloggad, men du har ingen bekräftad anmälan till ${installation.group_name}.`
+            ? `Du är inloggad, men appen hittar varken en bekräftad anmälan till ${installation.group_name} eller en roll i projektet i Scoutnet.`
             : `Du är inloggad, men du är inte medlem i ${installation.group_name}.`}
         </p>
         <SignOut />
